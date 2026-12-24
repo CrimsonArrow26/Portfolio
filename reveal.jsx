@@ -119,10 +119,10 @@ window.addEventListener('splash:done', () => {
     noteWidth = work.offsetWidth
     work.style.setProperty('--note', '0px')
     if (matchMedia('(hover: hover)').matches)
-      work.style.setProperty('--note', Math.max(...[...work.querySelectorAll('.note')].map(note => note.offsetHeight)) + 'px')
+      work.style.setProperty('--note', Math.max(...[...work.querySelectorAll('.project .note')].map(note => note.offsetHeight)) + 'px')
   }
   new ResizeObserver(levelNotes).observe(work)
-  // Pointing at a project opens its note and closes the last one. Clicking follows the link.
+  // Pointing at a project opens its note, leaving closes it. Clicking follows the link.
   projects.forEach(project => {
     const note = project.querySelector('.note')
     const words = note.textContent.split(' ').map(text => {
@@ -138,7 +138,9 @@ window.addEventListener('splash:done', () => {
       animate(words, {opacity: [0,1], transform: ['translateY(10px)','translateY(0px)']},
         {type: 'spring', stiffness: 420, damping: 26, delay: stagger(.012, {startDelay: .06})})
     }
-    hover(project, open)
-    project.addEventListener('focusin', open)
+    const close = () => project.toggleAttribute('data-active', project.querySelector(':focus-visible') !== null)
+    hover(project, () => { open(); return close })
+    project.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) open() })
+    project.addEventListener('focusout', () => project.removeAttribute('data-active'))
   })
 }, {once:true})

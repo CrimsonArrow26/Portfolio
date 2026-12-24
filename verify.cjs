@@ -54,12 +54,15 @@ async function verify(browser, width, reducedMotion) {
   for (const n of [1, 4, 2]) {
     await page.locator('.project-row').nth(n).hover()
     await page.waitForFunction(k => {
-      const notes = [...document.querySelectorAll('.notes')].map(el => el.getBoundingClientRect().height)
+      const notes = [...document.querySelectorAll('.project .notes')].map(el => el.getBoundingClientRect().height)
       return notes.every((h, i) => i === k ? h > 70 : h < 1)
     }, n)
     await page.waitForFunction(was =>
       Math.abs(document.querySelector('#work').getBoundingClientRect().height - was) <= 1, height, {timeout:2000})
   }
+  await page.mouse.move(2, 400)
+  await page.waitForFunction(was => [...document.querySelectorAll('.project .notes')].every(el => el.offsetHeight < 1) &&
+    Math.abs(document.querySelector('#work').getBoundingClientRect().height - was) <= 1, height, {timeout:2000})
   assert.equal(await page.locator('a.project-row[href^="https://"]').count(), 4)
   if (width < 768) await page.click('#menu')
   await page.click('.links [href="#about"]')
@@ -127,7 +130,18 @@ async function verify(browser, width, reducedMotion) {
     await page.evaluate(() => scrollTo({top:document.querySelector('#recognition').offsetTop,behavior:'instant'}))
     await page.waitForSelector('#cursor[data-over=false]', {state:'attached'})
     assert.equal(await page.locator('.ik-cursor:visible').count(), 0)
-    // In the navbar the brackets wrap the word.
+    // Brackets wrap a project title, the replay button and navbar words.
+    const wraps = selector => page.waitForFunction(a => {
+      const range = document.createRange()
+      range.selectNodeContents(document.querySelector(a))
+      const text = range.getBoundingClientRect(), frame = document.querySelector('.cur-line').getBoundingClientRect()
+      return Math.abs(frame.width-text.width-14) < 4 && Math.abs(frame.x+frame.width/2-text.x-text.width/2) < 2
+    }, selector)
+    await page.locator('.project-row').first().hover()
+    await wraps('.project-row strong')
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}))
+    await page.locator('#replay').hover()
+    await wraps('#replay')
     const word = page.locator('.links a[href="#experience"]')
     await word.hover()
     await page.waitForFunction(() => {

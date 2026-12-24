@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:19 - Project notes close on leave, brackets fit titles and buttons
+- **Asked:** Close a project's description when the mouse leaves it. Make the cursor brackets size themselves to project titles and buttons such as Replay intro, like the navbar.
+- **Changed:** `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`: notes close on leave, and reserved space below the list keeps the page still. `cursor.tsx`: brackets follow the words of project and Archive titles, Replay, text links and footer links. `verify.cjs`: checks for both.
+- **Checked:** Build, type check and `verify.cjs` passed. Viewed the rows and Replay at 1440.
+- **Problems:** The reserved space first landed in the machine's column; the new check caught it.
+- **Next:** Dino game improvements, then the particle stages from the agents.
+
 ## 2026-12-25 04:13 - Project descriptions open on hover, click opens the project
 - **Asked:** In Selected work, show the description on hover with a dynamic transition, and make a click go to the project.
 - **Changed:** `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`: each row is one link. Hover or keyboard focus opens its note with a Framer Motion word reveal. One note stays open and all are equally tall, so the page does not move. Touch screens show every note. `verify.cjs`: checks updated.

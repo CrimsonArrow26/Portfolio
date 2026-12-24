@@ -5,15 +5,16 @@ import './cursor.css'
 const FINE='(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)'
 const TARGET='a,button,[role=button]:not([aria-disabled=true])'
 const NATIVE='input,textarea,select,[contenteditable],.game'
-const WORD='.bar a,.bar button'
+const WORD='.bar a,.bar button,#replay,.out,.project-row,.ac-list a,#py-footer a,#py-footer button'
+const FILLED='.brand,.contact,[aria-current],.mail,.copy-mail,.top'
 const SIZE=32
 const SPRING={stiffness:700,damping:38,mass:.7}
 const SNAP={type:'spring',stiffness:600,damping:24} as const
 
 // The word itself, or the whole control where it is a logo or a filled box.
 function wordBox(control:Element) {
-  if(control.matches('.brand,.contact,[aria-current]')) return control.getBoundingClientRect()
-  const boxes=[...control.childNodes].flatMap(node=>{
+  if(control.matches(FILLED)) return control.getBoundingClientRect()
+  const boxes=[...(control.querySelector('strong,.dir-link-name') ?? control).childNodes].flatMap(node=>{
     if(node instanceof Element && node.matches('.nav-burst')) return []
     const range=document.createRange()
     range.selectNode(node)
@@ -26,7 +27,7 @@ function wordBox(control:Element) {
 }
 
 // The square is locked to the pointer. Its shadow and brackets trail behind,
-// and in the navbar the brackets close around the whole word instead.
+// and over a title or text button the brackets close around the words instead.
 export default function Cursor() {
   const [view,setView]=useState({on:false,over:false,down:false})
   const shown=useRef(false)
@@ -40,6 +41,7 @@ export default function Cursor() {
 
   useEffect(()=>{
     const fine=matchMedia(FINE)
+    let word:Element|null=null, frame=0
     const set=(next:Partial<typeof view>)=>setView(old=>
       Object.entries(next).every(([key,value])=>old[key as keyof typeof old]===value) ? old : {...old,...next})
     function show(on:boolean) {
@@ -53,13 +55,24 @@ export default function Cursor() {
         show(on)
         if(on) {sx.jump(x.get());sy.jump(y.get());fx.jump(x.get());fy.jump(y.get())}
       }
-      const word=on && (target as Element).closest(WORD)
-      const box=word ? wordBox(word) : null
+      word=on ? (target as Element).closest(WORD) : null
+      fit()
+      if(word && !frame) frame=requestAnimationFrame(follow)
+      set({over:on && !!(target as Element).closest(TARGET)})
+    }
+    function fit() {
+      const box=word?.isConnected ? wordBox(word) : null
       fx.set(box ? box.x+box.width/2 : x.get())
       fy.set(box ? box.y+box.height/2 : y.get())
       fw.set(box ? box.width+14 : SIZE)
       fh.set(box ? box.height+10 : SIZE)
-      set({over:on && !!(target as Element).closest(TARGET)})
+    }
+    // Titles slide and rows open under the brackets, so keep measuring while one is held.
+    function follow() {
+      frame=0
+      if(!word) return
+      fit()
+      frame=requestAnimationFrame(follow)
     }
     function move(e:PointerEvent) {
       if(!fine.matches || e.pointerType!=='mouse') return hide()
@@ -69,7 +82,7 @@ export default function Cursor() {
     }
     // The page can move under a still mouse.
     const scrolled=()=>{if(shown.current) look(document.elementFromPoint(x.get(),y.get()))}
-    const hide=()=>{if(shown.current) show(false)}
+    const hide=()=>{word=null;if(shown.current) show(false)}
     const down=()=>set({down:true}), up=()=>set({down:false})
     const events:[EventTarget,string,EventListener][]=[
       [window,'pointermove',move as EventListener],[window,'pointerdown',down],[window,'pointerup',up],
@@ -79,6 +92,7 @@ export default function Cursor() {
     events.forEach(([target,name,run])=>target.addEventListener(name,run,{passive:true}))
     return ()=>{
       hide()
+      cancelAnimationFrame(frame)
       events.forEach(([target,name,run])=>target.removeEventListener(name,run))
     }
   },[])

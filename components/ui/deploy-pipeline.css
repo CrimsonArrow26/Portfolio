@@ -12,7 +12,7 @@ body:not(.ready) #rig{display:none}
   min-height:83svh;max-width:none}
 body:not(.ready) #site #work{display:none}
 #work .dock{grid-column:2;grid-row:1/5;align-self:center}
-#work .project{grid-column:1}
+#work .project,#work .note-space{grid-column:1}
 .pipeline.ik-plate{
   --ik-panel:transparent;--ik-border:transparent;--ik-top:#fffef6;--ik-front:#f7f5eb;
   --ik-side:#c4c1b7;--ik-line:#101010;--ik-detail:#383833;--ik-live:var(--signal);
