@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 05:26 - Section titles decode into place
+- **Asked:** Use React Bits for typography.
+- **Changed:** `components/ui/decoded.tsx`, `decoded.css` (new), `reveal.jsx`, `archive-cabinet.tsx`, `github-activity.tsx/.css`: section titles and their small labels use DecryptedText once, when they come into view.
+- **Checked:** Build, type check, `verify.cjs` and `verify-journey.cjs` passed. Title heights do not change; reduced motion shows plain text. The daily chart job was run once on GitHub and passed, with nothing new to save, so its commit step has not been exercised yet.
+- **Problems:** ClickSpark left out: it redraws constantly, which works against weak devices.
+- **Next:** Lighter scrolling on weak devices, UX audit, About portrait later.
+
 ## 2026-12-25 05:24 - GitHub analytics, 2D and 3D commit chart, calmer particles, city
 - **Asked:** Smooth, slow particle builds that are light on weak devices. Something new in Selected work instead of the machine. A city at the end. GitHub activity made of particles, as a GitHub-like 2D calendar with a 3D view, more data and short divider lines, lighter blues, clearer lettering, updated daily. Impact frame no longer squashed. React Bits for typography. Open the preview on a phone.
 - **Changed:** `journey.js`, `smooth-scroll.js` (new), `shapes.js`, `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`, `archive-cabinet.tsx`: builds run on a clock, wheel glide, quality levels, laptop, city, machine stays in the hero (Opus and Sonnet agents). `activity-chart.ts`, `github-activity.tsx/.css/.json/.cjs` (new): calendar, 3D towers, streaks, repositories, languages, weekdays. `count-up.tsx`, `decrypted-text.tsx` (new, React Bits). `.github/workflows/github-activity.yml` (new): daily update. `dev.cjs`: reachable from the same Wi-Fi. `verify.cjs`, `verify-journey.cjs`: new checks.

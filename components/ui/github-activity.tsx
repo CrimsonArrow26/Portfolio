@@ -5,7 +5,7 @@ import {motion,useReducedMotion} from 'framer-motion'
 import activity from '@/github-activity.json'
 import {chart,days,shade,SHADES,TILE,TOWER} from '@/activity-chart'
 import CountUp from './count-up'
-import DecryptedText from './decrypted-text'
+import Decoded from './decoded'
 import './github-activity.css'
 
 const {user,total,repositories,languages}=activity
@@ -101,8 +101,7 @@ export default function GithubActivity() {
   const [deep,setDeep]=useState(false)
   useEffect(()=>window.Journey?.stand(deep),[deep])
   return <>
-    <h2><DecryptedText text="Analytics / Proof of work" animateOn="view" sequential speed={35}
-        characters="/<>[]{}#+=01" encryptedClassName="gh-code"/></h2>
+    <h2><Decoded text="Analytics / Proof of work"/></h2>
     <div className="gh-copy">
       <p className="gh-total"><strong><CountUp to={total} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in the last year</p>
       <dl className="gh-facts">

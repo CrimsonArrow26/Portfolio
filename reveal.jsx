@@ -5,6 +5,7 @@ import DeployPipeline from './components/ui/deploy-pipeline'
 import DeskGlobe from './components/ui/desk-globe'
 import ArchiveCabinet from './components/ui/archive-cabinet'
 import GithubActivity from './components/ui/github-activity'
+import Decoded from './components/ui/decoded'
 import Cursor from './components/ui/cursor'
 import './Impact'
 import './journey'
@@ -16,6 +17,9 @@ const slogan = createRoot(document.querySelector('.slogan-copy'))
 // Mounted early so the section has its full height before hash links resolve.
 createRoot(document.getElementById('archive')).render(<ArchiveCabinet/>)
 createRoot(document.getElementById('analytics')).render(<GithubActivity/>)
+document.querySelectorAll('#work>h2, .placeholder>h2, .placeholder>.index').forEach(title => {
+  createRoot(title).render(<Decoded text={title.textContent} speed={title.matches('h2') ? 35 : 20}/>)
+})
 createRoot(document.body.appendChild(document.createElement('div'))).render(<Cursor/>)
 window.addEventListener('splash:done',()=>{
   machine.render(<DeployPipeline/>)
