@@ -44,8 +44,23 @@ async function verify(browser, width, reducedMotion) {
     await page.waitForFunction(() => Math.abs(document.querySelector('#rig').getBoundingClientRect().top -
       document.querySelector('.dock').getBoundingClientRect().top)<1)
   }
-  await page.locator('summary').nth(1).click()
-  await page.waitForSelector('details[open] .out')
+  // Pointing at a project swaps the open note without moving the page.
+  const workHeight = () => page.locator('#work').evaluate(el => Math.round(el.getBoundingClientRect().height))
+  await page.waitForFunction(() => {
+    const open = [...document.querySelectorAll('.notes')].filter(el => el.offsetHeight)
+    return open.length === 1 && open[0].getBoundingClientRect().height >= open[0].querySelector('.note').offsetHeight
+  })
+  const height = await workHeight()
+  for (const n of [1, 4, 2]) {
+    await page.locator('.project-row').nth(n).hover()
+    await page.waitForFunction(k => {
+      const notes = [...document.querySelectorAll('.notes')].map(el => el.getBoundingClientRect().height)
+      return notes.every((h, i) => i === k ? h > 70 : h < 1)
+    }, n)
+    await page.waitForFunction(was =>
+      Math.abs(document.querySelector('#work').getBoundingClientRect().height - was) <= 1, height, {timeout:2000})
+  }
+  assert.equal(await page.locator('a.project-row[href^="https://"]').count(), 4)
   if (width < 768) await page.click('#menu')
   await page.click('.links [href="#about"]')
   await active('about')
@@ -98,7 +113,7 @@ async function verify(browser, width, reducedMotion) {
 
   // Custom cursor: mouse only, exact, and never on top of the game.
   if (reducedMotion === 'no-preference') {
-    const row = page.locator('.project summary').nth(1)
+    const row = page.locator('.project-row').nth(1)
     await row.scrollIntoViewIfNeeded()
     const box = await row.boundingBox()
     const [x, y] = [box.x + 200, box.y + box.height/2]

@@ -3,7 +3,7 @@ import {motion,useMotionValue,useSpring,useTransform} from 'framer-motion'
 import './cursor.css'
 
 const FINE='(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)'
-const TARGET='a,button,summary,[role=button]:not([aria-disabled=true])'
+const TARGET='a,button,[role=button]:not([aria-disabled=true])'
 const NATIVE='input,textarea,select,[contenteditable],.game'
 const WORD='.bar a,.bar button'
 const SIZE=32

@@ -1,5 +1,5 @@
 import {createRoot} from 'react-dom/client'
-import {animate, hover, inView, press, scroll} from 'framer-motion'
+import {animate, hover, inView, press, scroll, stagger} from 'framer-motion'
 import BlurText from './BlurText'
 import DeployPipeline from './components/ui/deploy-pipeline'
 import DeskGlobe from './components/ui/desk-globe'
@@ -87,14 +87,14 @@ window.addEventListener('splash:done', () => {
   const kick = {type: 'spring', stiffness: 520, damping: 17}
   const nudge = control => {
     if (reduced.matches) return
-    const item = control.querySelector('svg, strong')
-    const move = control.matches('summary') ? 'translateX(8px)'
+    const item = control.querySelector(control.matches('.project-row') ? 'strong' : 'svg')
+    const move = control.matches('.project-row') ? 'translateX(8px)'
       : control.matches('#replay') ? 'translateX(-4px)'
       : 'translate(3px, -3px)'
     animate(item, {transform: move}, kick)
     return () => { animate(item, {transform: 'translate(0px, 0px)'}, exit) }
   }
-  const nudged = '.contact, #replay, .out, summary'
+  const nudged = '.contact, #replay, .out, .project-row'
   hover(nudged, nudge)
   // Keyboard focus moves the same parts as the mouse.
   document.querySelectorAll(nudged).forEach(control => control.addEventListener('focus', () => {
@@ -111,7 +111,34 @@ window.addEventListener('splash:done', () => {
   inView('.panel h2, .project, #about > p, .profiles, #about footer', element => {
     reveal(element, Math.max(0,projects.indexOf(element)) * .03)
   })
-  projects.forEach(project => project.addEventListener('toggle', () => {
-    if (project.open) reveal(project.querySelector('.notes'))
-  }))
+  // Every note is as tall as the tallest, except on touch screens, where all are open.
+  const work = document.querySelector('#work')
+  let noteWidth
+  const levelNotes = () => {
+    if (work.offsetWidth === noteWidth) return
+    noteWidth = work.offsetWidth
+    work.style.setProperty('--note', '0px')
+    if (matchMedia('(hover: hover)').matches)
+      work.style.setProperty('--note', Math.max(...[...work.querySelectorAll('.note')].map(note => note.offsetHeight)) + 'px')
+  }
+  new ResizeObserver(levelNotes).observe(work)
+  // Pointing at a project opens its note and closes the last one. Clicking follows the link.
+  projects.forEach(project => {
+    const note = project.querySelector('.note')
+    const words = note.textContent.split(' ').map(text => {
+      const word = document.createElement('span')
+      word.textContent = text
+      return word
+    })
+    note.replaceChildren(...words.flatMap(word => [word, ' ']))
+    const open = () => {
+      if (project.hasAttribute('data-active')) return
+      projects.forEach(other => other.toggleAttribute('data-active', other === project))
+      if (reduced.matches) return
+      animate(words, {opacity: [0,1], transform: ['translateY(10px)','translateY(0px)']},
+        {type: 'spring', stiffness: 420, damping: 26, delay: stagger(.012, {startDelay: .06})})
+    }
+    hover(project, open)
+    project.addEventListener('focusin', open)
+  })
 }, {once:true})

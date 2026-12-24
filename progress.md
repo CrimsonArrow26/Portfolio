@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:13 - Project descriptions open on hover, click opens the project
+- **Asked:** In Selected work, show the description on hover with a dynamic transition, and make a click go to the project.
+- **Changed:** `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`: each row is one link. Hover or keyboard focus opens its note with a Framer Motion word reveal. One note stays open and all are equally tall, so the page does not move. Touch screens show every note. `verify.cjs`: checks updated.
+- **Checked:** Build, type check and `verify.cjs` passed. Viewed at 1280 and on a 375 touch screen.
+- **Problems:** The first version moved the page slightly on narrow windows; fixed by measuring the tallest note.
+- **Next:** CoZeo needs a link from the owner. Particle stages 2 to 4 are being built with separate agents.
+
 ## 2026-12-25 04:10 - Navbar cursor brackets fit the word
 - **Asked:** On navbar hover, make the corner brackets the width and height of the word.
 - **Changed:** `components/ui/cursor.tsx`, `.css`: brackets spring to the word's size and position. They wrap the whole logo, and the filled boxes of the current page and Contact. `verify.cjs`: size and position check added.

@@ -118,16 +118,21 @@
   .meta{color:#102ac7}
   .project{border-top:1px solid}
   .project:last-child{border-bottom:1px solid}
-  .project summary{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;gap:16px;grid-template-columns:40px 1fr 1fr auto;padding:16px 0;cursor:pointer;list-style:none}
-  .project summary::-webkit-details-marker{display:none}
-  .project summary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--halftone);background-size:4px 4px;opacity:.24;transform:translateX(-101%)}
-  .project summary:is(:hover,:focus-visible)::before{transform:none}
-  .project summary::after{content:"+";font:400 28px/1.5 var(--mono);text-align:center}
-  .project[open] summary::after{transform:rotate(45deg)}
-  .project summary:hover,.project[open] summary{color:#102ac7}
+  .project-row{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;gap:4px 16px;grid-template-columns:32px 1fr 20px;padding:14px 0}
+  .project-row::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--halftone);background-size:4px 4px;opacity:.24;transform:translateX(-101%)}
+  .project-row:is(:hover,:focus-visible)::before{transform:none}
+  .project-row:is(:hover,:focus-visible){color:#102ac7}
+  @media (hover:hover){.project[data-active] .project-row{color:#102ac7}}
+  .project-row svg{width:16px;height:16px;grid-area:1/3}
+  .project .description{grid-column:2;font-size:14px;line-height:1.5}
   .project strong{font:900 clamp(18px,2vw,28px)/1.2 var(--display)}
-  .project .notes{margin:0 0 24px 56px}
-  .project .notes p{margin:0}
+  /* One row is always open and every note is as tall, so the list never moves the page. */
+  .notes{grid-column:2/-1;display:grid;grid-template-rows:0fr}
+  .notes>span{overflow:hidden;min-height:0}
+  .note{display:block;min-height:var(--note,80px);padding-top:8px;font:400 16px/1.5 Arial,sans-serif;color:var(--ink);max-width:56ch}
+  .note span{display:inline-block}
+  .project[data-active] .notes{grid-template-rows:1fr}
+  @media (hover:none){.notes{grid-template-rows:1fr}}
   .out{position:relative;gap:8px;text-decoration:underline;text-underline-offset:4px}
   .out::after{content:"";position:absolute;inset:auto 0 7px;height:3px;background:var(--signal);transform:scaleX(0);transform-origin:left}
   .out:is(:hover,:focus-visible)::after{transform:none}
@@ -331,8 +336,8 @@
   }
   @media (prefers-reduced-motion:no-preference){
     .bar,.hero-actions{animation:showUI 200ms ease-out}
-    .project summary::after{transition:transform 150ms ease-out}
-    .project summary::before,.out::after{transition:transform 200ms ease-out}
+    .notes{transition:grid-template-rows 320ms cubic-bezier(.2,.8,.2,1)}
+    .project-row::before,.out::after{transition:transform 200ms ease-out}
     #menu[aria-expanded="true"]+.links{animation:showUI 150ms ease-out}
     @keyframes showUI{from{opacity:0;transform:translateY(-4px)}}
   }
@@ -350,10 +355,7 @@
     .links .nav-burst{width:88px;left:auto;right:0}
     .bar #menu .nav-burst{z-index:-1}
     .hero-actions{bottom:16px;grid-template-columns:1fr auto}
-    .project summary{grid-template-columns:24px 1fr auto;gap:4px 8px}
-    .project .description{grid-column:2;line-height:1.5;font-size:14px}
-    .project summary::after{grid-area:1/3/3/4}
-    .project .notes{margin-left:32px}
+    .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
     .placeholder{min-height:38svh}
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
@@ -481,30 +483,36 @@ pitch +00.0°</span>
   <section class="panel" id="work">
     <h2>Selected work</h2>
     <div class="dock" aria-hidden="true"></div>
-    <details class="project">
-      <summary><span class="meta">01</span><strong>OASIS</strong><span class="description">Oil spill detection from satellite radar</span></summary>
-      <div class="notes"><p>OASIS pairs Sentinel-1 radar images with ship tracking data. It maps oil spills, models their drift and ranks the vessels most likely to be responsible.</p>
-      <a class="out" href="https://oasis-omen.vercel.app/" aria-label="OASIS: open site">Open site <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-    </details>
-    <details class="project">
-      <summary><span class="meta">02</span><strong>RedZone</strong><span class="description">Community safety map</span></summary>
-      <div class="notes"><p>RedZone maps high-risk areas and rates routes against them. It also includes incident reports and an SOS button.</p>
-      <a class="out" href="https://github.com/CrimsonArrow26/redzone-a1" aria-label="RedZone: view code">View code <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-    </details>
-    <details class="project">
-      <summary><span class="meta">03</span><strong>CoZeo</strong><span class="description">Streetwear storefront</span></summary>
-      <div class="notes"><p>I rebuilt a Webflow storefront in React and TypeScript. Shoppers can compare product variants, save favorites and check out with Razorpay.</p></div>
-    </details>
-    <details class="project">
-      <summary><span class="meta">04</span><strong>Faltric</strong><span class="description">Peer-to-peer energy marketplace</span></summary>
-      <div class="notes"><p>Faltric is a marketplace for surplus renewable energy. This prototype includes wallet sign-in, an AI assistant and a token contract written for the Sepolia testnet.</p>
-      <a class="out" href="https://falitric.vercel.app/" aria-label="Faltric: open site">Open site <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-    </details>
-    <details class="project">
-      <summary><span class="meta">05</span><strong>CarexAi</strong><span class="description">Voice interface for AI consultations</span></summary>
-      <div class="notes"><p>I built the voice pipeline for CarexAi. It transcribes questions with AssemblyAI and reads responses aloud with Murf AI.</p>
-      <a class="out" href="https://github.com/CrimsonArrow26/Carex.Ai" aria-label="CarexAi: view code">View code <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-    </details>
+    <article class="project" data-active>
+      <a class="project-row" href="https://oasis-omen.vercel.app/" aria-label="OASIS: open site" aria-describedby="note-oasis">
+        <span class="meta">01</span><strong>OASIS</strong><span class="description">Oil spill detection from satellite radar</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+        <span class="notes"><span><span class="note" id="note-oasis">OASIS pairs Sentinel-1 radar images with ship tracking data. It maps oil spills, models their drift and ranks the vessels most likely to be responsible.</span></span></span>
+      </a>
+    </article>
+    <article class="project">
+      <a class="project-row" href="https://github.com/CrimsonArrow26/redzone-a1" aria-label="RedZone: view code" aria-describedby="note-redzone">
+        <span class="meta">02</span><strong>RedZone</strong><span class="description">Community safety map</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+        <span class="notes"><span><span class="note" id="note-redzone">RedZone maps high-risk areas and rates routes against them. It also includes incident reports and an SOS button.</span></span></span>
+      </a>
+    </article>
+    <article class="project">
+      <div class="project-row" tabindex="0" role="group" aria-label="CoZeo" aria-describedby="note-cozeo">
+        <span class="meta">03</span><strong>CoZeo</strong><span class="description">Streetwear storefront</span>
+        <span class="notes"><span><span class="note" id="note-cozeo">I rebuilt a Webflow storefront in React and TypeScript. Shoppers can compare product variants, save favorites and check out with Razorpay.</span></span></span>
+      </div>
+    </article>
+    <article class="project">
+      <a class="project-row" href="https://falitric.vercel.app/" aria-label="Faltric: open site" aria-describedby="note-faltric">
+        <span class="meta">04</span><strong>Faltric</strong><span class="description">Peer-to-peer energy marketplace</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+        <span class="notes"><span><span class="note" id="note-faltric">Faltric is a marketplace for surplus renewable energy. This prototype includes wallet sign-in, an AI assistant and a token contract written for the Sepolia testnet.</span></span></span>
+      </a>
+    </article>
+    <article class="project">
+      <a class="project-row" href="https://github.com/CrimsonArrow26/Carex.Ai" aria-label="CarexAi: view code" aria-describedby="note-carexai">
+        <span class="meta">05</span><strong>CarexAi</strong><span class="description">Voice interface for AI consultations</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+        <span class="notes"><span><span class="note" id="note-carexai">I built the voice pipeline for CarexAi. It transcribes questions with AssemblyAI and reads responses aloud with Murf AI.</span></span></span>
+      </a>
+    </article>
   </section>
   <section class="panel" id="archive" aria-label="Archive"></section>
   <section class="panel placeholder" id="experience"><h2>Experience</h2><span class="index">03 / TBA</span></section>
