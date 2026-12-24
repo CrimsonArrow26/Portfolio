@@ -96,6 +96,29 @@ async function verify(browser, width, reducedMotion) {
     els.filter(el => el.getBoundingClientRect().height < 43.5).map(el => el.textContent))
   assert.deepEqual(shortTargets, [])
 
+  // Custom cursor: mouse only, exact, and never on top of the game.
+  if (reducedMotion === 'no-preference') {
+    const row = page.locator('.project summary').nth(1)
+    await row.scrollIntoViewIfNeeded()
+    const box = await row.boundingBox()
+    const [x, y] = [box.x + 200, box.y + box.height/2]
+    await page.mouse.move(x, y, {steps:3})
+    await page.waitForSelector('#cursor[data-on=true][data-over=true]')
+    const dot = await page.locator('.cur-dot').evaluate(el => {
+      const r = el.parentElement.getBoundingClientRect()
+      return [r.x, r.y]
+    })
+    assert(Math.abs(dot[0]-x) < 1 && Math.abs(dot[1]-y) < 1)
+    await page.evaluate(() => scrollTo({top:document.querySelector('#recognition').offsetTop,behavior:'instant'}))
+    await page.waitForSelector('#cursor[data-over=false]', {state:'attached'})
+    assert.equal(await page.locator('.ik-cursor:visible').count(), 0)
+    await page.locator('.game').hover()
+    await page.waitForSelector('#cursor[data-on=false]', {state:'attached'})
+    assert.notEqual(await page.locator('canvas.rex').evaluate(el => getComputedStyle(el).cursor), 'none')
+  } else {
+    assert.equal(await page.evaluate(() => document.body.classList.contains('has-cursor')), false)
+  }
+
   // #py-footer QA checks
   const footer = page.locator('#py-footer')
   await footer.scrollIntoViewIfNeeded()

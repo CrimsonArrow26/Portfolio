@@ -85,9 +85,11 @@ function Rays({x,y}:{x:number;y:number}) {
 const [hitX,hitY]=project(W/2,D/2,TOP)
 
 function Drawer({k,open,active,onPress}:{k:number;open:number;active:boolean;onPress:()=>void}) {
-  const w=COL-5, d=3+open*(OPEN-3)
+  const [peek,setPeek]=useState(0)
+  const w=COL-5, d=3+Math.max(open,peek)*(OPEN-3)
   return <Press label={'Open drawer '+(k+1)+', '+items[k].title} material="plastic" onPress={onPress}
-    className="ac-drawer" data-active={active}>
+    className="ac-drawer" data-active={active}
+    onPointerEnter={()=>setPeek(.1)} onPointerLeave={()=>setPeek(0)} onFocus={()=>setPeek(.1)} onBlur={()=>setPeek(0)}>
     <g><Box x={(k%2)*COL+2.5} y={D} z={floorOf(k)+2} w={w} d={d} h={H-4} r={1.5}
       top={d>12 && <>
         <rect className="ac-well" x={4} y={3} width={w-8} height={d-7}/>

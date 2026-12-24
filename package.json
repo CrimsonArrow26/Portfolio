@@ -11,7 +11,8 @@
     "react-isokit": "^0.6.0"
   },
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "dev": "node dev.cjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

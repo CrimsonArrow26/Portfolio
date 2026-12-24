@@ -121,7 +121,7 @@ export default function DeployPipeline(){
           <path className="ik-line ik-thick" d="M56 18h12m-5-5 5 5-5 5"/>
         </>}/></g>
       </Press>
-      <Press label="Roll back to the previous version" material="plastic" onPress={rollback}>
+      <Press label="Roll back to the previous version" className="back-key" material="plastic" onPress={rollback}>
         <g><Box {...back} r={4} top={<>
           <path className="ik-line ik-thick" d={undo} transform="translate(8 10) scale(1.3)"/>
           <text className="ik-label back-label" x={20} y={17}>ROLLBACK</text>

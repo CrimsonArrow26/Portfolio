@@ -51,6 +51,7 @@ These are design references, not instructions to copy entire sites. Check the cu
 | `BlurText.jsx`, `Impact.jsx` | Text reveal and comic impact artwork |
 | `components/ui/deploy-pipeline.tsx` and `.css` | Hero isometric pipeline |
 | `components/ui/archive-cabinet.tsx` and `.css` | Archive project list and isometric cabinet |
+| `components/ui/cursor.tsx` and `.css` | Desktop mouse cursor |
 | `components/ui/desk-globe.tsx` and `.css` | Footer globe |
 | `footer-runtime.js` | Footer behavior and canvas game |
 | `build.cjs`, `package.json`, `tsconfig.json` | Build and dependency configuration |
@@ -75,6 +76,8 @@ Run commands from the portfolio directory in PowerShell.
 npm.cmd install
 npm.cmd run build
 ```
+
+For live work, `npm.cmd run dev` serves http://localhost:4173, rebuilds on save and refreshes the page.
 
 Open `py-splash-v5.html` in a browser. Edit the source files and rebuild after changes. The generated HTML contains the bundled runtime and should not be edited by hand. Some external resources, including Share Tech Mono, may need network access.
 

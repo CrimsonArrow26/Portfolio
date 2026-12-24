@@ -1,5 +1,15 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:06 - Custom cursor, hovers and live preview (stage 1)
+- **Asked:** Hover effects, a custom mouse cursor, more Framer Motion, a local server that refreshes on change, and the original OASIS description back.
+- **Changed:**
+  - `components/ui/cursor.tsx`, `.css` (new): ink square locked to the mouse, with a springing shadow and brackets.
+  - `splash.template.html`, `reveal.jsx`, `archive-cabinet.*`, `deploy-pipeline.tsx`: hovers for project rows, links, buttons, keys, drawers, parcel and logo, with matching keyboard focus. OASIS text restored at the owner's request.
+  - `dev.cjs` (new) and `package.json`: `npm run dev` serves http://localhost:4173 and refreshes after each save.
+  - `verify.cjs`: cursor checks. Implementation plan added under `docs/superpowers/plans`.
+- **Checked:** Cursor checks failed before the build and passed after. Build, type check and `verify.cjs` passed. Auto refresh took about 0.4 s. Scroll frame time median 13.3 ms, p95 13.6 ms. Hover captures viewed at 1280; keyboard focus effects were not captured.
+- **Next:** Stage 2, the name breaking apart into the travelling cloud. The UX audit runs after the last stage.
+
 ## 2026-12-25 03:59 - Correct three project descriptions
 - **Asked:** Check the GitHub projects with a separate agent.
 - **Changed:** `splash.template.html`: OASIS, RedZone and Faltric now describe what their code does. `py-splash-v5.html` rebuilt.

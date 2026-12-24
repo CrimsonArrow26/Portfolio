@@ -61,6 +61,10 @@
   .bar button{text-transform:inherit;letter-spacing:inherit}
   .bar .brand{justify-self:start;gap:4px;font:900 32px/1.1 var(--display);letter-spacing:-.06em}
   .brand::after{content:"";width:8px;height:8px;background:var(--signal);align-self:flex-end;margin-bottom:10px}
+  @media (prefers-reduced-motion:no-preference){
+    .brand:is(:hover,:focus-visible)::after{animation:hop 360ms ease-out}
+    @keyframes hop{35%{transform:translateY(-12px) rotate(90deg)}70%{transform:translateY(0) scaleY(.7)}}
+  }
   .links{display:flex;gap:24px}
   .links a{padding:0 16px}
   .links a,.bar .contact,.bar #menu{position:relative;isolation:isolate}
@@ -102,6 +106,9 @@
   @media (prefers-reduced-motion:reduce){.progress{display:none}}
   .out:hover,#replay:hover,.brand:hover,#menu:hover{color:#102ac7}
   .contact:is(:hover,:focus-visible)::after{background:var(--signal);box-shadow:4px 4px var(--ink)}
+  .contact:active::after{box-shadow:1px 1px var(--ink)!important}
+  .ik-press:is(.deploy-key,.back-key,.spin-key):not([aria-disabled=true],[data-down=true]):is(:hover,:focus-visible)>g{transform:translateY(-2px)}
+  .ik-plate .ik-press:is(.deploy-key,.spin-key):focus-visible{outline:3px solid var(--signal);outline-offset:4px}
   .panel{pointer-events:auto;max-width:none;width:calc(100% - 2 * var(--edge));margin-inline:var(--edge);padding:clamp(120px,18svh,192px) 0 48px}
   .panel h2{font:900 clamp(28px,4vw,56px)/1.15 var(--display);letter-spacing:-.02em;margin:8px 0 32px}
   #about{display:flex;flex-direction:column;min-height:92svh}
@@ -111,15 +118,19 @@
   .meta{color:#102ac7}
   .project{border-top:1px solid}
   .project:last-child{border-bottom:1px solid}
-  .project summary{display:grid;align-items:center;gap:16px;grid-template-columns:40px 1fr 1fr auto;padding:16px 0;cursor:pointer;list-style:none}
+  .project summary{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;gap:16px;grid-template-columns:40px 1fr 1fr auto;padding:16px 0;cursor:pointer;list-style:none}
   .project summary::-webkit-details-marker{display:none}
+  .project summary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--halftone);background-size:4px 4px;opacity:.24;transform:translateX(-101%)}
+  .project summary:is(:hover,:focus-visible)::before{transform:none}
   .project summary::after{content:"+";font:400 28px/1.5 var(--mono);text-align:center}
   .project[open] summary::after{transform:rotate(45deg)}
   .project summary:hover,.project[open] summary{color:#102ac7}
   .project strong{font:900 clamp(18px,2vw,28px)/1.2 var(--display)}
   .project .notes{margin:0 0 24px 56px}
   .project .notes p{margin:0}
-  .out{gap:8px;text-decoration:underline;text-underline-offset:4px}
+  .out{position:relative;gap:8px;text-decoration:underline;text-underline-offset:4px}
+  .out::after{content:"";position:absolute;inset:auto 0 7px;height:3px;background:var(--signal);transform:scaleX(0);transform-origin:left}
+  .out:is(:hover,:focus-visible)::after{transform:none}
   .profiles{display:flex;gap:32px;margin-top:24px}
   .placeholder{min-height:48svh;border-top:1px solid var(--ink);padding:48px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:32px}
   .placeholder h2{font:900 clamp(28px,4vw,56px)/1.15 var(--display)}
@@ -225,6 +236,7 @@
     transition:background-color 150ms ease-out,border-color 150ms ease-out,color 150ms ease-out,transform 100ms ease-out,box-shadow 100ms ease-out;
   }
   #py-footer .copy-mail:is(:hover,:focus-visible){background:var(--signal);border-color:var(--ink);color:var(--paper)}
+  #py-footer .copy-mail:is(:hover,:focus-visible),#py-footer .base .top:is(:hover,:focus-visible){box-shadow:5px 5px 0 var(--ink)}
   #py-footer .copy-mail:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   #py-footer .copy-mail[data-copied="true"]{background:var(--signal);border-color:var(--ink);color:var(--paper)}
   #py-footer .globe-slot{width:100%;max-width:440px;justify-self:end;min-width:0}
@@ -320,6 +332,7 @@
   @media (prefers-reduced-motion:no-preference){
     .bar,.hero-actions{animation:showUI 200ms ease-out}
     .project summary::after{transition:transform 150ms ease-out}
+    .project summary::before,.out::after{transition:transform 200ms ease-out}
     #menu[aria-expanded="true"]+.links{animation:showUI 150ms ease-out}
     @keyframes showUI{from{opacity:0;transform:translateY(-4px)}}
   }
@@ -469,8 +482,8 @@ pitch +00.0°</span>
     <h2>Selected work</h2>
     <div class="dock" aria-hidden="true"></div>
     <details class="project">
-      <summary><span class="meta">01</span><strong>OASIS</strong><span class="description">Oil spill response console</span></summary>
-      <div class="notes"><p>OASIS is a prototype for oil spill response teams. Using sample data, it shows spills on a map, their predicted drift and a ranked list of suspect vessels.</p>
+      <summary><span class="meta">01</span><strong>OASIS</strong><span class="description">Oil spill detection from satellite radar</span></summary>
+      <div class="notes"><p>OASIS pairs Sentinel-1 radar images with ship tracking data. It maps oil spills, models their drift and ranks the vessels most likely to be responsible.</p>
       <a class="out" href="https://oasis-omen.vercel.app/" aria-label="OASIS: open site">Open site <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
     </details>
     <details class="project">

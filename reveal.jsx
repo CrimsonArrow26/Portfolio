@@ -4,6 +4,7 @@ import BlurText from './BlurText'
 import DeployPipeline from './components/ui/deploy-pipeline'
 import DeskGlobe from './components/ui/desk-globe'
 import ArchiveCabinet from './components/ui/archive-cabinet'
+import Cursor from './components/ui/cursor'
 import './Impact'
 const rows = [...document.querySelectorAll('.name')]
 const roots = rows.map(row => createRoot(row.querySelector('.tail')))
@@ -17,6 +18,7 @@ const actions = document.querySelector('.hero-actions')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 // Mounted early so the section has its full height before hash links resolve.
 createRoot(document.getElementById('archive')).render(<ArchiveCabinet/>)
+createRoot(document.body.appendChild(document.createElement('div'))).render(<Cursor/>)
 let origin, destination, distance
 function positionMachine() {
   if (!origin) return
@@ -82,15 +84,23 @@ window.addEventListener('splash:done', () => {
     animate(control, {transform: 'translate(2px, 2px)'}, {duration: .1, ease: 'easeOut'})
     return () => { animate(control, {transform: 'translate(0px, 0px)'}, exit) }
   })
-  hover('.contact, #replay, .out, summary', control => {
+  const kick = {type: 'spring', stiffness: 520, damping: 17}
+  const nudge = control => {
     if (reduced.matches) return
     const item = control.querySelector('svg, strong')
     const move = control.matches('summary') ? 'translateX(8px)'
       : control.matches('#replay') ? 'translateX(-4px)'
       : 'translate(3px, -3px)'
-    animate(item, {transform: move}, enter)
+    animate(item, {transform: move}, kick)
     return () => { animate(item, {transform: 'translate(0px, 0px)'}, exit) }
-  })
+  }
+  const nudged = '.contact, #replay, .out, summary'
+  hover(nudged, nudge)
+  // Keyboard focus moves the same parts as the mouse.
+  document.querySelectorAll(nudged).forEach(control => control.addEventListener('focus', () => {
+    const end = control.matches(':focus-visible') && nudge(control)
+    if (end) control.addEventListener('blur', end, {once: true})
+  }))
 
   function reveal(element, delay = 0) {
     if (reduced.matches) return
