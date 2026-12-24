@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:23 - Dino game: jump control, cubes, shield, crash effects
+- **Asked:** Improve the dino game.
+- **Changed:** `footer-runtime.js`: hold to jump higher, cubes worth 5 points each, ten cubes charge a shield that survives one crash, paired blocks after 200 points, background towers, squash and stretch, impact frame and shake on a crash (not with reduced motion), score and cubes on the end screen. `verify.cjs`: checks that a run ends and reports its score.
+- **Checked:** Build, type check and `verify.cjs` passed. A bot played at 1280 and 375: tap jumps 51px, held jumps 81px, and the shield survived a hit. Captures viewed.
+- **Problems:** Two old bugs found and fixed: ceiling blocks were drawn above the ceiling although they hit below it, and block labels were invisible. Touch input was not played on a real phone.
+- **Next:** Particle stages from the agents.
+
 ## 2026-12-25 04:19 - Project notes close on leave, brackets fit titles and buttons
 - **Asked:** Close a project's description when the mouse leaves it. Make the cursor brackets size themselves to project titles and buttons such as Replay intro, like the navbar.
 - **Changed:** `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`: notes close on leave, and reserved space below the list keeps the page still. `cursor.tsx`: brackets follow the words of project and Archive titles, Replay, text links and footer links. `verify.cjs`: checks for both.

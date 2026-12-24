@@ -190,6 +190,12 @@ async function verify(browser, width, reducedMotion) {
   assert(rexCheck.w > 0 && rexCheck.h > 0, `rex.exe canvas missing dimensions: ${JSON.stringify(rexCheck)}`)
   assert(rexCheck.maxL - rexCheck.minL > 10 && rexCheck.colors >= 2,
     `rex.exe canvas appears uniform/blank: ${JSON.stringify(rexCheck)}`)
+  // An unattended run hits the first floor block, reports the score and can restart.
+  await page.evaluate(() => {window.random = Math.random; Math.random = () => .3})
+  await page.locator('.game').focus()
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => /^Game over\. Score \d+, \d+ cubes\./.test(document.querySelector('#py-footer .sr').textContent))
+  await page.evaluate(() => {Math.random = window.random})
 
   // Verify DeskGlobe isometric SVG rendered
   const globeSvg = page.locator('#footer-globe .fig-desk-globe svg').first()
