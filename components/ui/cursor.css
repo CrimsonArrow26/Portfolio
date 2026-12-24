@@ -5,7 +5,7 @@
 #cursor b,#cursor svg{position:absolute;display:block}
 .cur-dot{left:-7px;top:-7px;width:14px;height:14px;background:var(--ink);border:2px solid #fffdf3}
 .cur-shadow{left:-3px;top:-3px;width:14px;height:14px;background:var(--signal)}
-.cur-frame{left:-20px;top:-20px;width:40px;height:40px;fill:none}
+.cur-frame{left:-20px;top:-20px;width:40px;height:40px;fill:none;overflow:visible}
 .cur-halo{stroke:#fffdf3;stroke-width:7}
 .cur-line{stroke:var(--ink);stroke-width:3}
 /* The illustrations demo a click with their own arrow. Never show two. */

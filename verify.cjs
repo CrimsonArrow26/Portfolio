@@ -112,6 +112,15 @@ async function verify(browser, width, reducedMotion) {
     await page.evaluate(() => scrollTo({top:document.querySelector('#recognition').offsetTop,behavior:'instant'}))
     await page.waitForSelector('#cursor[data-over=false]', {state:'attached'})
     assert.equal(await page.locator('.ik-cursor:visible').count(), 0)
+    // In the navbar the brackets wrap the word.
+    const word = page.locator('.links a[href="#experience"]')
+    await word.hover()
+    await page.waitForFunction(() => {
+      const a = document.querySelector('.links a[href="#experience"] span').getBoundingClientRect()
+      const b = document.querySelector('.cur-line').getBoundingClientRect()
+      return Math.abs(b.width-a.width-14) < 4 && Math.abs(b.height-a.height-10) < 4 &&
+        Math.abs(b.x+b.width/2-a.x-a.width/2) < 2
+    })
     await page.locator('.game').hover()
     await page.waitForSelector('#cursor[data-on=false]', {state:'attached'})
     assert.notEqual(await page.locator('canvas.rex').evaluate(el => getComputedStyle(el).cursor), 'none')

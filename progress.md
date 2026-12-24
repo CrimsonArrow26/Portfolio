@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:10 - Navbar cursor brackets fit the word
+- **Asked:** On navbar hover, make the corner brackets the width and height of the word.
+- **Changed:** `components/ui/cursor.tsx`, `.css`: brackets spring to the word's size and position. They wrap the whole logo, and the filled boxes of the current page and Contact. `verify.cjs`: size and position check added.
+- **Checked:** Build, type check and `verify.cjs` passed. Navbar hovers viewed at 1440.
+- **Next:** Stage 2 of the particle plan, once approved.
+
 ## 2026-12-25 04:06 - Custom cursor, hovers and live preview (stage 1)
 - **Asked:** Hover effects, a custom mouse cursor, more Framer Motion, a local server that refreshes on change, and the original OASIS description back.
 - **Changed:**
