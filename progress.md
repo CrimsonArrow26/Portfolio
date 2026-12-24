@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 03:59 - Correct three project descriptions
+- **Asked:** Check the GitHub projects with a separate agent.
+- **Changed:** `splash.template.html`: OASIS, RedZone and Faltric now describe what their code does. `py-splash-v5.html` rebuilt.
+- **Checked:** OASIS serves its incidents, vessels and drift from sample files (`server.ts`). RedZone and Faltric wording follows the agent's reading; no blockchain transaction was found in Faltric's frontend. Build, type check and `verify.cjs` passed.
+- **Problems:** The first descriptions relied on README claims.
+- **Next:** Owner to replace API keys that are hardcoded in public repos.
+
 ## 2026-12-25 03:52 - GitHub projects in Selected work and Archive
 - **Asked:** Study the reference sites, build the next section with block art, smooth scroll motion and impact frames; then put the best GitHub projects in Selected work and about 10 in Archive. Later: commit each change to the private GitHub repo.
 - **Changed:**
