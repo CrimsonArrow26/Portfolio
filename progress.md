@@ -1,5 +1,8 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 05:26 - Correction about ClickSpark
+- **Problems:** The entry below is wrong about ClickSpark: it draws only while sparks are visible. It is simply not added yet, and is open for the owner to decide.
+
 ## 2026-12-25 05:26 - Section titles decode into place
 - **Asked:** Use React Bits for typography.
 - **Changed:** `components/ui/decoded.tsx`, `decoded.css` (new), `reveal.jsx`, `archive-cabinet.tsx`, `github-activity.tsx/.css`: section titles and their small labels use DecryptedText once, when they come into view.
