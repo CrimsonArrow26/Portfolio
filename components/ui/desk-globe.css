@@ -1,0 +1,102 @@
+/* Desk Globe printed directly on concrete paper, matching DeployPipeline. */
+.fig-desk-globe.ik-plate{
+  --ik-panel:transparent;
+  --ik-border:transparent;
+  --ik-top:#fffef6;
+  --ik-front:#f7f5eb;
+  --ik-side:#c4c1b7;
+  --ik-line:#101010;
+  --ik-detail:#383833;
+  --ik-live:var(--signal);
+  --ik-ink:#111;
+  --ik-ink-hi:#101010;
+  --ik-screen:#151514;
+  --ik-screen-ink:#fffef6;
+  --ik-weight-edge:1.75;
+  --ik-weight-crease:1.1;
+  --ik-weight-fine:.85;
+  --ik-mono:var(--mono);
+  --ik-spring:ease-out;
+  position:relative;
+  isolation:isolate;
+  padding:0;
+  border:0;
+  border-radius:0;
+}
+
+.fig-desk-globe::before{
+  content:"";
+  position:absolute;
+  inset:18% 6% 14% 8%;
+  z-index:-1;
+  background:var(--halftone);
+  clip-path:polygon(4% 18%,78% 0,100% 28%,96% 88%,14% 100%,0 66%);
+}
+
+.fig-desk-globe .ik-grid{display:none}
+.fig-desk-globe .ik-cap{
+  font:12px/1.4 var(--mono);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--ink);
+  margin:0 4%;
+}
+.fig-desk-globe .ik-cap-hi{color:#132ab4;font-variant-numeric:tabular-nums}
+
+.fig-desk-globe .spin-key{
+  --ik-top:var(--signal);
+  --ik-front:#1025ad;
+  --ik-side:#07135c;
+  --ik-ink:#fff;
+}
+.fig-desk-globe .spin-key .dg-key{fill:#fff;font-size:7.6px;letter-spacing:.1em}
+.fig-desk-globe .spin-key .dg-arrow{stroke:#fff;fill:none}
+
+.fig-desk-globe .dg-sphere{fill:#fffef6;stroke:#101010;stroke-width:1.4}
+.fig-desk-globe .dg-ring{fill:#dad8d0;stroke:#101010;stroke-width:1.1}
+.fig-desk-globe .dg-equator{stroke:var(--signal);stroke-width:1}
+.fig-desk-globe .dg-land{fill:#c4c1b7;stroke:#101010;stroke-width:.95;stroke-linejoin:round}
+.fig-desk-globe .dg-city{fill:#383833}
+.fig-desk-globe .dg-city[data-lit=true]{fill:var(--signal);animation:dg-lit 220ms var(--arrive,1320ms) ease-out both}
+.fig-desk-globe .dg-meridian{transform-box:fill-box;transform-origin:left center;transform:scaleX(var(--s0))}
+.fig-desk-globe .dg-spin .dg-meridian{animation:dg-turn var(--spin,1000ms) cubic-bezier(.3,.1,.2,1) both}
+.fig-desk-globe .dg-leave{animation:dg-leave var(--settle,320ms) ease-in both}
+.fig-desk-globe .dg-arrive{animation:dg-arrive var(--spin,1000ms) cubic-bezier(.2,.8,.2,1) both}
+.fig-desk-globe .dg-ping{fill:none;stroke:var(--signal);stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:dg-ping 700ms var(--arrive,1320ms) ease-out both}
+.fig-desk-globe .dg-turning{animation:dg-turning var(--arrive,1320ms) steps(1,end) both}
+.fig-desk-globe .dg-named{animation:dg-on 240ms var(--arrive,1320ms) ease-out both}
+.fig-desk-globe .dg-mouth{stroke:var(--signal);stroke-width:2.4;fill:none}
+.fig-desk-globe .dg-lamp-on{animation:dg-on 220ms var(--spin,1000ms) ease-out both}
+.fig-desk-globe .dg-lamp-off{animation:dg-off 220ms ease-in both}
+.fig-desk-globe .dg-cone{opacity:.65;animation:dg-on 260ms var(--spin,1000ms) ease-out both}
+.fig-desk-globe .dg-cone .ik-dash{stroke:var(--signal)}
+
+@keyframes dg-turn{from{transform:scaleX(var(--s0))}to{transform:scaleX(var(--s1))}}
+@keyframes dg-lit{from{fill:var(--ik-detail)}to{fill:var(--ik-live)}}
+@keyframes dg-leave{to{opacity:0;transform:translateX(10px)}}
+@keyframes dg-arrive{from{opacity:0;transform:translateX(-10px)}}
+@keyframes dg-ping{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(3)}}
+@keyframes dg-turning{from{opacity:1}to{opacity:0}}
+@keyframes dg-on{from{opacity:0}}
+@keyframes dg-off{to{opacity:0}}
+
+@media(max-width:767.98px){
+  .fig-desk-globe.ik-plate{--ik-weight-edge:1.25;--ik-weight-crease:.9;--ik-weight-fine:.65}
+  .fig-desk-globe .ik-cap{font-size:12px;margin:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .fig-desk-globe .dg-spin .dg-meridian,
+  .fig-desk-globe .dg-leave,
+  .fig-desk-globe .dg-arrive,
+  .fig-desk-globe .dg-ping,
+  .fig-desk-globe .dg-turning,
+  .fig-desk-globe .dg-named,
+  .fig-desk-globe .dg-lamp-on,
+  .fig-desk-globe .dg-lamp-off,
+  .fig-desk-globe .dg-cone,
+  .fig-desk-globe .dg-city[data-lit=true]{animation:none}
+  .fig-desk-globe .dg-leave,
+  .fig-desk-globe .dg-turning{display:none}
+  .fig-desk-globe .dg-city[data-lit=true]{fill:var(--signal)}
+}

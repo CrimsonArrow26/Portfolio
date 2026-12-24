@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PY — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concrete:#dad8d0;
+    --ink:#0a0a0a;
+    --signal:#1f3bff;
+    --display:"Orbitron","Eurostile","Arial Black",sans-serif;
+    --mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--concrete);color:var(--ink);font-family:var(--mono)}
+
+  /* The particle scene is the page background. It never goes away. */
+  #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+
+  .hud{position:fixed;inset:0;z-index:1;pointer-events:none;font-size:13px;line-height:1.45}
+  .hud span{position:absolute}
+  .hud .tl{top:20px;left:22px}
+  .hud .tr{top:20px;right:22px;text-align:right;white-space:pre;font-variant-numeric:tabular-nums}
+  .hud .bl{bottom:20px;left:22px;font-size:20px;min-width:5ch;font-variant-numeric:tabular-nums}
+  .hud .bc{bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap}
+  .hud .bc i{display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:8px;animation:blink .6s steps(1) infinite}
+  .hud .br{bottom:20px;right:22px;text-align:right}
+  @keyframes blink{50%{opacity:0}}
+  @media (max-width:640px){.hud{font-size:11px}.hud .br{display:none}.hud .bl{font-size:16px}}
+
+  /* Your real content goes in here. It sits above the scene and doesn't block the hover effect. */
+  #site{position:relative;z-index:1;pointer-events:none}
+  #site .hero{height:100vh}
+  #site a,#site button,#site input{pointer-events:auto}
+
+  #replay{position:fixed;right:16px;bottom:64px;z-index:5;font:14px var(--mono);
+    border:2px solid var(--ink);background:var(--concrete);color:var(--ink);padding:8px 12px;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+  #replay:hover{background:var(--signal);color:#fff}
+  #replay:active{transform:translate(4px,4px);box-shadow:none}
+  #replay:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+  @media (max-width:640px){#replay{bottom:16px}}
+</style>
+</head>
+<body>
+
+<canvas id="scene" role="img" aria-label="PY monogram made of floating particles. Move the pointer over it to disturb the particles."></canvas>
+
+<div class="hud" aria-hidden="true">
+  <span class="tl">PY / portfolio</span>
+  <span class="tr">yaw +000.0°
+pitch +00.0°</span>
+  <span class="bl">0%</span>
+  <span class="bc"><i></i><em>scanning field</em></span>
+  <span class="br">18.52N 73.85E<br>Pune, IN</span>
+</div>
+
+<!-- ═════════ YOUR SITE CONTENT GOES HERE ═════════ -->
+<main id="site">
+  <section class="hero"></section>
+  <!-- more sections below the hero -->
+</main>
+
+<button id="replay" type="button">replay intro</button>
+
+<script>
+(() => {
+  /* ───────── CONFIG ───────── */
+  const CFG = {
+    letters: "PY",
+    ink: "#0a0a0a", signal: "#1f3bff",
+    font: '"Orbitron","Eurostile","Arial Black",sans-serif',
+    weight: 900,
+    gap: 0.03,               // space between P and Y (× font size)
+    depth: 0.30,             // extrusion thickness (× font size)
+    swayIntro: 0.62,         // yaw swing of the mark while it forms, radians
+    swayRest: 0.36,          // yaw swing it settles into and keeps
+    hoverRadius: 0.33,       // × font size, clamped 90–190px
+    hoverPush: 0.9,          // how far hovered particles are shoved (× radius)
+    hoverDepth: 0.35,        // how far they scatter in/out of the screen (× focal length)
+    // timeline (ms)
+    linesDur: 1300, linesStagger: 70,
+    convStart: 700, convSpread: 900, convMin: 1000, convMax: 1500,
+    rotFrom: 2400, rotRamp: 1000,
+    readyAt: 3600,
+  };
+  const PHASES = [[0,"scanning field"],[700,"locking targets"],[2400,"extruding mark"],[CFG.readyAt,"hover to disturb"]];
+
+  const cvs = document.getElementById("scene");
+  const ctx = cvs.getContext("2d");
+  const hud = document.querySelector(".hud");
+  const pctEl = hud.querySelector(".bl");
+  const phaseEl = hud.querySelector(".bc em");
+  const yawEl = hud.querySelector(".tr");
+  const replayBtn = document.getElementById("replay");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let W, H, DPR, cx, cy, F, size, depth, R, geo, lines, parts = [], start, lastPhase = "", frameNo = 0, doneFired = false;
+  const mouse = { x: 0, y: 0, px: 0, py: 0, on: false };
+  const cam = { yaw: 0, pitch: 0 };
+
+  const PI = Math.PI;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  /* ───────── glyph layout ───────── */
+  function measure(c, s) {
+    c.font = `${CFG.weight} ${s}px ${CFG.font}`;
+    const [a, b] = CFG.letters;
+    const mP = c.measureText(a), mY = c.measureText(b);
+    const gap = s * CFG.gap;
+    return { mP, mY, gap, total: mP.width + mY.width + gap, capH: mP.actualBoundingBoxAscent };
+  }
+  function layoutGlyph(c) {
+    size = Math.min(W * .46, H * .6);
+    let m = measure(c, size);
+    const maxW = W * (W < 700 ? .78 : .62);
+    if (m.total > maxW) { size *= maxW / m.total; m = measure(c, size); }
+    const x0 = cx - m.total / 2, base = cy + m.capH / 2;
+    geo = { x0, base, capH: m.capH, gap: m.gap, wP: m.mP.width, l: x0, r: x0 + m.total, t: base - m.capH, b: base };
+    depth = size * CFG.depth;
+    R = clamp(size * CFG.hoverRadius, 90, 190);
+  }
+  function drawGlyph(c, color) {
+    c.fillStyle = color;
+    c.font = `${CFG.weight} ${size}px ${CFG.font}`;
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+    const [a, b] = CFG.letters;
+    c.fillText(a, geo.x0, geo.base);
+    c.fillText(b, geo.x0 + geo.wP + geo.gap, geo.base);
+  }
+
+  /* ───────── construction lines (viewport edge → centre) ───────── */
+  function buildLines() {
+    const g = geo, L = [];
+    const h = (y, o = {}) => ({ ax: 0, ay: y, bx: W, by: y, mx: cx, my: y, ...o });
+    const v = (x, o = {}) => ({ ax: x, ay: 0, bx: x, by: H, mx: x, my: cy, ...o });
+    L.push(h(cy, { accent: 1 }), v(cx, { accent: 1 }));
+    L.push(h(g.t), h(g.b), h((g.t + g.b) / 2));
+    L.push(v(g.l), v(g.r), v(g.x0 + g.wP + g.gap / 2));
+    L.push(h(H / 3, { faint: 1 }), h(H * 2 / 3, { faint: 1 }), v(W / 3, { faint: 1 }), v(W * 2 / 3, { faint: 1 }));
+    L.push({ ax: 0, ay: 0, bx: W, by: H, mx: cx, my: cy });
+    L.push({ ax: W, ay: 0, bx: 0, by: H, mx: cx, my: cy });
+    L.forEach((l, i) => l.delay = i * CFG.linesStagger);
+    return L;
+  }
+  function drawLines(t, rotN) {
+    ctx.save();
+    ctx.lineWidth = 1;
+    const dim = 1 - rotN * .55;
+    for (const l of lines) {
+      const p = easeIO(clamp((t - l.delay) / CFG.linesDur));
+      if (p <= 0) continue;
+      ctx.strokeStyle = l.accent ? CFG.signal : CFG.ink;
+      ctx.globalAlpha = (l.accent ? .85 : l.faint ? .09 : .2) * dim;
+      ctx.beginPath();
+      ctx.moveTo(l.ax, l.ay); ctx.lineTo(l.ax + (l.mx - l.ax) * p, l.ay + (l.my - l.ay) * p);
+      ctx.moveTo(l.bx, l.by); ctx.lineTo(l.bx + (l.mx - l.bx) * p, l.by + (l.my - l.by) * p);
+      ctx.stroke();
+    }
+    const r = Math.hypot(geo.r - geo.l, geo.b - geo.t) / 2 + size * .07;
+    const pc = easeIO(clamp((t - 700) / 1600));
+    if (pc > 0) {
+      ctx.globalAlpha = .2 * dim; ctx.strokeStyle = CFG.ink;
+      ctx.beginPath(); ctx.arc(cx, cy, r, -PI / 2, -PI / 2 + PI * 2 * pc); ctx.stroke();
+    }
+    const pb = easeOut(clamp((t - 1500) / 500)) * (1 - rotN);   // brackets belong to the head-on view
+    if (pb > 0) {
+      const pad = size * .06, arm = 22;
+      const x1 = geo.l - pad, x2 = geo.r + pad, y1 = geo.t - pad, y2 = geo.b + pad;
+      ctx.globalAlpha = pb; ctx.strokeStyle = CFG.signal; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + arm); ctx.lineTo(x1, y1); ctx.lineTo(x1 + arm, y1);
+      ctx.moveTo(x2 - arm, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + arm);
+      ctx.moveTo(x1, y2 - arm); ctx.lineTo(x1, y2); ctx.lineTo(x1 + arm, y2);
+      ctx.moveTo(x2 - arm, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - arm);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ───────── 3D particle field ───────── */
+  // Camera at origin looking +z. A point at depth z projects with s = F / (F + z); z < 0 is nearer the viewer.
+  function buildParticles() {
+    const off = document.createElement("canvas");
+    off.width = W; off.height = H;
+    const oc = off.getContext("2d", { willReadFrequently: true });
+    drawGlyph(oc, "#000");
+    const d = oc.getImageData(0, 0, W, H).data;
+    const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 110;
+
+    const edge = [];
+    const x1 = Math.max(1, Math.floor(geo.l - 6)), x2 = Math.min(W - 2, Math.ceil(geo.r + 6));
+    const y1 = Math.max(1, Math.floor(geo.t - 6)), y2 = Math.min(H - 2, Math.ceil(geo.b + 6));
+    for (let y = y1; y < y2; y++) for (let x = x1; x < x2; x++)
+      if (inside(x, y) && (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1))) edge.push(x, y);
+
+    const small = W < 700;
+    const maxEdge = small ? 1300 : 3200, keep = Math.min(1, maxEdge / (edge.length / 2));
+    const nSide = small ? 600 : 1500, nAmb = small ? 800 : 1900;
+
+    parts = [];
+    const base = () => ({
+      A: rand(30, 120),
+      w1: rand(.00025, .0007), w2: rand(.0002, .0006), w3: rand(.0002, .0005),
+      a1: rand(0, 6.28), a2: rand(0, 6.28), a3: rand(0, 6.28),
+      sz: rand(1.3, 2.4), sig: Math.random() < .07 ? 1 : 0,
+    });
+    const floatPos = () => {
+      const z = rand(-.45 * F, 1.25 * F), f = (F + z) / F;
+      return { bx: rand(-.55, .55) * W * f, by: rand(-.55, .55) * H * f, bz: z };
+    };
+    const mark = (tx, ty, tz) => parts.push({
+      ...base(), ...floatPos(), mark: 1, tx, ty, tz,
+      delay: CFG.convStart + Math.random() * CFG.convSpread,
+      dur: rand(CFG.convMin, CFG.convMax),
+      swoop: rand(.15, .55) * F,
+      sz: rand(1.4, 2.2),
+      ox: 0, oy: 0, oz: 0,                 // hover displacement (world units), springs back to 0
+      rz: rand(-1, 1),                     // which way this particle scatters in depth
+    });
+
+    const D2 = depth / 2, edges = [];
+    for (let i = 0; i < edge.length; i += 2) if (Math.random() <= keep) {
+      const X = edge[i] + .5 - cx, Y = edge[i + 1] + .5 - cy;
+      edges.push(X, Y);
+      mark(X, Y, -D2);          // front face outline
+      mark(X, Y, D2);           // back face outline
+    }
+    for (let i = 0; i < nSide && edges.length; i++) {
+      const k = Math.floor(Math.random() * (edges.length / 2)) * 2;
+      mark(edges[k], edges[k + 1], rand(-D2, D2));
+    }
+    for (let i = 0; i < nAmb; i++) parts.push({ ...base(), ...floatPos(), mark: 0, cross: Math.random() < .03 });
+    parts.sort((a, b) => a.sig - b.sig);
+  }
+
+  function drawField(t, rotYaw, rotPitch) {
+    const cMy = Math.cos(rotYaw), sMy = Math.sin(rotYaw), cMp = Math.cos(rotPitch), sMp = Math.sin(rotPitch);
+    const cCy = Math.cos(cam.yaw), sCy = Math.sin(cam.yaw), cCp = Math.cos(cam.pitch), sCp = Math.sin(cam.pitch);
+    const intro = clamp(t / 700);
+    const span = 1.7 * F;
+    const drift = calm ? .15 : 1;
+    const R2 = R * R, push = R * CFG.hoverPush, zPush = F * CFG.hoverDepth;
+    let curSig = -1;
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      let X = p.bx + Math.sin(t * p.w1 + p.a1) * p.A * drift;
+      let Y = p.by + Math.cos(t * p.w2 + p.a2) * p.A * drift;
+      let Z = p.bz + Math.sin(t * p.w3 + p.a3) * p.A * 1.2 * drift;
+      let settled = false;
+
+      if (p.mark) {
+        const q = clamp((t - p.delay) / p.dur), e = easeIO(q);
+        const rx = p.tx * cMy + p.tz * sMy, rz0 = -p.tx * sMy + p.tz * cMy;     // rigid-body yaw, then pitch
+        const ry = p.ty * cMp - rz0 * sMp, rz = p.ty * sMp + rz0 * cMp;
+        X += (rx - X) * e; Y += (ry - Y) * e;
+        Z += (rz - Z) * e - Math.sin(q * PI) * p.swoop;                          // swoops toward the viewer, then settles
+        if (q >= 1) { settled = true; X += Math.sin(t / 300 + p.a1) * .35; Y += Math.cos(t / 340 + p.a2) * .35; }
+      }
+
+      // camera orbit (pointer parallax)
+      const x1 = X * cCy + Z * sCy, z1 = -X * sCy + Z * cCy;
+      const y1 = Y * cCp - z1 * sCp, z2 = Y * sCp + z1 * cCp;
+      let dd = F + z2;
+      if (dd < F * .06) continue;
+      let s = F / dd;
+      let sx = cx + x1 * s, sy = cy + y1 * s;
+
+      // hover: shove the initials' particles away from the pointer, then let a spring pull them home
+      let zz = z2;
+      if (p.mark && settled) {
+        let tx = 0, ty = 0, tz = 0, k = .07;
+        if (mouse.on) {
+          const dx = sx - mouse.px, dy = sy - mouse.py, d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const dist = Math.sqrt(d2) || 1, f = Math.pow(1 - dist / R, 1.5);
+            tx = dx / dist * f * push / s; ty = dy / dist * f * push / s; tz = f * p.rz * zPush; k = .2;
+          }
+        }
+        p.ox += (tx - p.ox) * k; p.oy += (ty - p.oy) * k; p.oz += (tz - p.oz) * k;
+        if (p.ox * p.ox + p.oy * p.oy + p.oz * p.oz > .01) {
+          zz = z2 + p.oz;
+          dd = Math.max(F * .1, F + zz);
+          s = F / dd;
+          sx = cx + (x1 + p.ox) * s; sy = cy + (y1 + p.oy) * s;
+        }
+      }
+      if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
+
+      // depth cue: nearer = bigger and darker, farther = smaller and fading into the paper
+      let a = clamp(1.05 - (zz + .45 * F) / span, .08, 1);
+      if (zz < -.3 * F) a *= clamp((zz + .62 * F) / (.32 * F), 0, 1);
+      a *= intro;
+      if (p.mark) a = Math.max(a, .55 * intro);
+      const sz = Math.min(7, p.sz * s * (p.mark ? 1 : 1.05));
+
+      if (p.sig !== curSig) { ctx.fillStyle = p.sig ? CFG.signal : CFG.ink; curSig = p.sig; }
+      ctx.globalAlpha = a;
+      if (p.cross) {
+        const k = 5 * s;
+        ctx.fillRect(sx - k, sy - .5, k * 2, 1); ctx.fillRect(sx - .5, sy - k, 1, k * 2);
+      } else {
+        ctx.fillRect(sx - sz / 2, sy - sz / 2, sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ───────── main loop (runs forever — the scene is the page) ───────── */
+  function frame(now) {
+    const t = now - start;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    cam.yaw += ((mouse.x * .2 + Math.sin(t / 2600) * .05) - cam.yaw) * .06;
+    cam.pitch += ((mouse.y * .12 + Math.cos(t / 3100) * .025) - cam.pitch) * .06;
+
+    // the mark swings wide while forming, then eases into a gentler permanent sway
+    const rotN = easeIO(clamp((t - CFG.rotFrom) / CFG.rotRamp));
+    const rest = easeIO(clamp((t - CFG.readyAt) / 2500));
+    const amp = calm ? 0 : rotN * (CFG.swayIntro + (CFG.swayRest - CFG.swayIntro) * rest);
+    const yaw = amp * Math.sin((t - CFG.rotFrom) / 780);
+    const pitch = calm ? 0 : rotN * .14 * Math.cos((t - CFG.rotFrom) / 1100);
+
+    drawLines(t, rotN);
+    drawField(t, yaw, pitch);
+
+    pctEl.textContent = Math.min(100, Math.floor(t / CFG.readyAt * 100)) + "%";
+    let ph = PHASES[0][1];
+    for (const [pt, label] of PHASES) if (t >= pt) ph = label;
+    if (ph !== lastPhase) { phaseEl.textContent = ph; lastPhase = ph; }
+    if ((frameNo++ & 3) === 0) {
+      const dy = (yaw + cam.yaw) * 180 / PI, dp = (pitch + cam.pitch) * 180 / PI;
+      const f = (v, n) => (v < 0 ? "-" : "+") + Math.abs(v).toFixed(1).padStart(n, "0");
+      yawEl.textContent = `yaw ${f(dy, 5)}°\npitch ${f(dp, 4)}°`;
+    }
+    if (t >= CFG.readyAt && !doneFired) { doneFired = true; window.dispatchEvent(new CustomEvent("splash:done")); }
+
+    requestAnimationFrame(frame);
+  }
+
+  function skip() {
+    if (performance.now() - start < CFG.readyAt) start = performance.now() - CFG.readyAt;
+  }
+
+  function resize() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cvs.width = W * DPR; cvs.height = H * DPR;
+    cx = W / 2; cy = H / 2;
+    F = Math.max(W, H) * .85;
+    layoutGlyph(ctx);
+    lines = buildLines();
+    buildParticles();
+  }
+
+  async function init() {
+    try {
+      await Promise.race([
+        document.fonts.load(`${CFG.weight} 100px "Orbitron"`),
+        new Promise(r => setTimeout(r, 1800)),
+      ]);
+    } catch (e) {}
+    resize();
+    start = performance.now() - (calm ? CFG.readyAt : 0);
+    requestAnimationFrame(frame);
+  }
+
+  // listen on the window so page content above the canvas never blocks the hover
+  const setMouse = e => {
+    mouse.px = e.clientX; mouse.py = e.clientY;
+    mouse.x = (e.clientX / innerWidth) * 2 - 1;
+    mouse.y = (e.clientY / innerHeight) * 2 - 1;
+    mouse.on = true;
+  };
+  addEventListener("pointermove", setMouse);
+  addEventListener("pointerdown", setMouse);
+  document.addEventListener("pointerleave", () => mouse.on = false);
+  addEventListener("pointercancel", () => mouse.on = false);
+  addEventListener("pointerup", e => { if (e.pointerType !== "mouse") mouse.on = false; });
+  addEventListener("blur", () => mouse.on = false);
+
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+  addEventListener("click", skip);
+  addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Enter") skip(); });
+  replayBtn.addEventListener("click", e => { e.stopPropagation(); doneFired = false; resize(); start = performance.now(); });
+
+  init();
+})();
+</script>
+</body>
+</html>

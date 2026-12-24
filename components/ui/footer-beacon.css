@@ -1,0 +1,124 @@
+/* Dark-mode isometric sequel to DeployPipeline, printed directly on #0a0a0a. */
+.footer-beacon.ik-plate{
+  --ik-panel:transparent;
+  --ik-border:transparent;
+  --ik-top:#1d1e24;
+  --ik-front:#121318;
+  --ik-side:#08080b;
+  --ik-well:#0e0f14;
+  --ik-line:rgba(218,216,208,.78);
+  --ik-detail:rgba(218,216,208,.35);
+  --ik-live:var(--signal);
+  --ik-ink:#dad8d0;
+  --ik-ink-hi:#fffdf3;
+  --ik-screen:#05060a;
+  --ik-screen-ink:#fffdf3;
+  --ik-weight-edge:1.5;
+  --ik-weight-crease:1;
+  --ik-weight-fine:.75;
+  --ik-mono:var(--mono);
+  --ik-glow:var(--signal);
+  --ik-glow-strength:1;
+  --ik-glow-size:6;
+  --ik-spring:ease-out;
+  padding:0;
+  border:0;
+  border-radius:0;
+  position:relative;
+  isolation:isolate;
+}
+
+/* Cobalt halftone polygon backing shadow behind the plate. */
+.footer-beacon::before{
+  content:"";
+  position:absolute;
+  inset:20% 5% 14% 7%;
+  z-index:-1;
+  background:var(--halftone);
+  opacity:.42;
+  pointer-events:none;
+  clip-path:polygon(0 24%,72% 0,100% 25%,100% 80%,18% 100%,0 64%);
+}
+
+.footer-beacon .ik-grid{display:none}
+.footer-beacon .ik-cap{
+  font:12px/1.4 var(--mono);
+  letter-spacing:.04em;
+  color:rgba(218,216,208,.72);
+  margin:0 2%;
+}
+.footer-beacon .ik-cap-hi{
+  color:#fffdf3;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Cobalt pressable PING key. */
+.footer-beacon .ping-key{
+  --ik-top:var(--signal);
+  --ik-front:#1227b5;
+  --ik-side:#081363;
+  --ik-ink:#fffdf3;
+}
+.footer-beacon .ping-key .ik-thick{stroke:#fffdf3}
+.footer-beacon .ping-key .ik-label{fill:#fffdf3;font-size:7.6px;letter-spacing:.1em}
+
+.footer-beacon .coord-plate{
+  --ik-top:#15161c;
+  --ik-front:#0d0e13;
+  --ik-side:#060609;
+}
+.footer-beacon .coord-label{
+  fill:rgba(218,216,208,.82);
+  font:500 5.6px/1 var(--mono);
+  letter-spacing:.08em;
+}
+
+.footer-beacon .node-label{font-size:6.2px;letter-spacing:.08em}
+.footer-beacon .wire .ik-line{stroke-width:1.9;stroke:rgba(218,216,208,.82)}
+.footer-beacon .pcb-trace{stroke:rgba(218,216,208,.35);stroke-width:1}
+.footer-beacon .pcb-trace[data-active=true]{stroke:var(--signal);stroke-width:1.3}
+
+.footer-beacon .module[data-busy=true]{--ik-screen:var(--signal)}
+.footer-beacon .pip{fill:#fffdf3;animation:fb-pip .42s linear infinite alternate}
+
+/* Antenna mast & pulsing cobalt radar ring on the Pune relay tower. */
+.footer-beacon .mast-line{stroke:rgba(218,216,208,.86);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.footer-beacon .mast-brace{stroke:rgba(218,216,208,.48);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.footer-beacon .beacon-core{transition:fill 180ms ease-out}
+.footer-beacon .beacon-ring{
+  fill:none;
+  stroke:var(--signal);
+  stroke-width:1.2;
+  vector-effect:non-scaling-stroke;
+  transform-box:fill-box;
+  transform-origin:center;
+  opacity:0;
+  pointer-events:none;
+}
+.footer-beacon .beacon-ring[data-active=true]{
+  animation:fb-radar 1.1s ease-out infinite;
+}
+
+.footer-beacon .ik-callout-line{stroke:rgba(218,216,208,.62)}
+.footer-beacon .ik-callout-dot{fill:var(--signal)}
+.footer-beacon .ik-callout-text{fill:#fffdf3;font:500 5.8px/1 var(--mono);letter-spacing:.06em}
+
+@keyframes fb-pip{to{opacity:.22}}
+@keyframes fb-radar{
+  0%{opacity:.95;transform:scale(.45)}
+  100%{opacity:0;transform:scale(2.8)}
+}
+
+@media(max-width:767.98px){
+  .footer-beacon.ik-plate{
+    --ik-weight-edge:1.25;
+    --ik-weight-crease:.9;
+    --ik-weight-fine:.65;
+  }
+  .footer-beacon .ik-cap{font-size:12px;margin:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .footer-beacon .pip,
+  .footer-beacon .beacon-ring[data-active=true]{animation:none}
+}

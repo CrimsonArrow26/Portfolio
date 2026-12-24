@@ -1,0 +1,16 @@
+const fs = require('fs')
+const outputs = require('esbuild').buildSync({entryPoints:['reveal.jsx'],outfile:'portfolio.js',bundle:true,jsx:'automatic',minify:true,write:false}).outputFiles
+const bundle=outputs.find(file=>file.path.endsWith('.js')).text
+function fontFace(family,weight,style) {
+  const name=family.toLowerCase()
+  const dir='node_modules/@fontsource/'+name
+  const font=fs.readFileSync(dir+'/files/'+name+'-latin-'+weight+'-'+style+'.woff2','base64')
+  const license=fs.readFileSync(dir+'/LICENSE','utf8')
+  return `/* ${license} */ @font-face{font-family:${family};font-weight:${weight};font-style:${style};src:url(data:font/woff2;base64,${font})}`
+}
+const notices=['LICENSE','NOTICE.md'].map(file=>fs.readFileSync('node_modules/react-isokit/'+file,'utf8')).join('\n')
+const css='<style>/* Deploy Pipeline by @aadilghani1 (adapted)\n'+notices+' */'+fontFace('Orbitron',900,'normal')+fontFace('Fraunces',500,'italic')+
+  outputs.find(file=>file.path.endsWith('.css')).text+'</style>'
+const footer=fs.readFileSync('footer-runtime.js','utf8')
+fs.writeFileSync('py-splash-v5.html',fs.readFileSync('splash.template.html','utf8').replace(/<link href=.*Orbitron.*>/,()=>css).replace('/* bundle */',()=>bundle).replace('/* footer runtime */',()=>footer))
+

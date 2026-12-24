@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.2",
+    "@fontsource/orbitron": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "framer-motion": "^15.0.3",
+    "motion": "^15.0.3",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-isokit": "^0.6.0"
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

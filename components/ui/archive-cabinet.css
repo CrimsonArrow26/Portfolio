@@ -1,0 +1,78 @@
+/* Archive cabinet, printed in the same inks as the deploy pipeline. */
+#site #archive{border-top:1px solid var(--ink)}
+.ac-stage{position:relative;isolation:isolate}
+#archive h2{margin:0 0 8px}
+#archive p{font-size:16px;line-height:1.5;margin:0}
+#archive .ac-intro{margin-bottom:24px}
+.ac-list{list-style:none}
+.ac-list li{position:relative;border-top:1px solid}
+.ac-list li:last-child{border-bottom:1px solid}
+.ac-list li::before{content:"";position:absolute;left:0;top:-2px;width:100%;height:3px;background:var(--signal);
+  transform:scaleX(0);transform-origin:left}
+.ac-list li[data-active=true]::before{transform:scaleX(1)}
+.ac-list a{display:grid;grid-template-columns:24px minmax(0,4fr) minmax(0,7fr) auto 14px;gap:0 12px;align-items:center;min-height:44px}
+.ac-list strong{font:900 16px/1.2 var(--display)}
+.ac-text{font:400 14px/1.3 Arial,sans-serif}
+.ac-kind{font-size:12px;text-transform:uppercase}
+.ac-list svg{width:14px;height:14px}
+.ac-list a:hover,.ac-list li[data-active=true] a{color:#102ac7}
+.ac-figure{position:relative;width:var(--rig-width);max-width:100%}
+
+.ac-plate.ik-plate{
+  --ik-panel:transparent;--ik-border:transparent;--ik-top:#fffef6;--ik-front:#f7f5eb;
+  --ik-side:#c4c1b7;--ik-line:#101010;--ik-detail:#383833;--ik-live:var(--signal);
+  --ik-ink:#111;--ik-ink-hi:#101010;--ik-screen:#151514;--ik-screen-ink:#fffef6;
+  --ik-weight-edge:1.6;--ik-weight-crease:1;--ik-weight-fine:.8;
+  --ik-mono:Consolas,monospace;--ik-spring:ease-out;
+  padding:0;border:0;border-radius:0;overflow:visible}
+.ac-plate svg{overflow:visible}
+.ac-plate::before{content:"";position:absolute;inset:26% 3% 14% 5%;z-index:-1;background:var(--halftone);
+  clip-path:polygon(0 18%,64% 0,100% 20%,96% 84%,22% 100%,4% 64%)}
+.ac-plate .ik-grid{display:none}
+.ac-plate .ik-cap{font:12px/1.4 var(--mono);letter-spacing:.02em;margin:0 6%}
+.ac-plate .ik-cap-hi{color:#132ab4}
+#archive .ac-cobalt,.ac-drawer[data-active=true]{--ik-ink:#fff}
+.ac-cobalt{--ik-top:var(--signal);--ik-front:#1025ad;--ik-side:#07135c}
+.ac-art{--ik-weight-edge:.9;--ik-weight-crease:.45;pointer-events:none}
+.ac-cabinet{transform-box:fill-box;transform-origin:50% 100%}
+.ac-tag{fill:#fffdf3;stroke:#101010;stroke-width:.8}
+.ac-drawer[data-active=true] .ac-tag{fill:var(--signal)}
+.ac-label{font-size:7px}
+.ac-stamp{font-size:14px}
+.ac-handle{fill:none;stroke:#101010;stroke-width:2}
+.ac-well{fill:#151514}
+.ac-file{stroke:#fffdf3;stroke-width:1.4}
+.ac-tape{stroke:#fffdf3;stroke-width:4}
+
+/* Impact timing comes from the intro keyframes in splash.template.html. */
+.ac-rays{position:absolute;inset:0 calc(-1 * var(--edge));width:calc(100% + 2 * var(--edge));height:100%;
+  z-index:-1;pointer-events:none;animation:inkFlash .24s ease-out both}
+.ac-burst{animation:burst 360ms ease-out both}
+.ac-smoke{animation:smoke 690ms ease-out both;pointer-events:none}
+
+@media(prefers-reduced-motion:no-preference){
+  .ac-list li::before,.ac-list svg{transition:transform 200ms ease-out}
+  .ac-list a:is(:hover,:focus-visible) svg{transform:translate(3px,-3px)}
+}
+/* Keep in step with PINNED in archive-cabinet.tsx. */
+@media(min-width:1024px) and (min-height:680px) and (prefers-reduced-motion:no-preference){
+  #site #archive{height:380svh;padding:0}
+  .ac-stage{position:sticky;top:0;height:100svh;padding-top:84px;display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) var(--rig-width);column-gap:5vw}
+}
+@media not all and (min-width:1024px) and (min-height:680px) and (prefers-reduced-motion:no-preference){
+  .ac-stage{display:grid;gap:32px 5vw}
+}
+@media(min-width:768px){
+  .ac-stage{grid-template-columns:minmax(0,1fr) var(--rig-width);align-items:center}
+}
+@media(max-width:767.98px){
+  .ac-figure{order:-1;justify-self:center}
+  .ac-list a{grid-template-columns:24px 1fr auto 14px;gap:2px 8px;padding:10px 0}
+  .ac-text{grid-area:2/2/3/3}
+  .ac-kind{grid-area:1/3/3/4}
+  .ac-list svg{grid-area:1/4/3/5}
+}
+@media(prefers-reduced-motion:reduce){
+  .ac-rays,.ac-burst,.ac-smoke{display:none!important}
+}

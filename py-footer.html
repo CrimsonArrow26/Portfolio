@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PY — Footer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concrete:#dad8d0;
+    --ink:#0a0a0a;
+    --signal:#1f3bff;
+    --display:"Orbitron","Eurostile","Arial Black",sans-serif;
+    --mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--concrete);color:var(--ink);font-family:var(--mono)}
+
+  /* ═══════════════════════════════════════════════════════════
+     DEMO SCAFFOLD — delete this block when you paste the footer
+     under your real page (py-splash-v4). It only stands in for
+     the particle scene so you can see the blend.
+     ═══════════════════════════════════════════════════════════ */
+  #demo-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .demo{position:relative;z-index:1;height:130vh;display:grid;place-items:start center;padding-top:30vh;
+    font-size:15px;text-align:center;pointer-events:none}
+  .demo b{font-family:var(--display);font-weight:900;font-size:clamp(3rem,12vw,9rem);display:block;line-height:1}
+  /* ═══════════ end demo scaffold ═══════════ */
+
+
+  /* ═══════════════════════════════════════════════════════════
+     FOOTER — CSS
+     ═══════════════════════════════════════════════════════════ */
+  #py-footer{
+    --fade:clamp(160px,26vh,280px);          /* height of the blend zone */
+    position:relative;z-index:2;pointer-events:auto;
+    color:var(--concrete);font-family:var(--mono);
+    padding:calc(var(--fade) + 8px) clamp(18px,4vw,56px) 26px;
+    /* top: transparent → ink, eased. below: solid ink. */
+    background:
+      linear-gradient(to bottom,
+        rgba(10,10,10,0) 0%, rgba(10,10,10,.04) 14%, rgba(10,10,10,.16) 30%,
+        rgba(10,10,10,.42) 50%, rgba(10,10,10,.75) 72%, rgba(10,10,10,.94) 88%, #0a0a0a 100%)
+        0 0 / 100% var(--fade) no-repeat,
+      linear-gradient(#0a0a0a,#0a0a0a) 0 var(--fade) / 100% calc(100% - var(--fade)) no-repeat;
+  }
+  /* light particles that take over from the dark ones above */
+  #py-footer .dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade));
+            mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade))}
+
+  /* construction lines: grow from both viewport edges to the centre, same as the intro */
+  #py-footer .rule{position:absolute;left:0;right:0;top:var(--fade);height:0;pointer-events:none}
+  #py-footer .rule i{position:absolute;top:0;height:1px;width:50%;background:rgba(218,216,208,.4);
+    transform:scaleX(0);transition:transform 1.3s cubic-bezier(.76,0,.24,1)}
+  #py-footer .rule .l{left:0;transform-origin:left}
+  #py-footer .rule .r{right:0;transform-origin:right}
+  #py-footer .rule b{position:absolute;left:50%;top:-4px;width:9px;height:9px;margin-left:-4px;
+    background:var(--signal);transform:scale(0);transition:transform .3s 1.2s steps(3)}
+  #py-footer.in .rule i{transform:scaleX(1)}
+  #py-footer.in .rule b{transform:scale(1)}
+
+  #py-footer .wrap{position:relative;max-width:1200px;margin:0 auto}
+
+  #py-footer .head{display:grid;grid-template-columns:1fr auto;gap:28px 40px;align-items:end;margin-bottom:40px}
+  #py-footer h2{font-family:var(--display);font-weight:900;font-size:clamp(1.9rem,5vw,4rem);line-height:1.05;letter-spacing:-.01em}
+  #py-footer .head p{margin-top:14px;max-width:46ch;font-size:16px;line-height:1.55;opacity:.78}
+  #py-footer .mail{display:inline-block;font-size:clamp(15px,1.8vw,19px);color:var(--ink);background:var(--concrete);
+    padding:13px 18px;text-decoration:none;border:2px solid var(--concrete);box-shadow:5px 5px 0 var(--signal);
+    transition:transform .12s,box-shadow .12s}
+  #py-footer .mail:hover{transform:translate(5px,5px);box-shadow:0 0 0 var(--signal)}
+  #py-footer .mail:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
+
+  /* the game */
+  #py-footer .game{border:2px solid var(--concrete);outline:none;position:relative}
+  #py-footer .game:focus-visible{outline:3px solid var(--signal);outline-offset:5px}
+  #py-footer .bar{display:flex;justify-content:space-between;gap:16px;padding:8px 12px;font-size:13px;border-bottom:2px solid var(--concrete)}
+  #py-footer .bar span:last-child{opacity:.75;text-align:right}
+  #py-footer canvas.rex{display:block;width:100%;touch-action:none;cursor:pointer}
+
+  #py-footer .links{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:44px;font-size:16px}
+  #py-footer .links a{color:var(--concrete);text-decoration:none;border-bottom:2px solid var(--concrete);padding-bottom:2px}
+  #py-footer .links a:hover{background:var(--signal);border-color:var(--signal);color:#fff}
+  #py-footer .links a:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
+
+  #py-footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;
+    margin-top:44px;padding-top:18px;border-top:1px solid rgba(218,216,208,.3);font-size:13px;opacity:.85}
+  #py-footer .base button{font:inherit;color:var(--concrete);background:none;border:2px solid var(--concrete);padding:5px 10px;cursor:pointer}
+  #py-footer .base button:hover{background:var(--concrete);color:var(--ink)}
+  #py-footer .base button:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+  #py-footer .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:760px){
+    #py-footer .head{grid-template-columns:1fr}
+    #py-footer .bar{flex-direction:column;gap:2px}
+    #py-footer .bar span:last-child{text-align:left}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #py-footer .rule i,#py-footer .rule b{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═════════ DEMO ABOVE (delete) ═════════ -->
+<canvas id="demo-bg"></canvas>
+<section class="demo"><div><b>PY</b><p>stand-in for your page. Scroll down; the footer fades out of it.</p></div></section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER — HTML  (paste after </main> in your page)
+     ═══════════════════════════════════════════════════════════ -->
+<footer id="py-footer">
+  <canvas class="dust" aria-hidden="true"></canvas>
+  <div class="rule" aria-hidden="true"><i class="l"></i><i class="r"></i><b></b></div>
+
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>Need a system built?</h2>
+        <p>Custom automation for small businesses. Based in Pune, working anywhere.</p>
+      </div>
+      <!-- TODO: your real email -->
+      <a class="mail" href="mailto:hello@example.com">hello@example.com</a>
+    </div>
+
+    <div class="game" tabindex="0" role="application" aria-label="rex.exe, a small running game. Space or up arrow to jump, down arrow to flip gravity.">
+      <div class="bar"><span>rex.exe</span><span class="keys">↑ jump · ↓ flip gravity</span></div>
+      <canvas class="rex"></canvas>
+    </div>
+    <p class="sr" aria-live="polite"></p>
+
+    <!-- TODO: your real links -->
+    <nav class="links" aria-label="Elsewhere">
+      <a href="#">GitHub</a>
+      <a href="#">LinkedIn</a>
+      <a href="mailto:hello@example.com">Email</a>
+    </nav>
+
+    <div class="base">
+      <span>© <span class="yr">2026</span> PY</span>
+      <span>Pune, IN · 18.52N 73.85E</span>
+      <button type="button" class="top">back to top</button>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER — JS
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+(() => {
+  const foot = document.getElementById("py-footer");
+  const PAPER = "#dad8d0", INK = "#0a0a0a", SIG = "#1f3bff";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  foot.querySelector(".yr").textContent = new Date().getFullYear();
+  foot.querySelector(".top").addEventListener("click", () =>
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+  if (coarse) foot.querySelector(".keys").textContent = "tap: jump · tap left side: flip gravity";
+
+  // construction lines draw in as the footer arrives
+  new IntersectionObserver((es, ob) => {
+    if (es[0].isIntersecting) { foot.classList.add("in"); ob.disconnect(); }
+  }, { rootMargin: "0px 0px -15% 0px" }).observe(foot);
+
+  /* ───────── light dust: takes over from the dark particles above ───────── */
+  (() => {
+    const cv = foot.querySelector(".dust"), d = cv.getContext("2d");
+    let w, h, dpr, ps = [], vis = false, raf = 0, px = -999, py = -999;
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = foot.offsetWidth; h = foot.offsetHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const n = Math.round(clamp(w / 9, 50, 160));
+      ps = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, z: .25 + Math.random() * .75,
+        ph: Math.random() * 6.28, ox: 0, oy: 0 }));
+    }
+    function tick(ts) {
+      raf = 0; if (!vis) return;
+      d.setTransform(dpr, 0, 0, dpr, 0, 0); d.clearRect(0, 0, w, h);
+      const r = foot.getBoundingClientRect(), mx = px - r.left, my = py - r.top, t = ts / 1000;
+      d.fillStyle = PAPER;
+      for (const p of ps) {
+        p.y -= (reduce ? .02 : .2) * p.z; if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+        const X = p.x + (reduce ? 0 : Math.sin(t * .45 * p.z + p.ph) * 16), Y = p.y;
+        let tx = 0, ty = 0;
+        const dx = X - mx, dy = Y - my, dd = dx * dx + dy * dy;
+        if (dd < 12100) { const dist = Math.sqrt(dd) || 1, f = 1 - dist / 110; tx = dx / dist * f * 60; ty = dy / dist * f * 60; }
+        p.ox += (tx - p.ox) * .12; p.oy += (ty - p.oy) * .12;
+        const s = .8 + p.z * 2;
+        d.globalAlpha = .12 + p.z * .55;
+        d.fillRect(X + p.ox - s / 2, Y + p.oy - s / 2, s, s);
+      }
+      d.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    }
+    const kick = () => { if (!raf && vis) raf = requestAnimationFrame(tick); };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(foot);
+    new ResizeObserver(size).observe(foot);
+    addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; });
+    size();
+  })();
+
+  /* ═════════ REX.EXE ═════════
+     Chrome-dino rules, plus one twist: gravity flips. The track has a floor
+     and a ceiling. Obstacles grow from both. Flip to the other side to dodge.
+     Every 500 points the palette inverts, like the original's night mode. */
+  (() => {
+    const wrap = foot.querySelector(".game");
+    const cv = wrap.querySelector("canvas.rex"), g = cv.getContext("2d");
+    const live = foot.querySelector(".sr");
+
+    // 16×16 sprite. '#' = filled. Eye hole (r2,c11) and chest light (r9,c9) are drawn in signal blue.
+    const BODY = [
+      "..........######",
+      ".........#######",
+      ".........##.####",
+      ".........#######",
+      ".........#######",
+      ".........####...",
+      ".#......#####...",
+      ".#.....######...",
+      ".##...########..",
+      ".##..#########.#",
+      ".##########.....",
+      "..#########.....",
+      "...#######......",
+    ];
+    const LEG_A = ["...###...##.....", "...##....#......", "...###...###...."];
+    const LEG_B = ["....##..###.....", "....#....##.....", "....##...##....."];
+    const S = 3, SZ = 16 * S;
+
+    const GRAV = 2800, START = 340, MAXS = 780, ACC = 6;
+    const LABELS = ["404", "NaN", "null", "500", "0x0", "EOF"];
+
+    let W, H, DPR, ceilY, groundY, JUMP;
+    let st = "idle", t = 0, speed, dist, score, hi = 0, since, need, lastW, inv, invTarget, flashT, lastM;
+    let buf, lastFlip, deadAt, trailT, frameT, frame;
+    let obs, fx, specks, dots, vis = false, raf = 0, last = 0;
+    const pl = { x: 60, y: 0, vy: 0, gd: 1, onS: true, w: SZ, h: SZ };
+
+    try { hi = +localStorage.getItem("py-rex-hi") || 0; } catch (e) {}
+
+    const mix = (a, b, k) => {
+      const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = s => (A >> s & 255) + ((B >> s & 255) - (A >> s & 255)) * k | 0;
+      return `rgb(${c(16)},${c(8)},${c(0)})`;
+    };
+
+    function resize() {
+      const r = cv.getBoundingClientRect();
+      W = Math.max(280, Math.floor(r.width));
+      H = innerWidth < 560 ? 224 : 240;
+      DPR = Math.min(devicePixelRatio || 1, 2);
+      cv.style.height = H + "px"; cv.width = W * DPR; cv.height = H * DPR;
+      ceilY = H < 230 ? 38 : 42; groundY = H - ceilY;
+      JUMP = Math.sqrt(2 * GRAV * Math.max(60, (groundY - ceilY - pl.h) * .92));
+      reset();
+    }
+
+    function reset() {
+      st = "idle"; speed = START; dist = 0; score = 0; since = 0; need = 640; lastW = 40;
+      inv = 0; invTarget = 0; flashT = 0; lastM = 0; buf = 0; lastFlip = -9; trailT = 0; frameT = 0; frame = 0;
+      pl.gd = 1; pl.y = groundY - pl.h; pl.vy = 0; pl.onS = true;
+      obs = []; fx = [];
+      specks = Array.from({ length: Math.ceil(W / 26) }, () => ({ x: Math.random() * W, w: rand(2, 8), d: Math.floor(rand(3, 9)), s: Math.random() < .5 ? 1 : -1 }));
+      dots = Array.from({ length: 36 }, (_, i) => ({ x: Math.random() * W, y: rand(ceilY + 10, groundY - 10), z: i % 2 ? .08 : .2 }));
+    }
+
+    /* ── actions ── */
+    function burst(x, y, n, vx, vy, spread) {
+      for (let i = 0; i < n; i++) fx.push({ x, y, vx: vx + rand(-spread, spread), vy: vy + rand(-spread, spread), l: 0, ml: rand(.35, .8), s: Math.random() < .3 ? 3 : 2, g: 600 });
+    }
+    function doJump() {
+      if (pl.onS) { pl.vy = -pl.gd * JUMP; pl.onS = false; burst(pl.x + 24, pl.gd > 0 ? groundY : ceilY, 6, -speed * .2, -pl.gd * 60, 50); }
+      else buf = .12;
+    }
+    function doFlip() {
+      if (t - lastFlip < .14) return;
+      lastFlip = t; pl.gd *= -1; pl.onS = false; pl.vy = pl.gd * 240;
+      burst(pl.x + 24, pl.y + 24, 16, -speed * .15, 0, 220);
+    }
+    function die() {
+      st = "dead"; deadAt = t;
+      burst(pl.x + 24, pl.y + 24, 70, 0, 0, 420);
+      if (score > hi) { hi = score; try { localStorage.setItem("py-rex-hi", hi); } catch (e) {} }
+      live.textContent = "Game over. Score " + score + ".";
+    }
+    function press(k) {
+      if (st === "idle") { st = "run"; k === "jump" ? doJump() : doFlip(); return; }
+      if (st === "paused") { st = "run"; return; }
+      if (st === "dead") { if (t - deadAt > .35) { reset(); st = "run"; } return; }
+      k === "jump" ? doJump() : doFlip();
+    }
+
+    /* ── world ── */
+    function spawn() {
+      const side = Math.random() < .5 ? 1 : -1, free = groundY - ceilY - pl.h;
+      if (Math.random() < .7 || score < 120) {
+        const w = [24, 36, 36, 48, 60][Math.floor(Math.random() * 5)];
+        const h = Math.floor(rand(30, Math.min(52, free * .55 + 24)));
+        obs.push({ k: "b", x: W + 20, w, h, side, label: LABELS[Math.floor(Math.random() * LABELS.length)] });
+        lastW = w;
+      } else {
+        obs.push({ k: "d", x: W + 20, w: 36, h: 16, side, off: rand(28, 50), ph: rand(0, 6.28), by: 0 });
+        lastW = 36;
+      }
+    }
+    function droneY(o) { return o.side > 0 ? groundY - o.off - 16 + Math.sin(o.ph + t * 4) * 5 : ceilY + o.off + Math.sin(o.ph + t * 4) * 5; }
+
+    function update(dt) {
+      t += dt;
+      const sp = st === "run" ? speed : st === "idle" ? 60 : 0;
+      for (const s of specks) { s.x -= sp * dt; if (s.x < -10) { s.x = W + rand(0, 40); s.w = rand(2, 8); s.d = Math.floor(rand(3, 9)); } }
+      for (const q of dots) { q.x -= sp * q.z * dt; if (q.x < -4) { q.x = W + 4; q.y = rand(ceilY + 10, groundY - 10); } }
+      inv += (invTarget - inv) * Math.min(1, dt * 5);
+      if (flashT > 0) flashT -= dt;
+      for (let i = fx.length - 1; i >= 0; i--) {
+        const p = fx[i]; p.l += dt; if (p.l > p.ml) { fx.splice(i, 1); continue; }
+        p.vy += p.g * dt * (st === "dead" ? 1 : 0); p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      if (st !== "run") return;
+
+      speed = Math.min(MAXS, speed + ACC * dt);
+      dist += speed * dt; score = Math.floor(dist * .025);
+      const m = Math.floor(score / 100);
+      if (m > lastM) { lastM = m; flashT = .9; if (m % 5 === 0) invTarget = 1 - invTarget; }
+
+      // physics (gravity points toward whichever surface we're running on)
+      buf -= dt;
+      const was = pl.onS;
+      pl.vy += GRAV * pl.gd * dt; pl.y += pl.vy * dt;
+      const floorTop = groundY - pl.h; pl.onS = false;
+      if (pl.y >= floorTop) { pl.y = floorTop; if (pl.vy > 0) pl.vy = 0; pl.onS = pl.gd === 1; }
+      if (pl.y <= ceilY) { pl.y = ceilY; if (pl.vy < 0) pl.vy = 0; pl.onS = pl.gd === -1; }
+      if (pl.onS && !was) burst(pl.x + 24, pl.gd > 0 ? groundY : ceilY, 5, -speed * .2, -pl.gd * 50, 40);
+      if (pl.onS && buf > 0) { buf = 0; doJump(); }
+
+      frameT += dt; if (frameT > .09) { frameT = 0; frame ^= 1; }
+      trailT += dt; if (pl.onS && trailT > .05) { trailT = 0; burst(pl.x + 14, pl.gd > 0 ? groundY - 2 : ceilY + 2, 1, -speed * .25, -pl.gd * 50, 25); }
+
+      since += speed * dt;
+      if (since >= need) { spawn(); since = 0; need = lastW + speed * rand(.85, 1.45) + 40; }
+
+      const hx = pl.x + 10, hw = 28, hy = pl.y + 6, hh = 36;
+      for (let i = obs.length - 1; i >= 0; i--) {
+        const o = obs[i]; o.x -= speed * dt;
+        if (o.x + o.w < -10) { obs.splice(i, 1); continue; }
+        let ox, oy, ow, oh;
+        if (o.k === "b") { ox = o.x + 3; ow = o.w - 6; oh = o.h - 2; oy = o.side > 0 ? groundY - o.h + 2 : ceilY; }
+        else { o.by = droneY(o); ox = o.x + 3; ow = 30; oy = o.by + 3; oh = 12; }
+        if (hx < ox + ow && hx + hw > ox && hy < oy + oh && hy + hh > oy) { die(); return; }
+      }
+    }
+
+    /* ── drawing ── */
+    let fg, bg;
+    function rex(x, y, flip, run, dead) {
+      g.save();
+      if (flip) { g.translate(0, y * 2 + SZ); g.scale(1, -1); }
+      const rows = BODY.concat(dead || !run ? LEG_A : frame ? LEG_B : LEG_A);
+      g.fillStyle = fg;
+      for (let r = 0; r < rows.length; r++) for (let c = 0; c < 16; c++) if (rows[r][c] === "#") g.fillRect(x + c * S, y + r * S, S, S);
+      g.fillStyle = dead ? fg : SIG;
+      g.fillRect(x + 11 * S, y + 2 * S, S, S);                      // eye
+      if (dead) { g.fillStyle = bg; g.fillRect(x + 11 * S, y + 2 * S, S, S); }
+      g.fillStyle = SIG; g.fillRect(x + 9 * S, y + 9 * S, S, S);    // chest light
+      g.restore();
+    }
+    function block(o) {
+      const y = o.side > 0 ? groundY - o.h : ceilY;
+      g.strokeStyle = fg; g.lineWidth = 2; g.strokeRect(o.x + 1, y + 1, o.w - 2, o.h - 2);
+      g.fillStyle = fg; g.globalAlpha = .3;
+      for (let j = 0, yy = y + 6; yy < y + o.h - 5; yy += 6, j++) for (let i = 0, xx = o.x + 6; xx < o.x + o.w - 5; xx += 6, i++) if ((i + j) % 2 === 0) g.fillRect(xx, yy, 3, 3);
+      g.globalAlpha = 1;
+      for (let xx = o.x; xx < o.x + o.w - 3; xx += 8) g.fillRect(xx, o.side > 0 ? y - 5 : y + o.h, 4, 5);   // teeth on the free side
+      if (o.w >= 40) { g.font = '12px "Share Tech Mono", monospace'; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = bg; g.fillRect(o.x + o.w / 2 - 15, y + o.h / 2 - 8, 30, 16); g.fillStyle = fg; g.fillText(o.label, o.x + o.w / 2, y + o.h / 2 + 1); }
+    }
+    function drone(o) {
+      const y = droneY(o), x = o.x;
+      g.fillStyle = fg;
+      g.fillRect(x, y + 4, 36, 10); g.fillRect(x + 6, y + 14, 3, 2); g.fillRect(x + 27, y + 14, 3, 2);
+      const f = Math.floor(t * 30) % 2; g.fillRect(x + (f ? 2 : 6), y, f ? 32 : 24, 2); g.fillRect(x + 17, y + 2, 2, 2);
+      g.fillStyle = SIG; g.fillRect(x + 14, y + 7, 8, 4);
+    }
+    function pad(n) { return String(n).padStart(5, "0"); }
+
+    function draw() {
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      fg = mix(PAPER, INK, inv); bg = mix(INK, PAPER, inv);
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+      g.fillStyle = fg;
+      for (const q of dots) { g.globalAlpha = q.z > .1 ? .35 : .18; g.fillRect(q.x, q.y, q.z > .1 ? 2 : 1.5, q.z > .1 ? 2 : 1.5); }
+      g.globalAlpha = 1;
+      g.fillRect(0, groundY, W, 2); g.fillRect(0, ceilY - 2, W, 2);
+      for (const s of specks) { g.fillRect(s.x, s.s > 0 ? groundY + s.d : ceilY - 2 - s.d, s.w, 2); }
+
+      for (const o of obs) o.k === "b" ? block(o) : drone(o);
+
+      if (st !== "dead") rex(pl.x, pl.y, pl.gd < 0, pl.onS && st === "run", false);
+      for (const p of fx) { g.globalAlpha = 1 - p.l / p.ml; g.fillStyle = p.s === 3 ? SIG : fg; g.fillRect(p.x, p.y, p.s, p.s); }
+      g.globalAlpha = 1;
+
+      // HUD
+      g.font = '14px "Share Tech Mono", monospace'; g.textBaseline = "middle"; g.fillStyle = fg;
+      g.textAlign = "left"; g.fillText("gravity " + (pl.gd > 0 ? "↓" : "↑"), 12, 20);
+      g.textAlign = "right";
+      const showScore = !(flashT > 0 && Math.floor(flashT * 10) % 2 === 0);
+      g.globalAlpha = .6; g.fillText("HI " + pad(hi), W - 100, 20); g.globalAlpha = 1;
+      if (showScore) g.fillText(pad(score), W - 12, 20);
+
+      // overlays
+      g.textAlign = "center"; g.fillStyle = fg;
+      const cy = (ceilY + groundY) / 2;
+      if (st === "idle") {
+        g.font = '900 18px Orbitron, sans-serif'; g.fillText("press space to run", W / 2 + 40, cy - 8);
+        g.font = '13px "Share Tech Mono", monospace'; g.globalAlpha = .7;
+        g.fillText(coarse ? "tap to jump · tap the left side to flip gravity" : "↑ jump · ↓ flip to the ceiling and keep running", W / 2 + 40, cy + 16);
+        g.globalAlpha = 1;
+        if (coarse) { g.globalAlpha = .25; g.fillRect(W * .35, ceilY + 6, 1, groundY - ceilY - 12); g.globalAlpha = 1; }
+      } else if (st === "dead") {
+        g.font = '900 22px Orbitron, sans-serif'; g.fillText("segfault", W / 2, cy - 10);
+        g.font = '13px "Share Tech Mono", monospace'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : "space to retry", W / 2, cy + 16); g.globalAlpha = 1;
+      } else if (st === "paused") {
+        g.font = '900 18px Orbitron, sans-serif'; g.fillText("paused", W / 2, cy - 8);
+        g.font = '13px "Share Tech Mono", monospace'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 16); g.globalAlpha = 1;
+      }
+    }
+
+    /* ── loop: only runs while the game is on screen ── */
+    function loop(ts) {
+      raf = 0; if (!vis || document.hidden) return;
+      const dt = Math.min(.033, (ts - last) / 1000 || 0); last = ts;
+      update(dt); draw();
+      raf = requestAnimationFrame(loop);
+    }
+    const kick = () => { if (!raf && vis && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    new IntersectionObserver(es => {
+      vis = es[0].isIntersecting;
+      if (!vis && st === "run") st = "paused";
+      kick();
+    }, { threshold: .25 }).observe(wrap);
+    document.addEventListener("visibilitychange", () => { if (document.hidden && st === "run") st = "paused"; kick(); });
+
+    /* ── input: keys only count while the game has focus, so the page still scrolls normally ── */
+    wrap.addEventListener("keydown", e => {
+      if (e.repeat) { if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) e.preventDefault(); return; }
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); press("jump"); }
+      else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); press("flip"); }
+    });
+    wrap.addEventListener("blur", () => { if (st === "run") st = "paused"; });
+    cv.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      wrap.focus({ preventScroll: true });
+      const x = (e.clientX - cv.getBoundingClientRect().left) / cv.getBoundingClientRect().width;
+      press(e.pointerType !== "mouse" && x < .35 ? "flip" : "jump");
+    });
+
+    let rt;
+    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); kick(); }, 150); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); kick(); });
+    resize();
+  })();
+})();
+
+/* ═════════ DEMO-ONLY: stand-in particle backdrop (delete with the demo block) ═════════ */
+(() => {
+  const c = document.getElementById("demo-bg"), g = c.getContext("2d");
+  let W, H, DPR, ps = [];
+  function size() {
+    DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    c.width = W * DPR; c.height = H * DPR;
+    ps = Array.from({ length: Math.round(W / 6) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .3 + Math.random() * .7, ph: Math.random() * 6.28 }));
+  }
+  function tick(ts) {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = "#0a0a0a";
+    for (const p of ps) { const s = .8 + p.z * 2.4; g.globalAlpha = .15 + p.z * .6;
+      g.fillRect(p.x + Math.sin(ts / 1800 * p.z + p.ph) * 20, p.y + Math.cos(ts / 2100 * p.z + p.ph) * 20, s, s); }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size); size(); requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

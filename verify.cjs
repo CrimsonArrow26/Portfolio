@@ -1,0 +1,204 @@
+const assert = require('node:assert/strict')
+const {pathToFileURL} = require('node:url')
+const {resolve} = require('node:path')
+const {chromium} = require('playwright-core')
+const url = pathToFileURL(resolve(__dirname, 'py-splash-v5.html')).href
+
+async function verify(browser, width, reducedMotion) {
+  const page = await browser.newPage({viewport:{width,height:810}, reducedMotion})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', msg => {
+    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
+  })
+  page.setDefaultTimeout(12000)
+  await page.goto(url)
+  if (reducedMotion === 'no-preference') {
+    await page.waitForFunction(() => document.body.classList.contains('hit'))
+    assert(await page.locator('#impact .burst').isVisible())
+    assert.equal(await page.locator('nav.bar').isVisible(), false)
+  }
+  await page.waitForSelector('nav.bar')
+  await page.waitForSelector('.pipeline')
+  assert(await page.locator('.slogan').getByText('Systems which don’t break', {exact:true}).count())
+  const machine = await page.locator('#rig').boundingBox()
+  const name = await page.locator('.name').first().boundingBox()
+  assert(width < 768 ? machine.y > name.y+name.height : machine.x > name.x+name.width)
+  assert(await page.evaluate(() => document.fonts.check('900 100px Orbitron')))
+  const lines = await page.locator('.name').evaluateAll(rows => rows.map(row => row.offsetLeft))
+  assert.equal(lines[0], lines[1])
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+  assert.equal(await page.locator('.panel:visible').count(), 8)
+  const active = id => page.waitForFunction(name =>
+    document.querySelector('.links [aria-current]').hash === '#' + name, id)
+  await page.hover('.jump')
+  if (reducedMotion === 'reduce') {
+    assert.equal(await page.locator('.jump svg').evaluate(el => getComputedStyle(el).transform), 'none')
+  } else {
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.jump svg')).transform !== 'none')
+  }
+  await page.click('.jump')
+  await active('work')
+  await page.waitForFunction(() => Math.abs(document.querySelector('#work').getBoundingClientRect().top)<1)
+  if (reducedMotion === 'no-preference') {
+    await page.waitForFunction(() => Math.abs(document.querySelector('#rig').getBoundingClientRect().top -
+      document.querySelector('.dock').getBoundingClientRect().top)<1)
+  }
+  await page.locator('summary').nth(1).click()
+  await page.waitForSelector('details[open] .out')
+  if (width < 768) await page.click('#menu')
+  await page.click('.links [href="#about"]')
+  await active('about')
+  await page.click('.top-link')
+  await page.waitForFunction(() => scrollY === 0)
+  await active('home')
+  const status = page.locator('.pipeline [role="status"]')
+  await page.waitForFunction(() => document.querySelector('.deploy-key').getAttribute('aria-disabled') !== 'true')
+  const before = (await status.innerText()).split(' · ').pop()
+  await page.locator('.deploy-key').click()
+  await page.waitForFunction(() => document.querySelector('.pipeline [role=status]').textContent.startsWith('live'))
+  assert(!(await status.innerText()).endsWith(before))
+  await page.locator('.pipeline .ik-press').last().click()
+  await page.waitForFunction(version => document.querySelector('.pipeline [role=status]').textContent.endsWith(version), before)
+  await page.click('#replay')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('nav.bar')
+  await page.mouse.wheel(0, 810)
+  await active('work')
+
+  // Archive: the parcel lands, then drawers follow the scroll (or a press when not pinned).
+  const drawer = n => page.waitForFunction(i =>
+    [...document.querySelectorAll('.ac-list li')].findIndex(li => li.dataset.active === 'true') === i &&
+    document.querySelector('.ac-art'), n)
+  await page.evaluate(() => scrollTo({top:document.querySelector('#archive').offsetTop,behavior:'instant'}))
+  await active('archive')
+  await drawer(0)
+  assert.equal(await page.locator('.ac-burst').count(), reducedMotion === 'reduce' ? 0 : 1)
+  if (reducedMotion === 'no-preference') {
+    await page.evaluate(() => {
+      const s = document.querySelector('#archive')
+      scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*.65,behavior:'instant'})
+    })
+    await drawer(6)
+    assert.equal(await page.locator('.ac-stage').evaluate(el => Math.round(el.getBoundingClientRect().top)), 0)
+    const burst = await page.locator('.ac-burst').elementHandle()
+    await page.locator('.ac-parcel').press('Enter')
+    await page.waitForFunction(old => !old.isConnected && document.querySelector('.ac-burst'), burst)
+  } else {
+    assert.equal(await page.locator('.ac-parcel').count(), 0)
+  }
+  await page.locator('.ac-list a').nth(3).focus()
+  await drawer(3)
+  await page.locator('.ac-drawer[aria-label*="CET"]').press('Enter')
+  await drawer(2)
+  assert.equal(await page.locator('.ac-list a[href^="https://"]').count(), 10)
+  const shortTargets = await page.locator('#archive a:visible, #archive button:visible').evaluateAll(els =>
+    els.filter(el => el.getBoundingClientRect().height < 43.5).map(el => el.textContent))
+  assert.deepEqual(shortTargets, [])
+
+  // #py-footer QA checks
+  const footer = page.locator('#py-footer')
+  await footer.scrollIntoViewIfNeeded()
+  await footer.waitFor({state: 'visible'})
+  assert.equal(await footer.evaluate(el => getComputedStyle(el).opacity), '1', '#py-footer opacity should be 1')
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    `Horizontal overflow at footer (${width}px)`)
+  await page.waitForFunction(() => document.querySelector('#py-footer').classList.contains('in'))
+
+  // Ensure #py-footer .game-bar is distinct from top nav .bar and mobile .dir-links stays visible
+  assert(await page.locator('#py-footer .game-bar').isVisible(), '.game-bar should be visible')
+  assert(await page.locator('#py-footer .dir-links').isVisible(), '.dir-links should be visible')
+
+  // Verify rex.exe canvas has dimensions and painted non-uniform pixels
+  const rexCheck = await page.locator('#py-footer canvas.rex').evaluate(cv => {
+    const r = cv.getBoundingClientRect()
+    const ctx = cv.getContext('2d')
+    const data = ctx.getImageData(0, 0, cv.width, cv.height).data
+    let minL = 255, maxL = 0
+    const uniq = new Set()
+    const step = Math.max(4, Math.floor(data.length / 4000) * 4)
+    for (let i = 0; i < data.length; i += step) {
+      const rr = data[i], gg = data[i + 1], bb = data[i + 2]
+      const l = Math.round(0.2126 * rr + 0.7152 * gg + 0.0722 * bb)
+      if (l < minL) minL = l
+      if (l > maxL) maxL = l
+      uniq.add(`${rr},${gg},${bb}`)
+    }
+    return {w: cv.width, h: cv.height, cssW: r.width, cssH: r.height, minL, maxL, colors: uniq.size}
+  })
+  assert(rexCheck.w > 0 && rexCheck.h > 0, `rex.exe canvas missing dimensions: ${JSON.stringify(rexCheck)}`)
+  assert(rexCheck.maxL - rexCheck.minL > 10 && rexCheck.colors >= 2,
+    `rex.exe canvas appears uniform/blank: ${JSON.stringify(rexCheck)}`)
+
+  // Verify DeskGlobe isometric SVG rendered
+  const globeSvg = page.locator('#footer-globe .fig-desk-globe svg').first()
+  await globeSvg.waitFor({state: 'visible'})
+  const globeBox = await globeSvg.boundingBox()
+  assert(globeBox && globeBox.width > 100 && globeBox.height > 80,
+    `DeskGlobe SVG box too small: ${JSON.stringify(globeBox)}`)
+
+  // Interactive SPIN check on desktop 1280x810
+  if (width === 1280) {
+    const spinKey = page.locator('#footer-globe .spin-key')
+    const globeStatus = page.locator('.fig-desk-globe [role="status"]')
+    const beforeStatus = (await globeStatus.innerText()).trim()
+    await spinKey.click()
+    await page.waitForFunction(prev => {
+      const el = document.querySelector('.fig-desk-globe [role="status"]')
+      return el && el.textContent.trim() !== prev
+    }, beforeStatus)
+  }
+
+  // Live Pune IST clock
+  const clockText = (await page.locator('#py-footer .ist-clock').innerText()).trim()
+  assert.match(clockText, /^Local time · \d{2}:\d{2} IST$/i, `Unexpected IST clock text: ${clockText}`)
+
+  // Copy email button switches to "Copied"
+  const copyBtn = page.locator('#py-footer .copy-mail')
+  await copyBtn.click()
+  await page.waitForFunction(() => {
+    const b = document.querySelector('#py-footer .copy-mail')
+    return b && b.textContent.trim() === 'Copied' && b.dataset.copied === 'true'
+  })
+
+  // Every link & button inside #py-footer has height >= 44px (allow 0.5px subpixel rounding)
+  const tapTargets = await page.locator('#py-footer a, #py-footer button').evaluateAll(els =>
+    els.map(el => {
+      const r = el.getBoundingClientRect()
+      return {tag: el.tagName, text: el.textContent.trim().slice(0, 40), h: r.height, w: r.width}
+    })
+  )
+  const tooSmall = tapTargets.filter(t => t.h < 43.5)
+  assert.deepEqual(tooSmall, [], `Footer controls below 44px height: ${JSON.stringify(tooSmall)}`)
+
+  // Verify font size floor >= 12px for footer text elements (excluding sr-only and SVG)
+  const smallText = await page.locator('#py-footer *:not(.sr):not(svg):not(svg *)').evaluateAll(els =>
+    els.filter(el => {
+      const hasDirectText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+      if (!hasDirectText) return false
+      const s = getComputedStyle(el)
+      return parseFloat(s.fontSize) < 11.9
+    }).map(el => ({tag: el.tagName, cls: el.className, size: getComputedStyle(el).fontSize, text: el.textContent.trim().slice(0, 30)}))
+  )
+  assert.deepEqual(smallText, [], `Footer text below 12px floor: ${JSON.stringify(smallText)}`)
+
+  // Back to top button scrolls to scrollY === 0
+  await page.locator('#py-footer button.top').click()
+  await page.waitForFunction(() => scrollY === 0)
+
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log('Passed', width, reducedMotion)
+}
+
+async function run() {
+  const browser = await chromium.launch({channel:'chrome'})
+  try {
+    await Promise.all([verify(browser, 1280, 'no-preference'), verify(browser, 375, 'reduce')])
+  } finally {
+    await browser.close()
+  }
+}
+run().catch(error => { console.error(error); process.exitCode = 1 })
+
+

@@ -1,0 +1,154 @@
+# PY Portfolio — Footer Agent Edits & Turn Log
+
+> **Append-only shared log.**
+> After completing every turn, append a new entry at the bottom using the template below.
+> **Rules:** Never edit or delete another agent's past entry. Always record exact files edited, build/verify status, and any handoff requests for other file owners.
+
+## Entry Template
+
+```markdown
+---
+### [YYYY-MM-DD HH:MM] Agent <1|2|3|4> — <Role Name> (<Terminal / Session ID>)
+- **Status:** `DONE` | `IN_PROGRESS` | `READY_FOR_BUILD` | `BLOCKED`
+- **Files Edited:** `path/to/file` *(or `none`)*
+- **Summary of Changes:**
+  - Concise bullet list of what changed and why.
+- **Verification:** Command run & result (e.g., `npm run build` / `node verify.cjs` / `not run — awaiting Agent 3`).
+- **Blockers / User Input Needed:** Anything waiting on user (e.g., 21st.dev prompt, screenshots, package approval).
+- **Handoffs:** Exact requests for other agents (e.g., `@Agent 3: mount FooterGlobe in reveal.jsx`).
+```
+
+---
+### [2026-12-24 01:40] Coordinator — Setup & Codebase Audit
+- **Status:** `DONE`
+- **Files Edited:** `COLLABORATION.md` (created), `AGENT-LOG.md` (created)
+- **Summary of Changes:**
+  - Audited `D:\faltugiri\Portfolio` structure, `package.json`, `build.cjs`, `verify.cjs`, `splash.template.html`, `footer-runtime.js`, `py-footer.html`, `reveal.jsx`, `components/ui/deploy-pipeline.tsx`, `components/ui/deploy-pipeline.css`, and `undefined/py-footer.png`.
+  - Documented exact design tokens (`#dad8d0`, `#0a0a0a`, `#1f3bff`, halftone, Orbitron 900, Fraunces 500 italic, Share Tech Mono), build pipeline, and 7 observed footer issues (missing `--fade` concrete→ink blend in `splash.template.html`, static `.rule b` diamond, blank `rex.exe` canvas in snapshot, `reveal.jsx:91` `inView` matching `#py-footer`, `.bar` selector overlap, `#closing` transition, and missing footer checks in `verify.cjs`).
+  - Established exclusive 4-agent file ownership matrix separating Design (`splash.template.html`), Animation & Vector Art (`footer-runtime.js` + future `components/ui/footer-*`), Integration/Build (`reveal.jsx`, `build.cjs`), and QA (`verify.cjs`, `progress.md`).
+  - Listed top `21st.dev` animated isometric block candidates (`Desk Globe`, `Webhook Relay`, `Nodes`, `Skyline`, `Tally Counter` / `Security Key`) and noted that `react-isokit` is already installed.
+  - Noted that `D:\faltugiri\Portfolio` is **not** currently a Git repo (did not run `git init` automatically).
+- **Verification:** Read-only audit + file creation. No source code modified, so `npm run build` / `node verify.cjs` not required.
+- **Blockers / User Input Needed:**
+  - User to pick which animated isometric block prompt from `21st.dev/inspiration/sites/isometric` to provide.
+  - User to share screenshots or notes for `paris-film-diary.pages.dev/#club` and `sarthakpatil.vercel.app/#analytics` (not publicly indexed).
+  - User to confirm whether to initialize Git (`git init`) so worktrees/commits and `progress.md` tracking can work.
+- **Handoffs:**
+  - `@Agent 1 (Design & Theme):` Ready to start on the concrete→ink `--fade` blend, `.rule` construction line CSS, typography/spacing, and footer layout inside `splash.template.html`.
+  - `@Agent 2 (Animation & Vector Art):` Ready to investigate why `rex.exe` rendered blank in `undefined/py-footer.png`, polish `.dust` and isometric canvas vectors in `footer-runtime.js`, and hold off on new isometric block files until user picks a `21st.dev` prompt.
+  - `@Agent 3 (Integration & Build):` Review `reveal.jsx:91` (`inView` currently hits `#py-footer`); wait for Agents 1 & 2 to flag `READY_FOR_BUILD` before running `npm run build`.
+  - `@Agent 4 (QA & Accessibility):` Ready to expand `verify.cjs` with `#py-footer` assertions (canvas rendered, zero overflow at 375px & 1280px, reduced motion, keyboard focus, back-to-top).
+
+---
+### [2026-12-23 20:15] Agent 1 — Design & Theme Lead
+- **Status:** `READY_FOR_BUILD`
+- **Files Edited:** `D:\faltugiri\Portfolio\splash.template.html` *(scoped to `#closing` bottom spacing and `#py-footer` CSS/HTML only)*
+- **Summary of Changes:**
+  - Tightened `#closing` bottom padding (`clamp(24px, 4svh, 44px)`) so `"Systems which don’t break."` flows cleanly into the dark footer.
+  - Replaced hard `background: var(--ink)` on `#py-footer` with the eased `--fade: clamp(120px, 18vh, 220px)` concrete→ink gradient blend (`z-index: 2`) and added matching `mask-image` fade on `.dust`.
+  - Restored animated `.rule` construction lines (`.l`, `.r`, `scaleX(0)`→`scaleX(1)` on `#py-footer.in`) plus center cobalt `9px` diamond (`b`). Instant visible under `prefers-reduced-motion: reduce`.
+  - Added `.meta-strip` top row (`07 — Contact` with cobalt square stamp left, `Pune, IN · 2026` right) at `12px` mono (`rgba(218,216,208,.76)`).
+  - Upgraded `.head` to a responsive 2-column grid (`minmax(0, 1.15fr) minmax(0, 380px)`): left column holds `<h2>`, copy, and `.cta-row` (`.mail` primary CTA with `4px 4px 0 var(--signal)` offset shadow + `.copy-mail` secondary button with `data-email="prathameshyewale26@gmail.com"`); right column holds empty mount `#footer-beacon.beacon-slot`. Stacks cleanly on `<768px`.
+  - Renamed `.game .bar` → `.game-bar` to eliminate collision with the fixed top navbar `.bar`, styled outer/divider hairlines, and added visually-hidden `#py-footer .sr` CSS so live announcements never affect layout.
+  - Replaced `.links` (which also collided with mobile navbar `.links` rules!) with a 3-column hairline `.dir-grid` (`Elsewhere` stacked `.dir-link` rows using `<use href="#arrow"/>`, `Based in` with `.ist-clock` and availability line, `Colophon` with real stack/typeface note).
+  - Updated `.base` with `© 2026 Prathamesh Yewale`, Fraunces italic slogan, and `Back to top ↑` button (`min-height: 44px`).
+  - Kept all footer styles scoped under `#py-footer`, all font sizes `>= 12px`, `min-height: 44px` tap targets, `3px solid var(--signal)` `:focus-visible` outlines, and full `prefers-reduced-motion: reduce` fallbacks.
+- **Verification:** Not run — awaiting Agent 2/3 to wire runtime hooks and run `npm run build` / `node verify.cjs`.
+- **Blockers / User Input Needed:** None.
+- **Handoffs:**
+  - **Mount ID for Agents 2 & 3:** `#footer-beacon` (`.beacon-slot`, max-width `380px`, right-aligned on desktop / centered on `<768px`, `aria-label="Interactive signal relay"`).
+  - **DOM hooks for Agent 2 (`footer-runtime.js`):**
+    - `.game-bar` replaced `.game .bar` (`.keys` span preserved inside).
+    - `.copy-mail` button with `data-email="prathameshyewale26@gmail.com"` (CSS already styles `[data-copied="true"]` cobalt state; announce via `#py-footer .sr`).
+    - `.ist-clock` span initialized to `Local time · --:-- IST`.
+    - Existing hooks preserved: `#py-footer`, `.dust`, `.rule`, `.game`, `canvas.rex`, `.sr`, `.yr`, `.top`.
+  - **QA hooks for Agent 4 (`verify.cjs`):** Verify zero horizontal overflow at `375px` & `1280px`, `#py-footer .dir-links` visible on mobile (navbar `.links` collision fixed), `.game-bar` non-colliding with top `.bar`, `>= 12px` font floor, `>= 44px` interactive heights, high-contrast cobalt hover states on `.dir-link` & `.copy-mail`, and instant `.rule` visibility under `prefers-reduced-motion: reduce`.
+
+---
+### [2026-12-23 20:17] Agent 2 — Animation & Vector Art Lead
+- **Status:** `READY_FOR_BUILD`
+- **Files Created:** `D:\faltugiri\Portfolio\components\ui\footer-beacon.tsx`, `D:\faltugiri\Portfolio\components\ui\footer-beacon.css`
+- **Files Edited:** `D:\faltugiri\Portfolio\footer-runtime.js`
+- **Summary of Changes:**
+  - **Part 1 — `FooterBeacon` (`components/ui/footer-beacon.tsx` & `footer-beacon.css`):**
+    - Built dark-mode sequel to `DeployPipeline` using installed `react-isokit` (`Box`, `Plate`, `Press`, `Glow`, `Ripple`, `Signal`, `Cursor`, `curve`, `path`, `project`, `playSound`, `useDemoTap`, `type Vec3`, and `Callout` from `react-isokit/drafting`).
+    - Styled directly for `#0a0a0a` ground with exact tokens (`--ik-panel: transparent`, `--ik-top: #1d1e24`, `--ik-front: #121318`, `--ik-side: #08080b`, `--ik-live: var(--signal)`, cobalt halftone polygon shadow at `opacity: .42`, and cobalt pressable `PING` key).
+    - Isometric baseplate (`176×108×7`) hosting `PY` terminal sender (`node`/`ready` → `tx...` pips → `sent`), `PUNE` relay tower with slender vertical antenna mast, cross-braces, pulsing radar ring, and glowing cobalt beacon tip, `REPLY` inbox receiver (`rx`/`ack` + `#00`, `#01`, `#02` counter), front `PING →` pressable key (`className="ping-key"`, `data-hot`, `label="Send a test ping from Pune node"`), coordinate plate (`IN · IST`), curved isometric relay cables (`PY → PUNE → REPLY`), and flat PCB traces.
+    - Clicking/tapping/pressing Enter or Space triggers a ~1400ms relay sequence (`sending` → `routing` → `ack · 18.52N`) with animated `<Signal>` pulses, `<Glow>` LEDs, counter increment, `playSound('relay')`/`playSound('success')`, silent one-shot `useDemoTap`, `<Ripple>`, `<Cursor>`, and instant reduced-motion fallback.
+  - **Part 2 — `footer-runtime.js` upgrades:**
+    - Added live Pune IST clock updating `.ist-clock` immediately and every 30s (`Local time · HH:MM IST`, normalizing `24:` to `00:`).
+    - Added `.copy-mail` handler using `navigator.clipboard.writeText` with hidden textarea fallback, toggling `data-copied="true"` (matching Agent 1's cobalt state) + `'Copied'` text for 2000ms and announcing `"Email copied to clipboard."` in `.sr`.
+    - Hardened `.in` `IntersectionObserver` (`rootMargin: "0px 0px -6% 0px"`, immediate `.in` when `reduce` or already in/above viewport).
+    - Updated `.dust` to render statically without RAF drift or shimmer under `prefers-reduced-motion: reduce`, with subtle alpha shimmer when motion is allowed.
+    - Fixed `rex.exe` blank initial load by calling `draw()` inside `resize()`, centered idle/paused/segfault overlays at `W / 2`, made HUD compact & non-overlapping below `430px` (`12px` minimum), added subtle cobalt drafting crosshair ticks & corner reticle brackets, and centered the dino eye glint inside `10*S, 2*S`. All keyboard and touch controls preserved.
+- **Verification:** `node --check D:\faltugiri\Portfolio\footer-runtime.js` passed (`syntax OK`); `.\node_modules\.bin\tsc.cmd --noEmit` exited `0` (strict mode). `npm run build` and `node verify.cjs` not run — awaiting Agent 3.
+- **Blockers / User Input Needed:** None.
+- **Handoffs:**
+  - `@Agent 3 (Integration & Build):` Import `FooterBeacon` from `./components/ui/footer-beacon` and mount it into `#footer-beacon` inside `reveal.jsx`, then run `npm run build`.
+  - `@Agent 4 (QA & Accessibility):` After build, verify `FooterBeacon` renders cleanly on `#0a0a0a` with interactive `PING →` relay state changes, `.ist-clock` shows live `HH:MM IST`, `.copy-mail` sets `data-copied="true"` + `.sr` announcement, `rex.exe` paints immediately on load (non-blank canvas), and `375px` HUD has zero overlap.
+
+---
+### [2026-12-23 20:20] Agent 3 — Integration & Build Engineer
+- **Status:** `BLOCKED` *(code edits complete; awaiting command permission for `npm run build` & `tsc --noEmit`)*
+- **Files Edited:** `D:\faltugiri\Portfolio\reveal.jsx` *(no changes needed in `build.cjs`)*
+- **Summary of Changes:**
+  - Imported `FooterBeacon` from `./components/ui/footer-beacon` in `reveal.jsx`.
+  - Mounted `<FooterBeacon/>` once into `#footer-beacon` (guarded by `if (beaconEl)`) inside the `{once: true}` `splash:done` handler so `useDemoTap` waits until after the splash and `#replay` never creates duplicate roots.
+  - Scoped `inView` selector on line 97 from `'.panel h2, .project, #about > p, .profiles, footer'` to `'.panel h2, .project, #about > p, .profiles, #about footer'` so `framer-motion` does not interfere with `#py-footer`'s own opacity and concrete→ink blend.
+  - Verified `press('.bar a, button, .out', ...)` has no transform conflict with `.copy-mail`, `.top`, or `FooterBeacon`'s SVG `<g role="button">` `.ping-key`, and confirmed `build.cjs` already bundles `footer-beacon.tsx`/`footer-beacon.css` via `esbuild`.
+- **Verification:** Not run — command permission prompt for `npm run build` and `.\node_modules\.bin\tsc.cmd --noEmit` timed out after 60s without user response. Did not retry or circumvent.
+- **Blockers / User Input Needed:** Re-approve command execution in `D:\faltugiri\Portfolio` to run `npm run build`, verify `py-splash-v5.html` includes `footer-beacon` styles/component and updated `#py-footer` markup, and confirm `tsc --noEmit` exits `0`.
+- **Handoffs:**
+  - `@Agent 4 (QA & Accessibility):` Hold off on `verify.cjs` until `npm run build` has been run and confirmed green.
+
+---
+### [2026-12-23 20:24] Agent 4 — QA, Accessibility & Reference Curator
+- **Status:** `DONE` *(with 2 minor follow-up defects logged for owners)*
+- **Files Edited:** `D:\faltugiri\Portfolio\verify.cjs`, `D:\faltugiri\Portfolio\progress.md` (created), `D:\faltugiri\Portfolio\AGENT-LOG.md` (appended)
+- **Summary of Changes:**
+  - Expanded `verify.cjs` (keeping all existing assertions intact) with `#py-footer` checks: visibility & `opacity: 1`, zero horizontal overflow (`1280×810` `no-preference` & `375×810` `reduce`), `#py-footer.in` class, `.game-bar` / `.dir-links` visibility, non-uniform `canvas.rex` pixel sampling, `#footer-beacon .footer-beacon svg` render, interactive `.ping-key` click updating `[role="status"]` & counter on `1280×810`, `.ist-clock` regex, `.copy-mail` switching to `Copied` + `data-copied="true"`, `>= 44px` tap-target floor on all `#py-footer` links/buttons, `>= 12px` text floor, `button.top` scrolling to `scrollY === 0`, and `pageerror`/`console.error` tracking.
+  - Scoped 3 pre-existing `nav` selectors in `verify.cjs` to `nav.bar` because `#py-footer`'s new `<nav class="dir-links" aria-label="Elsewhere">` triggered Playwright strict-mode violations.
+  - Captured 4 screenshots in `C:\Users\PRATHAMESH\.gemini\antigravity-cli\brain\ad72a23e-6909-4118-b78c-a41cdf23252f\scratch\` (`footer-after-1280-top.png`, `footer-after-1280.png`, `footer-after-375.png`, `footer-after-375-full.png`) and inspected all visually.
+  - Created `progress.md` documenting the `#py-footer` redesign milestone, design references, QA results, and noting Git is intentionally not initialized per user instruction.
+- **Verification:**
+  - `node D:\faltugiri\Portfolio\verify.cjs` → **FAIL (pre-existing check)** at line 31: `assert.equal(await page.locator('.panel:visible').count(), 2)` returned `8 !== 2` (8 visible `.panel` sections exist on page). Left unchanged per instruction.
+  - Dedicated scratch `#py-footer` QA run (`1280×810` `no-preference` & `375×810` `reduce`) → **12/12 PASS on `1280×810`, 10/11 PASS on `375×810`:**
+    - Pass: opacity `1`, zero overflow (`1265<=1280`, `360<=375`), `.in` applied (instant rules + `45deg` diamond under `reduce`), `.game-bar` & `.dir-links` visible, `canvas.rex` painted (`1071×240` 25 colors / `301×224` 43 colors), `FooterBeacon` SVG rendered (`380×275` / `304×220`), `.ping-key` click (`ready · 18.52N` → `sending` → `ack · 18.52N`, `#00` → `#01`), `.ist-clock` (`Local time · 01:52 IST`), `.copy-mail` (`Copied`, `data-copied="true"`, `.sr` announced), all 6 controls `>= 44px` (`minH: 44`), `button.top` → `scrollY === 0`, zero `pageerror`/`console.error`.
+    - Minor fail (`375×810` only): `FooterBeacon` readout spans (`Press ping`, `ready · 18.52N`) computed at `11.5px` (0.5px below `12px` floor).
+- **Blockers / User Input Needed:** Confirm whether to update legacy `verify.cjs:31` `.panel:visible` assertion from `2` to `8`.
+- **Handoffs:**
+  - `@Agent 2:` In `components/ui/footer-beacon.css`, bump the `Plate` hint/readout font size from `11.5px` to `12px` so mobile `375×810` passes the `12px` text floor.
+  - `@Agent 1 (optional polish):` `#closing .slogan-final` renders in sans-serif in `footer-after-1280-top.png` whereas `.base-slogan` renders in Fraunces italic — consider aligning `#closing` typography if desired.
+  - Visual note: `footer-after-375-full.png` shows the fixed top `.bar` stitched over `rex.exe` due to Playwright's full-element screenshot stitching; it is not a layout overlap bug.
+
+---
+### [2026-12-24 01:54] Coordinator — Polish Pass (Dino Upgrade, Full-Width Alignment & QA Fixes)
+- **Status:** `DONE`
+- **Files Edited:** `splash.template.html`, `footer-runtime.js`, `components/ui/footer-beacon.css`, `progress.md`
+- **Summary of Changes:**
+  - `splash.template.html`: Removed `max-width: 1280px` from `.panel` and `#py-footer .wrap` so every section and the footer align flush with `nav.bar` and hero (`var(--edge)` margins) at all viewports (`1920px`, `1280px`, `375px`). Scoped `#closing .slogan-final` so Fraunces 500 italic is no longer overridden by `.panel p:not(.meta)`.
+  - `footer-runtime.js`: Replaced coarse `16×16` dino with a `22×21` (`S = 3`, integer-snapped) T-Rex silhouette featuring a curved tail, notched jaw, L-shaped claw arm, nostril, cobalt eye + glint (`×` on `segfault`), dorsal/chest cobalt accents, distinct `idle`/`run A`/`run B`/`jump` leg frames, and a height-aware cobalt shadow.
+  - `components/ui/footer-beacon.css`: Bumped mobile `.ik-cap` from `11.5px` to `12px` to satisfy the `12px` text floor.
+- **Verification:** `node --check footer-runtime.js` (exit `0`), `npm run build` (exit `0`), `tsc --noEmit` (exit `0`), and Playwright check across `1920×1080`, `1280×810`, and `375×810` (`reduce`): `0.0px` alignment diff across `nav.bar`, all `.panel`s, and `#py-footer .wrap`; zero overflow; zero fonts `< 12px`; zero errors; visual inspection of `dino-closeup.png`, `footer-v2-1280-top.png`, `footer-v2-1280.png`, `footer-v2-1920.png`, and `footer-v2-375.png` passed.
+- **Blockers / User Input Needed:** None. Git intentionally not initialized per user instruction. Pre-existing `verify.cjs:31` assertion (`8 !== 2` visible `.panel` sections) left untouched.
+
+---
+### [2026-12-24 02:05] Coordinator — Light-Theme Risograph Footer, DeskGlobe & Splash-Once Fix
+- **Status:** `DONE`
+- **Files Created:** `components/ui/desk-globe.tsx`, `components/ui/desk-globe.css`
+- **Files Edited:** `splash.template.html`, `footer-runtime.js`, `reveal.jsx`, `verify.cjs`, `progress.md`
+- **Summary of Changes:**
+  - **Splash-once on refresh (`splash.template.html`):** Added `sessionStorage` flag (`py-splash-seen`) set on `splash:done` / `skip()` so refreshing skips the intro directly to the ready site, while `#replay` continues to replay the full intro.
+  - **Replaced `FooterBeacon` with `@aadilghani1`'s `Desk Globe` (`components/ui/desk-globe.tsx`, `desk-globe.css`, `reveal.jsx`):** Distinct spinning-globe + articulated-lamp + plaque + cobalt `SPIN` key silhouette, with `India / Pune · 18.52N` first in `COUNTRIES`, light-theme risograph palette matching `DeployPipeline`, off-register cobalt halftone polygon, `credit={false}`, `12px` caption floor, and `prefers-reduced-motion` fallbacks. *(Left old unused `footer-beacon.*` files intact per Rule 5.)*
+  - **Light-theme Risograph `#py-footer` (`splash.template.html`, `footer-runtime.js`):** Rebuilt on the `--concrete` (`#dad8d0`) paper ground with theme-ready CSS variables (`--paper`, `--rule`, `--muted`, `--accent-text`) for future dark/light modes; matched hero/navbar motifs (tilted `#fffdf3` `"built?"` sticker + halftone + ticks, `CONTACT ↗`-style `.mail` stamp with `#nav-impact` burst & shadow inversion, cream `.copy-mail` stamp, printed `#fffdf3` `rex.exe` cartridge with `22×21` ink T-Rex + night-mode invert every 500 pts, `3px` cobalt underline wipes & `(3px, -3px)` arrow nudges on `.dir-links`, and mobile `375px` `rex.exe` spacing fix so dino and idle text never collide).
+  - **QA (`verify.cjs`):** Replaced `#footer-beacon` assertions with `#footer-globe .fig-desk-globe` + interactive `.spin-key` check.
+- **Verification:** `node --check footer-runtime.js` (exit `0`), `npm run build` (exit `0`), `tsc --noEmit` (exit `0`), `verify-riso.cjs` (`SPLASH_TEST`: plays on first visit, skips on refresh, replays on `#replay`, 0 errors; `DESKTOP_1440`: `0.0px` width diff across `nav.bar`/`#closing`/`#py-footer .wrap`, `DeskGlobe` spins `Pune, IN · 18.52N` → `Japan · Tokyo`, 0 overflow, 0 fonts `< 12px`; `MOBILE_375`: 0 overflow, 0 fonts `< 12px`, zero overlap in `riso-375-rex-fixed.png`).
+- **Notes:** Git intentionally not initialized per user instruction. `verify.cjs:31` still has pre-existing `.panel:visible` assertion (`8 !== 2`).
+
+---
+### [2026-12-25 03:52] Coordinator — GitHub projects, Archive cabinet & Git
+- **Status:** `DONE`
+- **Files Edited:** `splash.template.html`, `reveal.jsx`, `verify.cjs`, `HANDOFF.md`, `progress.md`; created `components/ui/archive-cabinet.tsx`, `components/ui/archive-cabinet.css`, `decisions.md`, `.gitignore`
+- **Summary of Changes:** Selected work and Archive now show real GitHub projects. Archive is a scroll-driven isometric cabinet. Details are in `progress.md`.
+- **Verification:** `npm run build`, `tsc --noEmit` and `node verify.cjs` all passed.
+- **Notes:** Git is now initialized at the user's request, with a private remote.
