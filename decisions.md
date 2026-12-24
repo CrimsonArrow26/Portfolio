@@ -1,5 +1,19 @@
 # Decisions
 
+## 2026-12-25 - Commit chart as a flat calendar with a 3D view
+- **Choice:** one square per day, the year in two rows, six months on phones, and a button that turns the squares into towers. Shades start at 1, 2, 5 and 12 contributions.
+- **Alternatives:** only 3D towers, a diagonal strip, one building per month; GitHub's own shades.
+- **Reason:** the owner chose it. GitHub scales shades to the busiest day, which left 93 of 107 active days in the palest one.
+
+## 2026-12-25 - Daily chart update through GitHub Actions
+- **Choice:** a scheduled job fetches the public activity, rebuilds the page and commits both files.
+- **Alternatives:** fetching in the visitor's browser. GitHub's calendar page does not allow that.
+- **Reason:** it needs no server or key. Visitors see updates once the site is hosted from the repo.
+
+## 2026-12-25 - React Bits components copied in
+- **Choice:** CountUp and DecryptedText are copied unchanged, with their notice.
+- **Reason:** they use the installed motion package, so nothing new is added. The licence allows use in a site but not resale of the components.
+
 ## 2026-12-25 - Commit each change to a private GitHub repo
 - **Choice:** Git is initialized here and each finished change is committed and pushed to the private `CrimsonArrow26/Portfolio`. Work goes on the `portfolio-work` branch.
 - **Replaces:** the earlier instruction to leave Git uninitialized.

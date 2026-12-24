@@ -1,35 +1,49 @@
-// The scroll journey: the name breaks into cubes that travel down the page and
-// build one shape per section. The canvas loop in splash.template.html drives it.
-// Scroll decides every position, so scrolling back plays it in reverse.
-import {springValue} from 'framer-motion'
-import {SHAPES} from './shapes.js'
+// The scroll journey: the name breaks into cubes that build one shape per section.
+// Scroll picks the shape; time moves the cubes, so a build never flashes past.
+// Only the name's own break-up follows the scroll, and it is held to the same pace.
+// The canvas loop in splash.template.html drives it.
+import {SHAPES,CITY_STEP} from './shapes.js'
+import {FLAT,TOWER,TILE,ROW,SHADES,FACES as BLUES,chart} from './activity-chart'
 
-const STOPS=[['home','name'],['archive','cloud'],['experience','stairs'],['analytics','chart'],
-  ['recognition','trophy'],['leadership','flag'],['about','bust'],['closing','fall']]
+const STOPS=[['home','name'],['work','laptop'],['archive','cloud'],['experience','stairs'],['analytics','activity'],
+  ['recognition','trophy'],['leadership','flag'],['about','bust'],['closing','city']]
+const [NAME,LAPTOP,CLOUD]=[0,1,2]
 // Only cells that can be seen, ordered far to near and bottom to top. The figure turns,
 // so it keeps every cell with an open face; the others lose all that sit behind another.
 const CELLS=Object.fromEntries(Object.entries({...SHAPES,bust:SHAPES.bust||SHAPES.monogram}).map(([name,cells])=>{
   const taken=new Set(cells.map(([x,y,z])=>x+','+y+','+z)), has=(x,y,z)=>taken.has(x+','+y+','+z)
-  const reach=Math.max(...cells.flatMap(([x,y,z])=>[x,y,z]))
+  const reach=Math.max(...cells.flatMap(([x,y,z])=>[x,y,z])), level=name.startsWith('activity')
   const seen=([x,y,z])=>{
+    if(level) return true
     if(has(x+1,y,z) && has(x,y+1,z) && has(x,y,z+1)) return false
     if(name!=='bust') for(let n=1;n<=reach;n++) if(has(x+n,y+n,z+n)) return false
     return true
   }
-  return [name,cells.filter(seen).sort((p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2])]
+  const row=p=>Math.floor(p[0]/ROW)
+  const depth=level ? (p,q)=>row(p)-row(q) || p[1]-q[1] || p[0]-q[0] || p[2]-q[2] : (p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2]
+  return [name,cells.filter(seen).sort(depth)]
 }))
-const MOST=Math.max(...Object.values(CELLS).map(cells=>cells.length))
-const FACES=[['#fffef6','#f7f5eb','#c4c1b7'],['#2a2a28','#111','#000'],['#1f3bff','#1025ad','#07135c']] // top, front, side
-const EDGE=['#101010','#4a4a45','#050d40']
-const TRAVEL=.5              // share of a change that one cube spends moving
+const MOST=Math.max(...Object.entries(CELLS).map(([name,cells])=>name==='city' ? 0 : cells.length))
+const FACES=[['#fffef6','#f7f5eb','#c4c1b7'],['#2a2a28','#111','#000'],['#1f3bff','#1025ad','#07135c'], // top, front, side
+  ...BLUES.map((sides,n)=>[SHADES[n+1],...sides])]           // the commit chart's own blues
+const EDGE=['#101010','#4a4a45','#050d40','#101010','#101010','#101010','#101010']
+const BUILD=1850, DRIFT=2600 // ms for a whole build, and for the commit chart's calmer one
+const TRAVEL=.55             // share of a build that one cube spends moving
 const TURN=12*Math.PI/180    // furthest the figure turns with the mouse
+const BENDS=12               // steps between the isometric cube, the chart's towers and its flat squares
+// How much work each quality level does: canvas pixel ratio, share of cubes that travel,
+// whether spare cubes travel too (a shape has fewer cells than there are cubes), frames
+// between redraws of the drifting field (0 = still), and how fast it drifts.
+const LEVELS=[{ratio:2,share:1,spare:true,beat:2,pace:1},{ratio:1.5,share:.7,spare:true,beat:3,pace:.6},
+  {ratio:1,share:.7,spare:false,beat:0,pace:0},{ratio:1,share:.38,spare:false,beat:0,pace:0}]
 const BURST=new Path2D('M0-165 22-83 112-176 64-80 238-131 103-45 292-31 83 2 265 96 93 53 153 157 39 85 12 187-13 91-88 149-43 37-132 8-47-17-104-111-19-63Z')
 const FLASH=new Path2D('M-12-95 27-75 83-126 64-54 187-97 80-22 212-22 63 8 167 68 73 49 112 135 33 78 4 140-14 63-65 90-29 16-93-5-29-18-70-80-10-44Z')
 
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
-const ease=t=>t<.5 ? 4*t*t*t : 1-(2-2*t)**3/2
+const ease=t=>t*t*t*(10-15*t+6*t*t)      // starts and stops without a jerk
+const carry=t=>t*(1-t)**3*(1+3*t)        // lets a cube keep the speed it already had
 const wrap=(v,n)=>((v%n)+n)%n
-const {sin,cos,PI,round}=Math
+const {sin,cos,PI,round,abs}=Math
 function seeded(seed) {
   return ()=>{
     seed=seed+0x6d2b79f5|0
@@ -41,27 +55,50 @@ function seeded(seed) {
 const find=id=>document.getElementById(id)
 
 let env, N=0, stops=[], ready=false
-let from=0, to=0, mix=1, turn=0, seen=null, aim=0, impacts=0, hit=null
+let from=0, to=0, clock=0, tied=true, speed=0, wornAt=0   // tied: the name's break-up, which follows the scroll
+let seen=null, way=0, turnAt=0, flow=0, turn=0, impacts=0, hit=null
 let armed=STOPS.map(()=>true)
-const pos=springValue(0,{stiffness:300,damping:35})
+let deep=false, redraw=false   // deep: the commit chart stands as towers
+
+/* ───────── quality ───────── */
+const {hardwareConcurrency:cores=8,deviceMemory:memory=8,connection}=navigator
+const pixels=screen.width*screen.height*Math.min(devicePixelRatio||1,2)**2
+let quality=Math.min(3,Math.max(cores<=2 || memory<=2 ? 2 : cores<=4 || memory<=4 ? 1 : 0,connection?.saveData ? 1 : 0)+
+  Number(cores<=4 && pixels>5e6))
+let times=[], quiet=0
+// Slow frames step the quality down. It never steps back up, so it cannot flicker.
+function watch(dt,active) {
+  if(!active || dt>400) {quiet=2;return}
+  if(quiet-->0 || quality===LEVELS.length-1) return
+  times.push(dt)
+  if(times.length<24 && times.reduce((a,b)=>a+b)<700) return
+  const median=times.sort((a,b)=>a-b)[times.length>>1]
+  times=[]
+  if(median<=22) return
+  quality=Math.min(LEVELS.length-1,quality+(median>45 ? 2 : 1))
+  pick()   // cubes already in the air finish their flight
+}
 
 /* ───────── cube sprites ───────── */
 // a = half the cube's width in device pixels. Whole numbers keep settled cubes seamless.
+// bend = 0 for the isometric cube, 1 for a cube in the chart's towers, 2 for a flat square.
 const sprites=new Map()
 const rise=a=>[Math.max(1,round(a*.577)),Math.max(1,round(a*1.155))]
-function sprite(tone,a,angle=0) {
-  const key=tone+a*4+(angle+30)*4096
+function sprite(tone,a,angle=0,bend=0) {
+  const key=(((angle+30)*32+round(bend*BENDS))*8+tone)*65536+round(a*64)
   let art=sprites.get(key)
   if(art) return art
-  const [b,h]=rise(a), r=angle*PI/180, c=cos(r), s=sin(r)
-  const x=[(c-s)*a,(c+s)*b], y=[-(c+s)*a,(c-s)*b]
-  const canvas=document.createElement('canvas'), half=Math.ceil(a*1.25)+2, tall=Math.ceil(b+h/2)+3
-  canvas.width=half*2; canvas.height=tall*2
+  const [b,h]=rise(a), r=angle*PI/180, c=cos(r), s=sin(r), k=round(bend*BENDS)/BENDS
+  const tilt=(iso,tower,flat)=>iso.map((v,n)=>k<=1 ? v+(tower[n]*2*a-v)*k : (tower[n]+(flat[n]-tower[n])*(k-1))*2*a)
+  const x=tilt([(c-s)*a,(c+s)*b],TOWER.x,FLAT.x), y=tilt([-(c+s)*a,(c-s)*b],TOWER.y,FLAT.y)
+  const up=tilt([0,-h],[0,-TOWER.z],[0,-FLAT.z])
+  const half=Math.ceil(a*1.45)+2, tall=Math.ceil(a*1.85)+3
+  const canvas=window.OffscreenCanvas ? new OffscreenCanvas(half*2,tall*2) : Object.assign(document.createElement('canvas'),{width:half*2,height:tall*2})
   const pen=canvas.getContext('2d')
-  pen.translate(half-(x[0]+y[0])/2,tall-(x[1]+y[1]-h)/2)
-  const lined=a>=4*env.DPR
+  pen.translate(half-(x[0]+y[0]+up[0])/2,tall-(x[1]+y[1]+up[1])/2)
+  const lined=a>=(k ? 2.4 : 4)*env.DPR
   pen.lineJoin='round'
-  pen.lineWidth=lined ? Math.max(1,a*.09) : .6
+  pen.lineWidth=lined ? Math.max(k ? .7 : 1,a*.09) : .6
   // Each face is a corner and the two sides that leave it.
   const face=(fill,o,p,q)=>{
     pen.beginPath()
@@ -75,21 +112,23 @@ function sprite(tone,a,angle=0) {
     pen.fill()
     pen.stroke()
   }
-  const up=[0,-h]
   face(FACES[tone][2],x,y,up)
   face(FACES[tone][1],y,x,up)
   face(FACES[tone][0],up,x,y)
-  art={canvas,half,tall,a}
+  // A bitmap is cheaper to stamp a thousand times than a canvas.
+  art={image:canvas.transferToImageBitmap?.() || canvas,half,tall,a}
   sprites.set(key,art)
   return art
 }
 
 /* ───────── where every cube belongs in every shape ───────── */
 const table=()=>({X:new Float32Array(N),Y:new Float32Array(N),A:new Float32Array(N),T:new Uint8Array(N),
-  O:new Float32Array(N).fill(1),wait:new Float32Array(N),twin:new Uint8Array(N),order:Uint16Array.from({length:N},(_,i)=>i)})
+  O:new Float32Array(N).fill(1),wait:new Float32Array(N),twin:new Uint8Array(N),count:N,bend:0,
+  order:Uint16Array.from({length:N},(_,i)=>i)})
 // Shapes with fewer cells than cubes share them. Only the first cube of a cell is drawn at rest.
 function share(stop,count) {
   let n=0
+  stop.count=count
   for(let cell=0;cell<count;cell++) for(let i=cell;i<N;i+=count) {
     stop.order[n++]=i
     stop.twin[i]=Number(i>=count)
@@ -112,7 +151,7 @@ function nameStop(stop) {
     const j=Math.floor(rand()*(i+1))
     const swap=list[i]; list[i]=list[j]; list[j]=swap
   }
-  const wait=stops[1].wait
+  const {wait}=stops[LAPTOP]
   for(let i=0;i<N;i++) {
     const block=list.length && list[i%list.length].map(k=>name.grains[k])
     const mid=axis=>block.reduce((sum,g)=>sum+g[axis],0)/block.length+size/4
@@ -122,7 +161,7 @@ function nameStop(stop) {
     stop.T[i]=1
   }
   // A grain goes when its cube sets off.
-  list.forEach((block,b)=>block.forEach(k=>{leave[k]=wait[b%N]*(1-TRAVEL)}))
+  list.forEach((block,b)=>block.forEach(k=>{leave[k]=wait[b%N]}))
   stop.box={x:name.left,y:name.top,width:name.width,height:name.height}
   return leave
 }
@@ -144,9 +183,9 @@ function cloudStop(stop) {
 }
 
 function shapeStop(stop,name) {
-  const {DPR}=env, rand=seeded(name.length*97), {box}=stop
-  const cells=CELLS[name]
-  let l=1/0,r=-1/0,t=1/0,b=-1/0,low=1/0,high=-1/0,mx=0,my=0
+  const {DPR,small}=env, rand=seeded(name.length*97), {box}=stop
+  const cells=stop.cells || CELLS[name]
+  let l=1/0,r=-1/0,t=1/0,b=-1/0,low=1/0,high=-1/0
   const span=[1/0,-1/0,1/0,-1/0]
   for(const [x,y,z] of cells) {
     l=Math.min(l,x-y-1); r=Math.max(r,x-y+1)
@@ -155,20 +194,22 @@ function shapeStop(stop,name) {
     span[0]=Math.min(span[0],x); span[1]=Math.max(span[1],x)
     span[2]=Math.min(span[2],y); span[3]=Math.max(span[3],y)
   }
-  mx=(span[0]+span[1])/2; my=(span[2]+span[3])/2
   const room=name==='bust' ? .94 : 1 // space to turn in
-  const a=clamp(Math.floor(Math.min(box.width*room/(r-l),box.height*room/(b-t))*DPR),2,16*DPR)
+  const a=stop.a || clamp(Math.floor(Math.min(box.width*room/(r-l),box.height*room/(b-t))*DPR),2,16*DPR)
   const [d,h]=rise(a)
+  // Rounded steps add up over a wide shape, so measure its height again with them.
+  t=Math.min(...cells.map(([x,y,z])=>(x+y)*d-(z+1)*h)); b=Math.max(...cells.map(([x,y,z])=>(x+y+2)*d-z*h))
   const left=round((box.x+box.width/2)*DPR-(l+r)/2*a)
-  const top=round((box.y+box.height/2)*DPR-(t+b)/2*a)
-  Object.assign(stop,{cells,a,d,h,left,top,mx,my,angle:0})
-  stop.box={x:(left+l*a)/DPR,y:(top+t*a)/DPR,width:(r-l)*a/DPR,height:(b-t)*a/DPR}
+  // The city stands on the edge below it; everything else is centred in its room.
+  const top=round(name==='city' ? (box.y+box.height)*DPR-b : (box.y+box.height/2)*DPR-(t+b)/2)
+  Object.assign(stop,{cells,a,d,h,left,top,mx:(span[0]+span[1])/2,my:(span[2]+span[3])/2,angle:0})
+  stop.box={x:(left+l*a)/DPR,y:(top+t)/DPR,width:(r-l)*a/DPR,height:(b-t)/DPR}
   share(stop,cells.length)
+  const waits=cells.map(([,,z])=>.62*(z-low)/(high-low||1)+.37*rand())   // built from the ground up
   for(let i=0;i<N;i++) {
-    const [,,z,tone]=cells[i%cells.length]
     stop.A[i]=a
-    stop.T[i]=tone
-    stop.wait[i]=.62*(z-low)/(high-low||1)+.38*rand()   // built from the ground up
+    stop.T[i]=cells[i%cells.length][3]
+    stop.wait[i]=waits[i%cells.length]
   }
   project(stop,0)
 }
@@ -184,33 +225,50 @@ function project(stop,angle) {
   }
 }
 
-function fallStop(stop) {
-  const {W,DPR,small}=env, rand=seeded(41), {box}=stop
-  const a=round((small ? 3 : 4)*DPR), [d,h]=rise(a), cells=[]
-  const floor=round((box.y+box.height)*DPR)
-  const columns=Math.ceil(W*DPR/(2*a))+1
-  for(let row=0;row<2;row++) for(let k=0;k<columns;k++) {
-    const x=k/columns*30+row*1.7
-    const heap=clamp(.42+.3*sin(x)+.22*sin(x*2.3+1)+.18*sin(x*5.1))+rand()*.35-.12
-    const tall=round(heap*(small ? 3.4 : 4.6))
-    for(let n=0;n<tall;n++) cells.push([k*2*a+row*a,floor-d-h/2-n*h-(1-row)*d])
-  }
+// The commit chart fills its box exactly: its hover labels are placed by the same sums.
+function chartStop(stop) {
+  const {DPR,small}=env, rand=seeded(61), {box}=stop
+  const {tile,width}=chart(small ? 26 : 54,deep), cells=CELLS['activity'+(deep ? 'Towers' : '')+(small ? 'Phone' : '')]
+  const view=deep ? TOWER : FLAT
+  const u=box.width*DPR/width
+  Object.assign(stop,{cells,bend:deep ? 1 : 2,pad:.12})
   share(stop,cells.length)
+  const waits=cells.map(()=>.99*rand())
   for(let i=0;i<N;i++) {
-    const cell=cells[i%cells.length]
-    stop.X[i]=cell[0]; stop.Y[i]=cell[1]
-    stop.A[i]=a
-    stop.T[i]=tint(rand())
-    stop.wait[i]=rand()
+    const [x,y,z,tone]=cells[i%cells.length], {x:left,y:top}=tile(x*7+y)
+    stop.X[i]=round(box.x*DPR+(left+(1+view.y[0])/2*TILE)*u)
+    stop.Y[i]=round(box.y*DPR+(top+(view.y[1]/2-(z+.5)*view.z)*TILE)*u)
+    stop.A[i]=deep ? u*TILE/2 : round(u*TILE)/2
+    stop.T[i]=tone
+    stop.wait[i]=waits[i%cells.length]
   }
+}
+// One large city, repeated only where the page is wider. Phones get a slice of it.
+function cityCells() {
+  const {W,DPR}=env, a=round(clamp(W/128,4.5,11)*DPR), half=W*DPR/a/2+1, all=CELLS.city
+  const across=all.map(([x,y])=>x-y), middle=round((Math.min(...across)+Math.max(...across))/2)
+  const cells=[], width=CITY_STEP[0]-CITY_STEP[1], copies=Math.ceil(half/width)
+  for(let n=-copies;n<=copies;n++) for(const [x,y,z,tone] of all)
+    if(abs(x-y+n*width-middle)<=half) cells.push([x+n*CITY_STEP[0],y+n*CITY_STEP[1],z,tone])
+  return {a,cells:cells.sort((p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2])}
 }
 
 /* ───────── sections ───────── */
 // Offsets ignore the headings' arrival animation.
 function roomIn(section) {
-  const {W,small}=env, edge=W*.075, top=section.offsetTop, bottom=top+section.offsetHeight
+  const {W,H,small}=env, edge=W*.075, top=section.offsetTop, bottom=top+section.offsetHeight
   const h2=section.querySelector('h2'), under=h2 ? h2.offsetTop+h2.offsetHeight+16 : top
   if(section.id==='closing') return {x:0,y:bottom-48,width:W,height:48}
+  if(section.id==='analytics') {
+    const plot=section.querySelector('.gh-plot').getBoundingClientRect()
+    return {x:plot.x,y:plot.y+scrollY,width:plot.width,height:plot.height}
+  }
+  if(section.id==='work') {
+    const row=section.querySelector('.project')
+    if(small) return {x:edge,y:under-8,width:W-2*edge,height:row.offsetTop-under-8}
+    const x=row.offsetLeft+row.offsetWidth+W*.035, end=section.lastElementChild
+    return {x,y:h2.offsetTop,width:W-edge-x,height:end.offsetTop+end.offsetHeight-h2.offsetTop}
+  }
   if(section.id==='about') {
     if(small) return {x:edge,y:under-8,width:W-2*edge,height:h2.nextElementSibling.offsetTop-under-8}
     const y=top+100
@@ -222,26 +280,27 @@ function roomIn(section) {
 function layout() {
   if(!env) return
   const {H}=env, sections=STOPS.map(([id])=>find(id))
-  ready=sections[2].offsetHeight>0
+  ready=sections[LAPTOP].offsetHeight>0 && !!find('analytics').querySelector('.gh-plot')
   stops=STOPS.map(()=>table())
-  cloudStop(stops[1])
-  const leave=nameStop(stops[0])
-  if(!ready) return leave
-  // start and end: the scroll range in which each shape holds still.
+  cloudStop(stops[CLOUD])
   STOPS.forEach(([,name],k)=>{
-    const stop=stops[k], section=sections[k], top=section.offsetTop
-    const centred=top+section.offsetHeight/2-H/2
-    stop.start=Math.min(top,centred)-.16*H
-    stop.end=Math.max(top,centred)+.06*H
-    if(name==='name') {stop.start=-1/0;stop.end=6}
-    if(name==='cloud') {stop.start=.9*H;stop.end=sections[k+1].offsetTop-.8*H}
-    if(name==='fall') {stop.start=centred-.08*H;stop.end=1/0}
-    if(k<2) return
-    stop.box=roomIn(section)
-    if(name==='fall') fallStop(stop)
-    else shapeStop(stop,name)
+    const stop=stops[k], section=sections[k]
+    if(name==='name' || name==='cloud') return
+    stop.box=ready ? roomIn(section) : {x:0,y:0,width:100,height:100}
+    if(name==='activity') return chartStop(stop)
+    if(name==='city') Object.assign(stop,env.city)
+    shapeStop(stop,name)
   })
-  for(let k=stops.length-1;k>0;k--) stops[k-1].end=Math.min(stops[k-1].end,stops[k].start-.2*H)
+  const leave=nameStop(stops[NAME])
+  if(!ready) return leave
+  // A shape is wanted as its section comes in: from below on the way down, from above on
+  // the way up. The shape before it first gets to pass the upper part of the window.
+  STOPS.forEach((_,k)=>{
+    const stop=stops[k], section=sections[k], top=section.offsetTop, before=stops[k-1]?.box
+    const latest=top+section.offsetHeight/2-H*.6
+    stop.down=Math.min(latest,Math.max(top-.74*H,k>CLOUD+1 ? before.y+before.height/2-.3*H : 0))
+    stop.up=Math.min(latest,stop.down+.26*H)
+  })
   return leave
 }
 
@@ -253,34 +312,174 @@ new ResizeObserver(()=>{
   layout()
 }).observe(find('site'))
 
-/* ───────── per frame ───────── */
-function update(frame) {
-  if(!ready) return
-  const {H,calm}=env, {scrollY,t}=frame
-  const jumped=seen===null || Math.abs(scrollY-seen)>.75*H
-  seen=scrollY
-  if(jumped || calm) pos.jump(scrollY)
-  else if(aim!==scrollY) pos.set(scrollY)
-  aim=scrollY
-  const s=pos.get()
-  let k=stops.findIndex(stop=>s<=stop.end)
-  if(k<0) k=stops.length-1
-  if(s>=stops[k].start || k===0) {from=Math.max(0,k-1);to=k;mix=1}
-  else {
-    from=k-1; to=k
-    mix=(s-stops[from].end)/(stops[k].start-stops[from].end)
-    // Without motion a section simply owns its finished shape.
-    if(calm) {to=mix<(from ? .5 : .8) ? from : to;from=Math.max(0,to-1);mix=1}
+/* ───────── the cubes in flight ───────── */
+// HOME: the shape a waiting cube rests in, -1 once it is under way. B and E: when it leaves
+// and lands, in build time. The rest is where it left from, and where it was last drawn.
+let HOME, B, E, GOES, SET, X0, Y0, VX, VY, S0, O0, M0, T0, K, G0, PX, PY, WX, WY, PS, PO, PM
+function crew() {
+  HOME=new Int8Array(N); GOES=new Uint8Array(N); SET=new Uint8Array(N); T0=new Uint8Array(N)
+  ;[B,E,X0,Y0,VX,VY,S0,O0,M0,K,G0,PX,PY,WX,WY,PS,PO,PM]=Array.from({length:18},()=>new Float32Array(N))
+}
+const progress=i=>clock>=E[i] ? 1 : clock<=B[i] ? 0 : (clock-B[i])/(E[i]-B[i])
+const span=()=>STOPS[to][1]==='activity' ? DRIFT : BUILD
+// On lighter levels an even share of the cubes travels; the rest shrink away and grow in place.
+const crowd=()=>LEVELS[quality].spare ? N : Math.min(N,MOST)
+const flying=i=>SET[i] || (tied && clock>B[i] && clock<E[i])
+const pick=()=>{for(let i=0;i<N;i++) if(!flying(i)) GOES[i]=Number(i<crowd() && i*.618034%1<LEVELS[quality].share)}
+
+function tie(at) {
+  const {wait}=stops[LAPTOP]
+  from=NAME; to=LAPTOP; tied=true; clock=at; speed=0
+  SET.fill(0)
+  pick()
+  for(let i=0;i<N;i++) {B[i]=wait[i]*(1-TRAVEL);E[i]=B[i]+TRAVEL}
+}
+// Show shape k finished, at once.
+function show(k,broken) {
+  if(k<=LAPTOP) return tie(broken)
+  from=k-1; to=k; tied=false; clock=1; wornAt=1
+  HOME.fill(k); B.fill(0); E.fill(0)
+}
+// Send every cube to shape k from wherever it is now.
+function build(k) {
+  const next=stops[k], {wait}=k===NAME ? stops[LAPTOP] : next
+  wornAt=k>LAPTOP ? 1 : wear()
+  for(let i=0;i<N;i++) {
+    const p=progress(i)
+    if(p>=1) HOME[i]=to
+    else if(tied) HOME[i]=p>0 ? -1 : NAME
+    else if(p>0) HOME[i]=-1
   }
-  // A shape strikes when it locks in, and again only once it has come apart.
-  armed=armed.map((on,i)=>on || (i===to ? mix : i===from ? 1-mix : 0)<.6)
-  if(mix===1 && armed[to]) {
-    if(jumped) armed[to]=false
-    else if(Math.abs(pos.getVelocity())<2.2*H) {
-      armed[to]=false
-      if(!calm && stops[to].cells) {impacts++;hit={k:to,t}}
+  from=to; to=k; tied=false; clock=0
+  SET.fill(0)
+  pick()
+  for(let i=0;i<N;i++) {
+    const w=k===NAME ? 1-wait[i] : wait[i]
+    B[i]=E[i]=0
+    if(HOME[i]===k) continue
+    E[i]=TRAVEL+w*(1-TRAVEL)
+    if(HOME[i]>=0) B[i]=HOME[i]===NAME && wornAt<1 ? Math.min(w,(w-wornAt)/(1-wornAt))*(1-TRAVEL) : E[i]-TRAVEL
+    else {
+      // Cubes already moving keep their speed and turn towards the new shape.
+      X0[i]=PX[i]; Y0[i]=PY[i]; VX[i]=WX[i]; VY[i]=WY[i]; S0[i]=PS[i]; O0[i]=PO[i]; M0[i]=PM[i]
+      SET[i]=1
+      settleStart(i)
     }
   }
+}
+// Turn the commit chart between squares and towers. Its cubes fly from one to the other.
+function stand(on) {
+  if(on===deep) return
+  deep=on
+  redraw=true
+  const k=STOPS.findIndex(([,name])=>name==='activity'), old=stops[k]
+  if(!ready) return
+  const next=stops[k]=Object.assign(table(),{box:old.box,down:old.down,up:old.up})
+  chartStop(next)
+  if(to!==k || env.calm) return
+  for(let i=0;i<N;i++) {
+    const p=progress(i)
+    if(p>=1 || (p<=0 && HOME[i]===k)) {
+      PX[i]=placeX(old,i); PY[i]=placeY(old,i); PS[i]=old.A[i]; PO[i]=1; PM[i]=old.bend; T0[i]=old.T[i]
+      WX[i]=WY[i]=0
+    } else if(p<=0) continue   // still waiting in the shape before
+    HOME[i]=-1
+  }
+  clock=0
+  pick()
+  for(let i=0;i<N;i++) {
+    E[i]=TRAVEL+next.wait[i]*(1-TRAVEL)
+    B[i]=HOME[i]<0 ? 0 : E[i]-TRAVEL
+    SET[i]=Number(HOME[i]<0)
+    if(!SET[i]) continue
+    X0[i]=PX[i]; Y0[i]=PY[i]; VX[i]=WX[i]; VY[i]=WY[i]; S0[i]=PS[i]; O0[i]=PO[i]; M0[i]=PM[i]
+    settleStart(i)
+  }
+}
+// Cubes that are out of sight start from just outside the window, not from far away.
+function settleStart(i) {
+  const {H,DPR}=env, off=(30+(i*.618%1)*.08*H)*DPR, y=clamp(Y0[i],-off,H*DPR+off)
+  const most=1.4*H*DPR/((E[i]-B[i])*span())
+  VX[i]=clamp(VX[i],-most,most)
+  VY[i]=y===Y0[i] ? clamp(VY[i],-most,most) : 0
+  if(GOES[i] && y!==Y0[i]) {
+    // Nobody sees this move, and it keeps the cubes clear of the text on the way.
+    Y0[i]=y
+    X0[i]+=(placeX(stops[to],i)-X0[i])*.6
+  }
+  G0[i]=scrollY*DPR
+  K[i]=stops[to].fixed ? cloudY(stops[to],i,true)-cloudY(stops[to],i,false) : 0
+}
+
+// How far the name has come apart, 0 to 1.
+function wear() {
+  if(!env || env.calm) return 0
+  if(tied) return clamp(clock/(1-TRAVEL))
+  if(to===NAME) return Math.min(wornAt,clamp((1-clock)/(1-TRAVEL)))
+  return wornAt+(1-wornAt)*clamp(clock/(1-TRAVEL))
+}
+
+/* ───────── per frame ───────── */
+function wanted(s) {
+  const {H,calm}=env, broken=calm ? Number(s>find('work').offsetTop-.4*H) : clamp((s-6)/(.6*H))
+  let k=STOPS.length-1
+  while(k>=CLOUD && s<=(way>0 ? stops[k].down : way<0 ? stops[k].up : (stops[k].down+stops[k].up)/2)) k--
+  if(k>=CLOUD) return [k,1]
+  // The name and the laptop share one build, unless the cubes still come from elsewhere.
+  if(!tied && to<=LAPTOP) return [to===NAME ? Number(broken>.65) : Number(broken>.35),broken]
+  return [Number(broken>.5),broken]
+}
+function lockIn(t,quietly) {
+  if(!armed[to]) return
+  armed[to]=false
+  if(!quietly && stops[to].cells && STOPS[to][1]!=='city') {impacts++;hit={k:to,t}}
+}
+// Returns true while something on the canvas moves.
+function update(frame) {
+  if(!ready) return false
+  const {H,calm}=env, {scrollY:s,t,mouse}=frame, dt=Math.min(frame.dt,100)
+  const jumped=seen===null || abs(s-seen)>Math.max(.75*H,12*frame.dt)
+  flow=jumped ? 0 : (s-seen)/Math.max(frame.dt,1)
+  seen=s
+  // Turning round counts once it is more than a wobble.
+  if(jumped) {way=0;turnAt=s}
+  else if((s-turnAt)*way>0) turnAt=s
+  else if(abs(s-turnAt)>.06*H) {way=Math.sign(s-turnAt);turnAt=s}
+  const [k,broken]=wanted(s)
+  if(jumped || calm) {
+    show(k,broken)
+    if(clock===1) lockIn(t,true)
+    const again=redraw
+    redraw=false
+    return jumped || again
+  }
+  if(tied ? k>LAPTOP : k!==to) build(k)
+  const was=clock
+  if(tied) {
+    // Follow the scroll, but never faster than a normal build.
+    speed+=(clamp((broken-clock)*7,-1,1)/BUILD-speed)*(1-Math.exp(-dt/100))
+    clock=clamp(clock+speed*dt)
+    if(abs(broken-clock)<.004) {clock=broken;speed=0}
+  } else clock=Math.min(1,clock+dt/span())
+  // A shape strikes when it locks in, and again only once it has come apart.
+  armed=armed.map((on,i)=>on || (i!==to ? tied || clock>.4 : tied && clock<.6))
+  if(clock===1 && was<1) {
+    lockIn(t)
+    if(!tied) {
+      HOME.fill(to)
+      if(to<=LAPTOP) tie(to)
+    }
+  }
+  let turning=false
+  if(STOPS[to][1]==='bust') {
+    const goal=mouse.on && quality<2 ? mouse.x*TURN : 0
+    turning=abs(goal-turn)>.002
+    if(turning) project(stops[to],turn+=(goal-turn)*(1-Math.exp(-dt/170)))
+    stops[to].turning=turning
+  }
+  const again=redraw
+  redraw=false
+  return clock!==was || !!hit || turning || again
 }
 
 function strike(ctx,t,shift) {
@@ -289,7 +488,8 @@ function strike(ctx,t,shift) {
   if(u<0 || u>360) {hit=null;return}
   const {DPR}=env, {box}=stops[hit.k], rand=seeded(hit.k*31+7)
   const x=(box.x+box.width/2)*DPR, y=(box.y+box.height/2)*DPR-shift
-  const rx=box.width*DPR*.72, ry=box.height*DPR*.58
+  // one scale both ways, or a wide shape such as the chart squashes the burst
+  const size=Math.sqrt(box.width*.72/235*box.height*.58/180)*DPR, rx=235*size, ry=180*size
   ctx.save()
   ctx.translate(x,y)
   ctx.globalAlpha=1-clamp((u-85)/155)
@@ -303,7 +503,7 @@ function strike(ctx,t,shift) {
     ctx.fill()
   }
   const grow=u<72 ? .76+.24*u/72 : 1+.12*clamp((u-158)/202)
-  ctx.scale(rx/235*grow,ry/180*grow)
+  ctx.scale(size*grow,size*grow)
   ctx.translate(-73,0)   // the artwork leans right of its origin
   ctx.globalAlpha=1-clamp((u-158)/202)
   ctx.fillStyle='#1f3bff'
@@ -316,71 +516,116 @@ function strike(ctx,t,shift) {
   ctx.restore()
 }
 
-const stamp=(ctx,art,x,y)=>ctx.drawImage(art.canvas,x-art.half,y-art.tall)
-// Every cube of a finished shape, in place.
+const stamp=(ctx,art,x,y)=>ctx.drawImage(art.image,x-art.half,y-art.tall)
+const inView=({box},shift,view)=>box.y*env.DPR-shift<view+60 && (box.y+box.height)*env.DPR-shift>-60
+// Every cube of a finished shape, in place. It is drawn once and then reused.
 function settled(ctx,stop,shift,view) {
-  if(stop.box.y*env.DPR-shift>view+60 || (stop.box.y+stop.box.height)*env.DPR-shift<-60) return
-  const angle=round(stop.angle*180/PI || 0), {X,Y,A,T,twin,order}=stop
+  if(!inView(stop,shift,view)) return
+  const {X,Y,A,T,order,twin,bend,box}=stop, {DPR}=env, angle=round(stop.angle*180/PI || 0)
+  const all=(pen,dx,dy)=>{for(const i of order) if(!twin[i]) stamp(pen,sprite(T[i],A[i],angle,bend),X[i]-dx,Y[i]-dy)}
   ctx.globalAlpha=1
-  for(const i of order) if(!twin[i]) stamp(ctx,sprite(T[i],A[i],angle),X[i],Y[i]-shift)
+  if(stop.turning) return all(ctx,0,shift)
+  if(!stop.art || stop.artAngle!==stop.angle) {
+    const pad=round((box.width*(stop.pad || .06)+8)*DPR), canvas=document.createElement('canvas')
+    const x=Math.max(-pad,round(box.x*DPR)-pad), y=round(box.y*DPR)-pad
+    canvas.width=Math.min(round(box.width*DPR)+2*pad,env.W*DPR+2*pad); canvas.height=round(box.height*DPR)+2*pad
+    all(canvas.getContext('2d'),x,y)
+    stop.art={canvas,x,y}
+    stop.artAngle=stop.angle
+  }
+  ctx.drawImage(stop.art.canvas,stop.art.x,stop.art.y-shift)
 }
+
+/* Screen position of cube i in a stop. The cloud belongs to the window, not to the page. */
+let shiftNow=0, driftNow=0
+function cloudY(stop,i,looped) {
+  const {DPR,H}=env, y=stop.Y[i]-clamp(seen-stop.down,0,1e5)*DPR*stop.lag[i], loop=(H+80)*DPR
+  return looped ? wrap(y,loop) : y
+}
+const placeX=(stop,i)=>stop.fixed ? stop.X[i]+cos(driftNow/2300+i*1.7)*3*env.DPR : stop.X[i]
+const placeY=(stop,i,flying)=>stop.fixed ?
+  (flying ? cloudY(stop,i,false)+K[i] : cloudY(stop,i,true))+(sin(driftNow/1900+i)*3-40)*env.DPR : stop.Y[i]-shiftNow
 
 function draw(ctx,frame) {
   if(!ready) return
-  const {DPR,W,calm,small}=env, {t,mouse}=frame
-  const shift=round(frame.scrollY*DPR), view=ctx.canvas.height, wide=W*DPR
+  const {DPR,W,calm,small}=env, {t,dt}=frame, view=ctx.canvas.height, wide=W*DPR
+  const shift=shiftNow=round(frame.scrollY*DPR)
+  driftNow=frame.drift
   ctx.save()
   ctx.resetTransform()
   if(calm) {
-    for(const stop of stops.slice(2)) settled(ctx,stop,shift,view)
-    ctx.restore()
-    return
-  }
-  const last=stops[to], first=stops[from]
-  if(last===stops[6] || first===stops[6]) {
-    turn+=((mouse.on ? mouse.x*TURN : 0)-turn)*.09
-    if(Math.abs(turn-stops[6].angle)>.0005) project(stops[6],turn)
+    for(const stop of stops) if(stop.cells) settled(ctx,stop,shift,view)
+    return void ctx.restore()
   }
   strike(ctx,t,shift)
-  if(mix===1 && to>1) {
+  const last=stops[to], name=stops[NAME], done=clock===1
+  if(tied && clock===0) return void ctx.restore()
+  if(done && !last.fixed) {
     settled(ctx,last,shift,view)
-    ctx.restore()
-    return
+    return void ctx.restore()
   }
-  if(mix===1 && to===0) return void ctx.restore()
-
-  const s=pos.get(), cloud=stops[1], slide=(clamp(s,cloud.start,cloud.end)-cloud.start)*DPR
-  const loop=(env.H+80)*DPR
-  // Screen position of cube i in a stop. The cloud belongs to the window, not to the page.
-  const placeY=(stop,i)=>stop.fixed ? wrap(stop.Y[i]-slide*stop.lag[i],loop)-40*DPR+sin(t/1900+i)*3*DPR : stop.Y[i]-shift
-  const placeX=(stop,i)=>stop.fixed ? stop.X[i]+cos(t/2300+i*1.7)*3*DPR : stop.X[i]
-  const swing=(small ? 26 : 70)*DPR, falling=to===7
-  const {order}=mix<.5 && from>1 ? first : last
-  for(const i of order) {
-    const p=mix===1 ? 1 : clamp((mix-last.wait[i]*(1-TRAVEL))/TRAVEL)
-    if(p===0 && (from===0 || first.twin[i])) continue
-    if(p===1 && last.twin[i]) continue
-    const e=ease(p), arc=sin(PI*e)
-    // On phones the cubes have to pass behind headings, so they fade on the way.
-    const alpha=(first.O[i]+(last.O[i]-first.O[i])*e)*(small ? 1-.65*arc : 1)
-    if(alpha<.02) continue
-    let x=placeX(last,i), y=placeY(last,i), a=last.A[i]
-    if(p<1) {
-      const x0=placeX(first,i), y0=placeY(first,i), phase=i*2.399
-      const reach=swing*arc*(.25+(i*.618%1)*.75)
-      x=x0+(x-x0)*e+cos(phase+e*3)*reach
-      y=y0+(y-y0)*(falling ? p*p : e)+sin(phase+e*3)*reach*(falling ? .3 : .8)
-      a=first.A[i]+(a-first.A[i])*e+(from===0 ? arc*(small ? 2 : 3.5)*DPR : 0)
-    }
-    if(x<-60 || x>wide+60 || y<-60 || y>view+60) continue
+  const put=(x,y,a,tone,alpha,bend,exact)=>{
+    if(alpha<.02 || a<.4 || x<-60 || y<-60 || x>wide+60 || y>view+60) return
     ctx.globalAlpha=alpha
-    const tone=e<.4 ? first.T[i] : last.T[i]
-    const art=sprite(tone,Math.max(1,round(a)))
-    if((p===1 && !last.fixed) || p===0) stamp(ctx,art,x,y)
-    else {
-      const k=a/art.a
-      ctx.drawImage(art.canvas,x-art.half*k,y-art.tall*k,art.canvas.width*k,art.canvas.height*k)
+    if(exact) return stamp(ctx,sprite(tone,a,0,bend),x,y)
+    const art=sprite(tone,Math.max(1,round(a)),0,bend), k=a/art.a
+    ctx.drawImage(art.image,x-art.half*k,y-art.tall*k,art.half*2*k,art.tall*2*k)
+  }
+  // Cubes that have not left yet hold up what remains of the shapes behind.
+  if(!done && !tied) stops.forEach((home,k)=>{
+    if(k===to || k===NAME || !HOME.includes(k)) return
+    for(const i of home.order) {
+      if(HOME[i]!==k || clock>B[i] || (home.twin[i] && clock<=B[i%home.count])) continue
+      put(placeX(home,i),placeY(home,i),home.A[i],home.T[i],home.O[i],home.bend,!home.fixed)
     }
+  })
+  const time=span(), wander=STOPS[to][1]==='activity', falls=STOPS[to][1]==='city', swing=(small ? 26 : 70)*DPR
+  for(const i of last.order) {
+    const p=done ? 1 : progress(i)
+    if(p===0) continue
+    if(p===1) {
+      if(!last.twin[i] && to!==NAME) put(placeX(last,i),placeY(last,i),last.A[i],last.T[i],last.O[i],last.bend,!last.fixed)
+      continue
+    }
+    if(tied) {
+      // Above the window the cubes drift over the laptop's column, clear of the project list.
+      const above=clamp((shift-name.Y[i])/(.2*view))
+      X0[i]=name.X[i]+(last.X[i]-name.X[i])*.75*above; Y0[i]=Math.max(name.Y[i]-shift,-40*DPR); S0[i]=name.A[i]
+      VX[i]=VY[i]=M0[i]=0; O0[i]=1; T0[i]=1
+    } else if(!SET[i]) {
+      const home=stops[HOME[i]]
+      X0[i]=placeX(home,i); Y0[i]=placeY(home,i); S0[i]=home.A[i]; O0[i]=home.O[i]; M0[i]=home.bend; T0[i]=home.T[i]
+      VX[i]=0; VY[i]=home.fixed ? 0 : -flow*DPR
+      SET[i]=1
+      settleStart(i)
+      PX[i]=X0[i]; PY[i]=Y0[i]
+    }
+    const e=ease(p)
+    let x, y, a, alpha, bend=M0[i]+(last.bend-M0[i])*e, tone=e<.4 ? T0[i] : last.T[i]
+    if(GOES[i]) {
+      const arc=sin(PI*e), phase=i*2.399, room=(.25+(i*.618%1)*.75), held=carry(p)*(E[i]-B[i])*time
+      const tx=placeX(last,i), ty=placeY(last,i,true)
+      let dx=cos(phase+e*3)*room*arc, dy=sin(phase+e*3)*room*arc*.8
+      if(wander) {
+        dx=(cos(phase+p*7)+.6*sin(phase*1.7+p*11))*room*arc*1.5
+        dy=(sin(phase*1.3+p*8)+.6*cos(phase+p*12))*room*arc*1.3
+      } else if(falls) dy=-arc*(1+room)*1.6
+      x=X0[i]+(tx-X0[i])*e+VX[i]*held+dx*swing
+      y=Y0[i]+(ty-Y0[i])*e+VY[i]*held+dy*swing
+      a=S0[i]+(last.A[i]-S0[i])*e
+      // On phones, and over the closing line, cubes pass behind large text, so they fade on the way.
+      alpha=(O0[i]+(last.O[i]-O0[i])*e)*(small || falls ? 1-.65*arc : 1)
+    } else if(p<.5) {
+      if(tied || HOME[i]===NAME || (HOME[i]>=0 && stops[HOME[i]].twin[i])) {PS[i]=0;continue}
+      x=X0[i]; y=Y0[i]-shift+G0[i]; a=S0[i]*(1-ease(p*2)); alpha=O0[i]; bend=M0[i]; tone=T0[i]
+    } else {
+      if(last.twin[i] || to===NAME) {PS[i]=0;continue}
+      x=placeX(last,i); y=placeY(last,i,true); a=last.A[i]*ease(p*2-1); alpha=last.O[i]; bend=last.bend; tone=last.T[i]
+    }
+    if(dt>0) {WX[i]=(x-PX[i])/dt;WY[i]=(y-PY[i])/dt}
+    if(abs(WX[i])+abs(WY[i])>20*DPR) WX[i]=WY[i]=0   // first frame of a flight
+    PX[i]=x; PY[i]=y; PS[i]=a; PO[i]=alpha; PM[i]=bend; T0[i]=tone
+    put(x,y,a,tone,alpha,bend)
   }
   ctx.restore()
 }
@@ -388,20 +633,35 @@ function draw(ctx,frame) {
 window.Journey={
   // Returns, for each grain, the wear() value at which it leaves the name.
   measure(next) {
+    const at=seen
     if(env?.DPR!==next.DPR) sprites.clear()
     env=next
-    N=Math.max(env.small ? 900 : 2000,MOST)
+    env.city=cityCells()
+    N=Math.max(env.small ? 900 : 2000,MOST,env.city.cells.length)
+    crew()
     seen=hit=null
-    from=to=0; mix=1
-    return layout()
+    const leave=layout()
+    tie(0)
+    if(at!==null && ready) {
+      // This can run in the middle of a frame, so keep the shape that is on screen.
+      show(...wanted(at))
+      if(clock===1) lockIn(0,true)
+      seen=at
+      redraw=true
+    }
+    return leave
   },
   update,
   draw,
-  // How far the name has come apart, 0 to 1.
-  wear:()=>!env || env.calm || to===0 ? 0 : from===0 && to===1 ? mix : 1,
+  wear,
+  watch,
+  stand,
+  level:()=>LEVELS[quality],
+  // True when a sharper or softer canvas would not be noticed.
+  hidden:()=>ready && seen!==null && clock===1 && (!!stops[to].fixed || !inView(stops[to],seen*env.DPR,env.H*env.DPR)),
   state() {
-    const {box}=stops[to] || {}, fixed=stops[to]?.fixed
-    return {from:STOPS[from][1],to:STOPS[to][1],mix,cubes:N,impacts,
-      anchor:box ? {...box,y:box.y-(fixed ? 0 : scrollY)} : null}
+    const at=tied && clock===0 ? NAME : to, {box,fixed}=stops[at] || {}
+    return {from:STOPS[tied && clock===0 ? NAME : from][1],to:STOPS[at][1],mix:at===NAME && tied ? 1 : clock,impacts,quality,
+      cubes:round(crowd()*LEVELS[quality].share),anchor:box ? {...box,y:box.y-(fixed ? 0 : scrollY)} : null}
   },
 }

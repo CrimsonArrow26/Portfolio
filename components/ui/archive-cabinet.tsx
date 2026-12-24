@@ -1,4 +1,4 @@
-// Archive section: a parcel falls out of the hero pipeline, lands on the cabinet
+// Archive section: a parcel falls from the laptop in Selected work, lands on the cabinet
 // with an impact frame, then scrolling opens one project drawer at a time.
 import {memo,useEffect,useRef,useState} from 'react'
 import {Box,Plate,Press,project} from 'react-isokit'
@@ -115,9 +115,8 @@ export default function ArchiveCabinet() {
   useEffect(()=>{
     const section=stage.current!.parentElement!
     const work=document.getElementById('work')!
-    const dock=work.querySelector('.dock')!
     const pinned=matchMedia(PINNED), reduced=matchMedia(REDUCED)
-    let raf=0, last=0, landed=false, drop=0
+    let raf=0, last=0, landed=false, drop=0, shown=''
     let open=items.map(()=>0)
 
     function strike() {
@@ -147,9 +146,11 @@ export default function ArchiveCabinet() {
       open=open.map((v,k)=>Math.abs(target[k]-v)<.002 ? target[k] : v+(target[k]-v)*ease)
 
       const scale=figure.current!.querySelector('svg')!.getScreenCTM()?.a || 1
-      const from=dock.getBoundingClientRect()
+      const from=work.getBoundingClientRect()
       const fall=pin ? (fig.top+fig.height*.25-from.top-from.height/2)/scale : 160
-      setView({drop,fall,open,active})
+      // Most of the page scrolls past with the cabinet unchanged, so only draw it when it differs.
+      const next=[drop>.15 && drop,drop>.15 && drop<1 && Math.round(fall),active,...open].join()
+      if(next!==shown) {shown=next;setView({drop,fall,open,active})}
       if(Math.abs(goal-drop)>.002 || open.some((v,k)=>v!==target[k])) raf=requestAnimationFrame(tick)
       else last=0
     }
@@ -224,7 +225,8 @@ export default function ArchiveCabinet() {
             {[row*2,row*2+1].map(k=><Drawer key={k} k={k} open={view.open[k]} active={k===view.active} onPress={()=>show(k)}/>)}
           </g>)}
         </g>
-        <g opacity={clamp(view.drop*10)} transform={`translate(0 ${-lift})`}>
+        {/* Out of sight until the laptop has scrolled on, so it never covers the screen. */}
+        <g opacity={clamp((view.drop-.15)*8)} pointerEvents={view.drop>.15 ? undefined : 'none'} transform={`translate(0 ${-lift})`}>
           {still ? box : <Press label="Drop the parcel again" material="plastic" onPress={()=>wake.current(true)} className="ac-parcel">{box}</Press>}
         </g>
         {items.map((item,k)=>view.open[k]>.35 && <Icon key={item.title} k={k} form={clamp((view.open[k]-.35)/.65)}/>)}

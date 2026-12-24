@@ -1,5 +1,5 @@
 // Local preview: rebuilds on save, then refreshes the open page.
-const http=require('http'), fs=require('fs'), path=require('path'), {spawn}=require('child_process')
+const http=require('http'), fs=require('fs'), path=require('path'), os=require('os'), {spawn}=require('child_process')
 const PORT=Number(process.env.PORT)||4173, OUTPUT='py-splash-v5.html'
 const pages=new Set()
 const client=`<script>new EventSource('/reload').onmessage=()=>location.reload()</script>`
@@ -15,7 +15,12 @@ http.createServer((req,res)=>{
     res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'})
     res.end(fs.readFileSync(OUTPUT,'utf8')+client)
   } else res.writeHead(404).end()
-}).listen(PORT,'127.0.0.1',()=>console.log('Preview: http://localhost:'+PORT))
+}).listen(PORT,'0.0.0.0',()=>{
+  console.log('Preview: http://localhost:'+PORT)
+  // a phone on the same Wi-Fi needs this computer's address; localhost there means the phone itself
+  for(const [name,list] of Object.entries(os.networkInterfaces())) for(const {family,internal,address} of list)
+    if(family==='IPv4' && !internal) console.log('On your phone: http://'+address+':'+PORT+' ('+name+')')
+})
 
 let timer, building=false, again=false
 function build() {

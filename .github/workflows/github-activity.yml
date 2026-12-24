@@ -1,0 +1,32 @@
+# Every morning: fetch the latest GitHub activity, rebuild the page and save both.
+name: Update commit chart
+on:
+  schedule:
+    - cron: '30 1 * * *' # 07:00 in India; GitHub may start it a little late
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # A failed fetch stops the job here, so the last good chart stays.
+      - run: npm run github
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run build
+      - name: Save the new chart
+        run: |
+          git add github-activity.json py-splash-v5.html
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update the commit chart'
+          git push

@@ -40,10 +40,18 @@ async function verify(browser, width, reducedMotion) {
   await page.click('.jump')
   await active('work')
   await page.waitForFunction(() => Math.abs(document.querySelector('#work').getBoundingClientRect().top)<1)
-  if (reducedMotion === 'no-preference') {
-    await page.waitForFunction(() => Math.abs(document.querySelector('#rig').getBoundingClientRect().top -
-      document.querySelector('.dock').getBoundingClientRect().top)<1)
-  }
+  // The machine stays in the hero, and the laptop takes the space beside or above the list.
+  const parked = await page.locator('#rig').evaluate(el => el.getBoundingClientRect().top + scrollY)
+  assert(Math.abs(parked - machine.y) < 1, `#rig moved from ${machine.y} to ${parked}`)
+  await page.waitForFunction(() => Journey.state().to === 'laptop' && Journey.state().mix === 1)
+  const clear = await page.evaluate(() => {
+    const {x, y, width, height} = Journey.state().anchor
+    return [...document.querySelectorAll('#work .project, #work h2')].every(el => {
+      const r = el.getBoundingClientRect()
+      return el.matches('h2') ? r.bottom <= y + 1 || x >= r.x + r.width / 2 : r.right <= x || r.top >= y + height
+    })
+  })
+  assert(clear, 'the laptop covers the project list')
   // Pointing at a project swaps the open note without moving the page.
   const workHeight = () => page.locator('#work').evaluate(el => Math.round(el.getBoundingClientRect().height))
   await page.waitForFunction(() => {
@@ -83,6 +91,26 @@ async function verify(browser, width, reducedMotion) {
   await page.waitForSelector('nav.bar')
   await page.mouse.wheel(0, 810)
   await active('work')
+  // A wheel notch glides, turns round at once, and gives way to a key press.
+  if (reducedMotion === 'no-preference') {
+    const still = () => page.evaluate(async () => {
+      for (let same = 0, y = scrollY; same < 6; y = scrollY) {
+        await new Promise(requestAnimationFrame)
+        same = y === scrollY ? same + 1 : 0
+      }
+      return scrollY
+    })
+    const before = await still()
+    await page.mouse.wheel(0, 240)
+    await page.waitForFunction(y => scrollY > y + 5 && scrollY < y + 230, before)
+    await page.mouse.wheel(0, -120)
+    assert(await still() < before + 120, 'the wheel paid off the old direction first')
+    await page.mouse.wheel(0, 1200)
+    await page.waitForFunction(y => scrollY > y + 5, await page.evaluate(() => scrollY))
+    await page.keyboard.press('Shift')
+    const stopped = await page.evaluate(() => scrollY)
+    assert(Math.abs(await still() - stopped) < 60, 'a key press did not stop the wheel')
+  }
 
   // Archive: the parcel lands, then drawers follow the scroll (or a press when not pinned).
   const drawer = n => page.waitForFunction(i =>

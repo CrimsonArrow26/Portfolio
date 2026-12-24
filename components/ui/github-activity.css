@@ -1,0 +1,68 @@
+/* .gh-plot stays empty: the particles build the squares inside it. */
+#site #analytics{display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:7vw;align-items:center}
+.gh-copy{width:min(100%,400px)}
+#site #analytics h2{grid-column:1/-1;width:max-content;max-width:calc(100vw - 48px)}
+#analytics .gh-total{margin-top:0;font-size:16px;line-height:1.5}
+.gh-total strong{display:block;font:900 clamp(48px,6vw,80px)/1 var(--display);color:#102ac7}
+.gh-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px;margin:24px 0;padding:16px 0;border-block:1px solid}
+.gh-facts dt{font-size:12px;line-height:1.5}
+.gh-facts dd{margin:4px 0 0;font-size:12px;line-height:1.5}
+.gh-facts strong{display:block;font:900 24px/1.2 var(--display)}
+#analytics h3{font:700 14px/1.5 var(--mono);margin:0 0 12px}
+.gh-languages{list-style:none;margin:0;padding:0}
+.gh-languages li{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:8px;min-height:24px;font-size:14px}
+.gh-blocks{display:flex;gap:3px}
+.gh-blocks i{width:12px;height:12px;background:var(--signal);border:1px solid var(--ink);box-shadow:1px 1px 0 var(--ink)}
+.gh-languages li:nth-child(n+2) .gh-blocks i{background:#fffdf3}
+#analytics .gh-note{grid-column:1/-1;margin:24px 0 0;font-size:12px;line-height:1.5}
+.gh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Dividers stop short of the edges they separate. */
+.gh-chart,.gh-more,.gh-more>div{position:relative}
+.gh-chart::before,.gh-more::before,.gh-more>div+div::before{content:"";position:absolute;background:var(--ink)}
+.gh-chart::before{left:-3.5vw;top:12%;bottom:12%;width:1px}
+.gh-more{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:7vw;margin-top:40px;padding-top:40px}
+.gh-more::before{top:0;left:12%;right:12%;height:1px}
+.gh-more>div+div::before{left:-3.5vw;top:12%;bottom:12%;width:1px}
+#analytics .gh-repos{margin:0 0 12px}
+.gh-repos strong{font:900 48px/1 var(--display);color:#102ac7}
+.gh-split{margin:0;font-size:14px}
+.gh-split div{display:flex;justify-content:space-between;gap:16px;min-height:28px;align-items:center}
+.gh-split dd{margin:0}
+.gh-week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;text-align:center;font-size:12px;line-height:1.5}
+.gh-week i{display:block;margin:4px 0;background:#fffdf3;border:1px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.gh-week i[data-top]{background:var(--signal)}
+.gh-chart{margin:0;min-width:0;width:100%;max-width:max(560px,105vh);justify-self:end;padding:32px 0 0 44px}
+.gh-plot{position:relative;width:100%;cursor:crosshair;touch-action:pan-y}
+.gh-plot:focus-visible{outline:3px solid var(--signal);outline-offset:0}
+.gh-month,.gh-weekday{position:absolute;font:700 13px/1.2 var(--mono);letter-spacing:.04em;pointer-events:none}
+.gh-month{transform:translateY(calc(-100% - 6px))}
+.gh-weekday{transform:translate(-10px,-50%)}
+.gh-deep .gh-month{transform:translateY(6px)}
+.gh-mark{position:absolute;aspect-ratio:1;border:1px solid;box-shadow:3px 3px 0 var(--ink);transform:translate(-3px,-3px);pointer-events:none}
+.gh-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#fffdf3;fill-opacity:.35;stroke:var(--ink)}
+.gh-outline path{stroke-width:3px;vector-effect:non-scaling-stroke}
+.gh-actions{display:flex;flex-wrap:wrap;gap:0 32px}
+.gh-actions button{padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.gh-chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:32px;font-size:12px;line-height:1.5}
+.gh-key{display:flex;align-items:center;gap:4px}
+.gh-key i{width:14px;height:14px;border:1px solid}
+.gh-tip{position:absolute;z-index:1;width:max-content;pointer-events:none;padding:8px 12px;background:var(--ink);color:#fffdf3;font-size:12px;line-height:1.5;box-shadow:4px 4px 0 var(--signal)}
+.gh-tip strong{font:900 20px/1.2 var(--display)}
+.gh-tip[data-side=right]{transform:translate(20px,-60%)}
+.gh-tip[data-side=left]{transform:translate(calc(-100% - 20px),-60%)}
+@media (max-width:1099.98px) {
+  #site #analytics{display:block}
+  .gh-chart{margin-top:32px}
+  .gh-chart::before{display:none}
+  .gh-more{display:block}
+  .gh-more>div+div{margin-top:32px;padding-top:32px}
+  .gh-more>div+div::before{left:12%;right:12%;top:0;bottom:auto;width:auto;height:1px}
+}
+@media (max-width:767.98px) {
+  .gh-chart{padding-left:40px}
+  .gh-month,.gh-weekday{font-size:12px;letter-spacing:0}
+  .gh-languages li{grid-template-columns:80px 1fr auto}
+  .gh-blocks{gap:2px}
+  .gh-blocks i{width:9px;height:9px}
+}
+.gh-code{color:#102ac7}

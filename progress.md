@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 05:24 - GitHub analytics, 2D and 3D commit chart, calmer particles, city
+- **Asked:** Smooth, slow particle builds that are light on weak devices. Something new in Selected work instead of the machine. A city at the end. GitHub activity made of particles, as a GitHub-like 2D calendar with a 3D view, more data and short divider lines, lighter blues, clearer lettering, updated daily. Impact frame no longer squashed. React Bits for typography. Open the preview on a phone.
+- **Changed:** `journey.js`, `smooth-scroll.js` (new), `shapes.js`, `splash.template.html`, `reveal.jsx`, `deploy-pipeline.css`, `archive-cabinet.tsx`: builds run on a clock, wheel glide, quality levels, laptop, city, machine stays in the hero (Opus and Sonnet agents). `activity-chart.ts`, `github-activity.tsx/.css/.json/.cjs` (new): calendar, 3D towers, streaks, repositories, languages, weekdays. `count-up.tsx`, `decrypted-text.tsx` (new, React Bits). `.github/workflows/github-activity.yml` (new): daily update. `dev.cjs`: reachable from the same Wi-Fi. `verify.cjs`, `verify-journey.cjs`: new checks.
+- **Checked:** Build, type check and `verify.cjs` passed; `verify-journey.cjs` passed twice, 86 checks each. Splash and Replay play. Viewed at 375, 800, 1280 and 1920.
+- **Problems:** A re-measure could blank the shape for one frame; fixed. With the processor throttled 4 to 6 times, idle cost fell a lot, but scrolling has more slow frames than before (p95 93 ms against 53 at 4x, noisy between runs). Not tested on a real phone or weak computer. No UX audit yet.
+- **Next:** Run the daily job once, React Bits on the other headings, lighter scrolling on weak devices, About portrait later.
+
 ## 2026-12-25 04:29 - Particle journey, first complete version, and CoZeo link
 - **Asked:** The approved particle plan, split between agents on different models. Link CoZeo to cozeo.vercel.app.
 - **Changed:** `journey.js` (new, Opus agent): the name breaks into cubes that travel with the page and form a shape per section. `shapes.js` (new, Sonnet agent): stairs, chart, trophy, flag, PY letters. `verify-journey.cjs` (new, Haiku agent): checks. `splash.template.html`, `reveal.jsx`: hooks, section spacing, CoZeo link.

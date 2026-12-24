@@ -141,7 +141,7 @@
   .placeholder h2{font:900 clamp(28px,4vw,56px)/1.15 var(--display)}
   .placeholder .index{white-space:nowrap;font-size:14px;color:#142bcc}
   #closing .slogan-final{font:italic 500 clamp(32px,7vw,96px)/1.05 Fraunces,Georgia,serif}
-  #closing{padding-bottom:88px}   /* dust settles here */
+  #closing{padding-bottom:calc(clamp(112px,19.4vw,273px) + 16px)}   /* the city stands here */
   #py-footer{
     /* Theme-ready spot-ink tokens: ready to swap in a future dark mode. */
     --paper:#fffdf3;
@@ -471,7 +471,7 @@ pitch +00.0°</span>
       </div>
       <div class="slogan-copy"></div>
     </div>
-    <div class="launch" aria-hidden="true"></div>
+    <div id="rig"></div>
     <div class="hero-actions">
       <button id="replay" type="button">
         <svg aria-hidden="true" viewBox="0 0 20 16"><path fill="currentColor" d="M10 1v14L0 8zm10 0v14L10 8z"/></svg>
@@ -480,10 +480,8 @@ pitch +00.0°</span>
       <a href="#work" class="out jump">View work <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </section>
-  <div id="rig"></div>
   <section class="panel" id="work">
     <h2>Selected work</h2>
-    <div class="dock" aria-hidden="true"></div>
     <article class="project">
       <a class="project-row" href="https://oasis-omen.vercel.app/" aria-label="OASIS: open site" aria-describedby="note-oasis">
         <span class="meta">01</span><strong>OASIS</strong><span class="description">Oil spill detection from satellite radar</span><svg aria-hidden="true"><use href="#arrow"/></svg>
@@ -518,7 +516,7 @@ pitch +00.0°</span>
   </section>
   <section class="panel" id="archive" aria-label="Archive"></section>
   <section class="panel placeholder" id="experience"><h2>Experience</h2><span class="index">03 / TBA</span></section>
-  <section class="panel placeholder" id="analytics"><h2>Analytics / Proof of work</h2><span class="index">04 / TBA</span></section>
+  <section class="panel placeholder" id="analytics"></section>
   <section class="panel placeholder" id="recognition"><h2>Recognition</h2><span class="index">05 / TBA</span></section>
   <section class="panel placeholder" id="leadership"><h2>Leadership</h2><span class="index">06 / TBA</span></section>
   <section class="panel" id="about">
@@ -736,6 +734,7 @@ pitch +00.0°</span>
     updateNavigation();
   });
 
+  let field, fieldTime, last = 0, drawn = {}, placed = false;
   let W, H, DPR, cx, cy, F, size, depth, R, geo, lines, parts = [], start, lastPhase = "", frameNo = 0, doneFired = false;
   const mouse = { x: 0, y: 0, px: 0, py: 0, on: false };
   const cam = { yaw: 0, pitch: 0 };
@@ -910,7 +909,7 @@ pitch +00.0°</span>
     ctx.globalAlpha = 1;
   }
 
-  function drawField(t, rotYaw, rotPitch) {
+  function drawField(t, rotYaw, rotPitch, ctx) {
     const cMy = Math.cos(rotYaw), sMy = Math.sin(rotYaw), cMp = Math.cos(rotPitch), sMp = Math.sin(rotPitch);
     const cCy = Math.cos(cam.yaw), sCy = Math.sin(cam.yaw), cCp = Math.cos(cam.pitch), sCp = Math.sin(cam.pitch);
     const intro = clamp(t / 700);
@@ -1151,13 +1150,58 @@ pitch +00.0°</span>
     ctx.restore();
   }
 
+  /* ───────── after the intro: draw only what changed ───────── */
+  // The drifting field has its own canvas, so scrolling and builds reuse it.
+  function drawPage(now, dt) {
+    const journey = window.Journey, level = journey.level();
+    if (!placed) { placed=true; transition(now-start); }
+    if (Math.min(devicePixelRatio || 1, level.ratio) < DPR && scrollY>H && journey.hidden()) {
+      setRatio();
+      measureJourney([]);
+    }
+    const beat = !calm && level.beat && frameNo++ % level.beat === 0;
+    if (!calm) fieldTime += Math.min(dt,100)*level.pace;
+    const moment = {t:now, dt, scrollY, mouse, drift:fieldTime};
+    const busy = journey.update(moment), scrolled = scrollY!==drawn.y;
+    const onName = scrollY*DPR<cvs.height && (strips?.some(strip=>strip.moving) ||
+      (!calm && (mouse.on!==drawn.on || mouse.on && (mouse.px!==drawn.px || mouse.py!==drawn.py))));
+    journey.watch(dt, busy || scrolled);
+    if (field && !beat && !busy && !scrolled && !onName && lettering && !scan) return;
+    if (!field || beat) {
+      if (!field) {
+        field = document.createElement('canvas');
+        field.width = cvs.width; field.height = cvs.height;
+      }
+      if (beat) {
+        const k = 1-Math.pow(.94, level.beat);
+        cam.yaw += ((mouse.x * .2 + Math.sin(fieldTime / 2600) * .05) - cam.yaw) * k;
+        cam.pitch += ((mouse.y * .12 + Math.cos(fieldTime / 3100) * .025) - cam.pitch) * k;
+      }
+      const pen = field.getContext('2d');
+      pen.setTransform(DPR, 0, 0, DPR, 0, 0);
+      pen.clearRect(0, 0, W, H);
+      drawField(fieldTime, 0, 0, pen);
+    }
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.drawImage(field, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    disturbName(now-start);
+    journey.draw(ctx,moment);
+    drawn = {y:scrollY, on:mouse.on, px:mouse.px, py:mouse.py};
+  }
+
   /* ───────── main loop (runs forever — the scene is the page) ───────── */
   function frame(now) {
-    const t = now - start;
-    const journey = doneFired && window.Journey, moment = {t:now, scrollY, mouse};
-    if (journey) journey.update(moment);
+    const t = now - start, dt = now - last;
+    last = now;
+    window.glide?.(now);
     // The footer is opaque, so nothing on the canvas can be seen behind it.
     if (doneFired && scrollY>=siteEnd) return void requestAnimationFrame(frame);
+    if (doneFired && window.Journey) {
+      drawPage(now, dt);
+      return void requestAnimationFrame(frame);
+    }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
@@ -1184,9 +1228,8 @@ pitch +00.0°</span>
     }
     if (stack===1 && solid<1) fadeStack();
     else if (solid===1) stackedMark=null;
-    drawField(calm ? CFG.readyAt : t, yaw, pitch);
+    drawField(calm ? CFG.readyAt : t, yaw, pitch, ctx);
     disturbName(t);
-    if (journey) journey.draw(ctx,moment);
 
     pctEl.textContent = Math.min(100, Math.floor(t / CFG.readyAt * 100)) + "%";
     let ph = PHASES[0][1];
@@ -1199,6 +1242,8 @@ pitch +00.0°</span>
     }
     if (t >= CFG.readyAt+4800 && !doneFired) {
       doneFired = true;
+      placed = false;
+      fieldTime = calm ? CFG.readyAt : t;
       try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
       window.dispatchEvent(new CustomEvent("splash:done"));
     }
@@ -1218,12 +1263,15 @@ pitch +00.0°</span>
   const site = document.querySelector('#site');
   new ResizeObserver(()=>{ siteEnd=site.offsetHeight; }).observe(site);
 
-  function resize() {
-    strips=lettering=scan=null;
-
-    DPR = Math.min(devicePixelRatio || 1, 2);
-    W = cvs.clientWidth; H = cvs.clientHeight;
+  function setRatio() {
+    strips=lettering=scan=field=null;
+    placed=false;
+    DPR = Math.min(devicePixelRatio || 1, window.Journey?.level().ratio || 2);
     cvs.width = W * DPR; cvs.height = H * DPR;
+  }
+  function resize() {
+    W = cvs.clientWidth; H = cvs.clientHeight;
+    setRatio();
     cx = W / 2; cy = H / 2;
     F = Math.max(W, H) * .85;
     layoutGlyph(ctx);
@@ -1267,6 +1315,7 @@ pitch +00.0°</span>
       if (cvs.clientWidth===W && Math.abs(cvs.clientHeight-H)<H*.2 && matchMedia('(pointer:coarse)').matches) {
         H = cvs.clientHeight;
         cvs.height = H * DPR;
+        field = null;
       } else resize();
     }, 150);
   });

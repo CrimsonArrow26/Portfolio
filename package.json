@@ -12,7 +12,8 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "dev": "node dev.cjs"
+    "dev": "node dev.cjs",
+    "github": "node github-activity.cjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
