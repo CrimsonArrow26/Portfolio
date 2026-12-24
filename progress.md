@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 04:29 - Particle journey, first complete version, and CoZeo link
+- **Asked:** The approved particle plan, split between agents on different models. Link CoZeo to cozeo.vercel.app.
+- **Changed:** `journey.js` (new, Opus agent): the name breaks into cubes that travel with the page and form a shape per section. `shapes.js` (new, Sonnet agent): stairs, chart, trophy, flag, PY letters. `verify-journey.cjs` (new, Haiku agent): checks. `splash.template.html`, `reveal.jsx`: hooks, section spacing, CoZeo link.
+- **Checked:** Build, type check, `verify.cjs` and `verify-journey.cjs` passed. Agent measured a 13.3 ms median scroll frame, the same as before.
+- **Problems:** Not tested on a real phone or a slow computer.
+- **Next:** Owner's notes: slower builds, lighter on weak devices, a city at the end, a new shape for Selected work, real GitHub activity in Analytics.
+
 ## 2026-12-25 04:23 - Dino game: jump control, cubes, shield, crash effects
 - **Asked:** Improve the dino game.
 - **Changed:** `footer-runtime.js`: hold to jump higher, cubes worth 5 points each, ten cubes charge a shield that survives one crash, paired blocks after 200 points, background towers, squash and stretch, impact frame and shake on a crash (not with reduced motion), score and cubes on the end screen. `verify.cjs`: checks that a run ends and reports its score.

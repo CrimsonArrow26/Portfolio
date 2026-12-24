@@ -63,7 +63,7 @@ async function verify(browser, width, reducedMotion) {
   await page.mouse.move(2, 400)
   await page.waitForFunction(was => [...document.querySelectorAll('.project .notes')].every(el => el.offsetHeight < 1) &&
     Math.abs(document.querySelector('#work').getBoundingClientRect().height - was) <= 1, height, {timeout:2000})
-  assert.equal(await page.locator('a.project-row[href^="https://"]').count(), 4)
+  assert.equal(await page.locator('a.project-row[href^="https://"]').count(), 5)
   if (width < 768) await page.click('#menu')
   await page.click('.links [href="#about"]')
   await active('about')

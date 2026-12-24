@@ -137,11 +137,11 @@
   .out::after{content:"";position:absolute;inset:auto 0 7px;height:3px;background:var(--signal);transform:scaleX(0);transform-origin:left}
   .out:is(:hover,:focus-visible)::after{transform:none}
   .profiles{display:flex;gap:32px;margin-top:24px}
-  .placeholder{min-height:48svh;border-top:1px solid var(--ink);padding:48px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:32px}
+  .placeholder{min-height:max(84svh,440px);border-top:1px solid var(--ink);padding:104px 0 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:32px}
   .placeholder h2{font:900 clamp(28px,4vw,56px)/1.15 var(--display)}
-  .placeholder .index{font-size:14px;color:#142bcc}
+  .placeholder .index{white-space:nowrap;font-size:14px;color:#142bcc}
   #closing .slogan-final{font:italic 500 clamp(32px,7vw,96px)/1.05 Fraunces,Georgia,serif}
-  #closing{padding-bottom:clamp(32px,6svh,64px)}
+  #closing{padding-bottom:88px}   /* dust settles here */
   #py-footer{
     /* Theme-ready spot-ink tokens: ready to swap in a future dark mode. */
     --paper:#fffdf3;
@@ -357,7 +357,8 @@
     .hero-actions{bottom:16px;grid-template-columns:1fr auto}
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
-    .placeholder{min-height:38svh}
+    .placeholder{min-height:max(80svh,400px)}
+    #about h2{margin-bottom:min(84vw,42svh)}   /* room for the figure */
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
     #py-footer .globe-slot{justify-self:center;max-width:440px}
     #py-footer .dir-grid{grid-template-columns:minmax(0,1fr);gap:24px}
@@ -496,10 +497,10 @@ pitch +00.0°</span>
       </a>
     </article>
     <article class="project">
-      <div class="project-row" tabindex="0" role="group" aria-label="CoZeo" aria-describedby="note-cozeo">
-        <span class="meta">03</span><strong>CoZeo</strong><span class="description">Streetwear storefront</span>
+      <a class="project-row" href="https://cozeo.vercel.app/" aria-label="CoZeo: open site" aria-describedby="note-cozeo">
+        <span class="meta">03</span><strong>CoZeo</strong><span class="description">Streetwear storefront</span><svg aria-hidden="true"><use href="#arrow"/></svg>
         <span class="notes"><span><span class="note" id="note-cozeo">I rebuilt a Webflow storefront in React and TypeScript. Shoppers can compare product variants, save favorites and check out with Razorpay.</span></span></span>
-      </div>
+      </a>
     </article>
     <article class="project">
       <a class="project-row" href="https://falitric.vercel.app/" aria-label="Faltric: open site" aria-describedby="note-faltric">
@@ -1000,6 +1001,7 @@ pitch +00.0°</span>
   // Each particle owns a piece of the glyph, including its antialiased edges.
   // Integer device-pixel boundaries let the pieces reassemble without seams.
   let strips, radius, step, lettering, scan;
+  let worn, leaving, gone;
   function sampleName() {
     strips = [];
     const em = targets[0].scale * size;
@@ -1017,7 +1019,8 @@ pitch +00.0°</span>
     pen.fontKerning = 'none';
     rows.forEach((row,i)=>{
       const baseline = targets[i].y;
-      const letters = row.querySelectorAll('.tail span[aria-hidden="true"]');
+      // After a skip the text is plain, though React may not have swapped the letters out yet.
+      const letters = mode==='instant' ? [] : row.querySelectorAll('.tail span[aria-hidden="true"]');
       const x = row.getBoundingClientRect().left;
       if (!letters.length) {
         pen.fillText(i ? 'Yewale' : 'Prathamesh', x, baseline);
@@ -1054,15 +1057,45 @@ pitch +00.0°</span>
       if (grains.length) strips.push({left,top,y,grains,moving:false});
     }
     scan.next=end;
-    if (end===height) scan=null;
+    if (end===height) { scan=null; lendName(); }
+  }
+
+  // Scrolling takes the name apart. The journey says when each grain leaves,
+  // and grains that have left are rubbed out of a copy of the lettering.
+  function lendName() {
+    worn=document.createElement('canvas');
+    worn.width=lettering.width; worn.height=lettering.height;
+    worn.getContext('2d').drawImage(lettering,0,0);
+    leaving=strips.flatMap(strip=>strip.grains.map(p=>Object.assign(p,{left:strip.left,top:strip.top,y:strip.y,gone:false})));
+    gone=0;
+    const leave=measureJourney(leaving.map(p=>[(p.left+p.x)/DPR,(p.top+p.y)/DPR]));
+    leaving.forEach((p,i)=>p.leave=leave ? leave[i] : 1);
+    leaving.sort((a,b)=>a.leave-b.leave);
+  }
+  function measureJourney(grains) {
+    const em = targets[0].scale * size;
+    return window.Journey?.measure({W,H,DPR,small:mobile.matches,calm,
+      name:{left:W*.075,top:targets[0].y-em,width:W*(CFG.nameWidth+.04),height:em*2.3,step:(step||2)/DPR,grains}});
+  }
+  function wearName() {
+    const wear=window.Journey?.wear() || 0, pen=worn.getContext('2d');
+    while (gone<leaving.length && leaving[gone].leave<wear) {
+      const p=leaving[gone++];
+      p.gone=true;
+      pen.clearRect(p.x,p.y,step,step);
+    }
+    while (gone && leaving[gone-1].leave>=wear) {
+      const p=leaving[--gone];
+      p.gone=false;
+      pen.drawImage(lettering,p.x,p.y,step,step,p.x,p.y,step,step);
+    }
   }
 
   function disturbName(t) {
     const offset = Math.round(scrollY*DPR);
-    if (offset>=cvs.height) return;
     if (!lettering && (doneFired || (mode==='play' && t>=CFG.readyAt+4580))) sampleName();
-    else if (scan) scanName();
-    if(!doneFired) return;
+    else if (scan) do scanName(); while (scan && offset);   // part-worn letters can't wait for their grains
+    if(!doneFired || offset>=cvs.height) return;
     const active = mouse.on && !calm;
     ctx.save();
     ctx.resetTransform();
@@ -1072,6 +1105,7 @@ pitch +00.0°</span>
       ctx.restore();
       return;
     }
+    wearName();
     ctx.fillStyle=CFG.ink;
     for (const strip of strips) {
       const {left,top,y,grains} = strip;
@@ -1081,7 +1115,7 @@ pitch +00.0°</span>
       const end=grains[grains.length-1].x+step;
       const mx=mouse.px*DPR-left;
       if (!strip.moving && (!active || Math.abs(dy)>radius || mx<from-radius || mx>end+radius)) {
-        ctx.drawImage(lettering,from,y,end-from,step,left+from,top+y,end-from,step);
+        ctx.drawImage(worn,from,y,end-from,step,left+from,top+y,end-from,step);
         continue;
       }
       strip.moving=false;
@@ -1102,16 +1136,17 @@ pitch +00.0°</span>
           p.ox=p.oy=p.oz=0;
           continue;
         }
-        if (p.x>from) ctx.drawImage(lettering,from,y,p.x-from,step,left+from,top+y,p.x-from,step);
+        if (p.x>from) ctx.drawImage(worn,from,y,p.x-from,step,left+from,top+y,p.x-from,step);
         strip.moving=true;
         const s=step/(1+p.oz);
         const tx=left+p.x+p.ox+(step-s)/2, ty=top+y+p.oy+(step-s)/2;
-        if (p.opaque) ctx.fillRect(tx,ty,s,s);
+        if (p.gone);
+        else if (p.opaque) ctx.fillRect(tx,ty,s,s);
         else ctx.drawImage(lettering,p.x,y,step,step,tx,ty,s,s);
         from=p.x+step;
       }
       const width=end-from;
-      if (width>0) ctx.drawImage(lettering,from,y,width,step,left+from,top+y,width,step);
+      if (width>0) ctx.drawImage(worn,from,y,width,step,left+from,top+y,width,step);
     }
     ctx.restore();
   }
@@ -1119,6 +1154,10 @@ pitch +00.0°</span>
   /* ───────── main loop (runs forever — the scene is the page) ───────── */
   function frame(now) {
     const t = now - start;
+    const journey = doneFired && window.Journey, moment = {t:now, scrollY, mouse};
+    if (journey) journey.update(moment);
+    // The footer is opaque, so nothing on the canvas can be seen behind it.
+    if (doneFired && scrollY>=siteEnd) return void requestAnimationFrame(frame);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
@@ -1147,6 +1186,7 @@ pitch +00.0°</span>
     else if (solid===1) stackedMark=null;
     drawField(calm ? CFG.readyAt : t, yaw, pitch);
     disturbName(t);
+    if (journey) journey.draw(ctx,moment);
 
     pctEl.textContent = Math.min(100, Math.floor(t / CFG.readyAt * 100)) + "%";
     let ph = PHASES[0][1];
@@ -1174,6 +1214,10 @@ pitch +00.0°</span>
     }
   }
 
+  let siteEnd = Infinity;
+  const site = document.querySelector('#site');
+  new ResizeObserver(()=>{ siteEnd=site.offsetHeight; }).observe(site);
+
   function resize() {
     strips=lettering=scan=null;
 
@@ -1186,6 +1230,7 @@ pitch +00.0°</span>
     layoutName();
     lines = buildLines();
     buildParticles();
+    measureJourney([]);
   }
 
   async function init() {
@@ -1215,7 +1260,16 @@ pitch +00.0°</span>
   addEventListener("blur", () => mouse.on = false);
 
   let rt;
-  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      // A phone's address bar only changes the height: keep every particle where it is.
+      if (cvs.clientWidth===W && Math.abs(cvs.clientHeight-H)<H*.2 && matchMedia('(pointer:coarse)').matches) {
+        H = cvs.clientHeight;
+        cvs.height = H * DPR;
+      } else resize();
+    }, 150);
+  });
   addEventListener("click", skip);
   addEventListener("keydown", e => {
     if (['Escape','Enter','ArrowDown','PageDown',' '].includes(e.key)) skip();

@@ -6,6 +6,7 @@ import DeskGlobe from './components/ui/desk-globe'
 import ArchiveCabinet from './components/ui/archive-cabinet'
 import Cursor from './components/ui/cursor'
 import './Impact'
+import './journey'
 const rows = [...document.querySelectorAll('.name')]
 const roots = rows.map(row => createRoot(row.querySelector('.tail')))
 const rig = document.getElementById('rig')
