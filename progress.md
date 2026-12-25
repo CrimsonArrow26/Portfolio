@@ -1,5 +1,10 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:01 - Larger hackathon names under "Also took part in"
+- **Asked:** Bigger and wider hackathon names in the list below "Also took part in".
+- **Changed:** `components/ui/recognition.css`: the names now use Bungee at 18 to 20px (was 15px Arial), still smaller than the four main entries; the line under each is 16px and the blue label 22px. `verify.cjs` checks the face and the size order. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. Viewed at 1280, 1024, 768, 375 and 320; no name spills out.
+
 ## 2026-12-25 13:47 - Analytics blocks, recognition, certifications, endorsements, contact form, animation switch
 - **Asked:** Two chart blocks in Analytics in the site's own style, replaying each time they come into view. Hackathon results from the owner's certificates, with certifications below. Changes from a friend's review: animations for visitors whose device asks for less motion, endorsements beside the GitHub numbers, and a contact form because the mail link did nothing for them. Use parallel agents.
 - **Changed:** `github-activity.*`: "Language mix" and "Contributions per year", section renamed Analytics. New `recognition.*`: results, "Also took part in" and Certifications. New `contact-form.*` and `endorsements.*`; `leaderboard/Code.gs` stores messages and endorsements in their own tabs, emails the owner and gives out only approved endorsements. `splash.template.html`: a "Turn on animations" button shown only when the device asks for less motion, and the menu now folds below 1200px.

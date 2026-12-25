@@ -191,6 +191,14 @@ async function verify(browser, width, reducedMotion) {
     assert.equal(await page.evaluate(() => document.body.classList.contains('has-cursor')), false)
   }
 
+  // The other hackathon names use the wide title face, smaller than the four main entries.
+  const [also, main] = await page.evaluate(() => ['.rec-also strong', '#recognition h3'].map(selector => {
+    const style = getComputedStyle(document.querySelector(selector))
+    return {size: parseFloat(style.fontSize), face: style.fontFamily}
+  }))
+  assert.match(also.face, /Bungee/)
+  assert(also.size >= 18 && also.size < main.size, `"Also took part in" names are ${also.size}px, main entries ${main.size}px`)
+
   // #py-footer QA checks
   const footer = page.locator('#py-footer')
   await footer.scrollIntoViewIfNeeded()

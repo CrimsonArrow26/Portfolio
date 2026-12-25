@@ -10,10 +10,10 @@
 #certifications ul{list-style:none;margin:0;padding:0}
 #certifications h3{font:400 clamp(22px,2.4vw,34px)/1.25 var(--title);margin:0 0 20px}
 /* Only the title of this list sits on a blue block; the list itself stays plain. */
-#certifications h3.rec-also-title{width:max-content;max-width:100%;margin-bottom:20px;padding:10px 18px;font-size:20px;color:#fffdf3;background:var(--signal);box-shadow:4px 4px 0 var(--ink)}
+#certifications h3.rec-also-title{width:max-content;max-width:100%;margin-bottom:20px;padding:10px 18px;font-size:22px;color:#fffdf3;background:var(--signal);box-shadow:4px 4px 0 var(--ink)}
 .rec-also{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
-.rec-also li{border-top:1px solid var(--ink);padding:10px 0 14px;font-size:15px;line-height:1.45}
-.rec-also strong{display:block}
+.rec-also li{border-top:1px solid var(--ink);padding:10px 0 14px;font-size:16px;line-height:1.45}
+.rec-also strong{display:block;margin-bottom:4px;font:400 clamp(18px,1.5vw,20px)/1.35 var(--title);text-wrap:balance}
 #certifications h3.rec-certs-title{margin-top:56px;padding-top:32px;border-top:2px solid var(--ink);font-size:clamp(26px,3.4vw,48px)}
 #certifications .rec-certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:28px}
 /* A printed certificate: cream, ink edge, hard shadow and a hairline frame inside. */

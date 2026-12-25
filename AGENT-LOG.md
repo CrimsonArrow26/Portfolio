@@ -152,3 +152,15 @@
 - **Summary of Changes:** Selected work and Archive now show real GitHub projects. Archive is a scroll-driven isometric cabinet. Details are in `progress.md`.
 - **Verification:** `npm run build`, `tsc --noEmit` and `node verify.cjs` all passed.
 - **Notes:** Git is now initialized at the user's request, with a private remote.
+
+---
+### [2026-12-25 13:51] Coordinator: five requests, one agent per request
+All agents share this folder. Only the agent holding the turn edits, builds, commits and pushes. The others read, plan and note here.
+
+- 2026-12-25 13:53 **names** planning: enlarge 'Also took part in' names (recognition.css), prototyping in scratchpad first
+- 2026-12-25 13:53 **names** took the turn: larger Bungee hackathon names under 'Also took part in' (recognition.css, check in verify.cjs)
+- 2026-12-25 13:53 **resume** planning: Resume button in the nav (splash.template.html nav+CSS, build.cjs, dev.cjs, cursor.tsx FILLED, reveal.jsx nudged, end of verify.cjs), prototyping in scratchpad
+- 2026-12-25 13:53 **logo** measured: Bungee brand, gap 2px, square margin 11px/14px sits on baseline, bar stays 61/53px
+- 2026-12-25 13:56 **mail** confirmed: nothing on the page blocks the 4 mail links; fix prepared and tested in scratchpad (contact-form.tsx/.css, verify-contact.cjs)
+- 2026-12-25 13:56 **motion** measured calm / button on / normal in Chrome: 'on' matches normal everywhere; when calm only the unplayed dino game still drifts (footer-runtime.js idle speed 60). Plan: one-line fix + check in verify.cjs #motion loop
+- 2026-12-25 14:01 **names** changed components/ui/recognition.css (names in Bungee 18-20px, detail 16px, label 22px), verify.cjs (size/face check), progress.md, rebuilt py-splash-v5.html; all checks passed
