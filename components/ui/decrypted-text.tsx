@@ -64,6 +64,8 @@ interface DecryptedTextProps extends HTMLMotionProps<'span'> {
   parentClassName?: string;
   encryptedClassName?: string;
   animateOn?: 'view' | 'hover' | 'inViewHover' | 'click';
+  /** Shrinks or grows the area that counts as in view, as in IntersectionObserver. */
+  viewMargin?: string;
   clickMode?: 'once' | 'toggle';
   effect?: 'scramble' | 'flip' | 'fade';
   scrambleColor?: string;
@@ -163,6 +165,7 @@ export default function DecryptedText({
   parentClassName = '',
   encryptedClassName = '',
   animateOn = 'hover',
+  viewMargin = '0px',
   clickMode = 'once',
   effect = 'scramble',
   scrambleColor = '',
@@ -505,14 +508,14 @@ export default function DecryptedText({
         resume?.();
         if (!loop) observer.disconnect();
       },
-      { threshold: 0.1 }
+      { threshold: 0.1, rootMargin: viewMargin }
     );
     observer.observe(node);
     return () => {
       observer.disconnect();
       visibleRef.current = true;
     };
-  }, [animateOn, loop, chars]);
+  }, [animateOn, viewMargin, loop, chars]);
 
   useIsomorphicLayoutEffect(() => {
     const previous = previousRef.current;

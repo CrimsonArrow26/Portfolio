@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 11:55 - Titles decode later
+- **Asked:** Start the title decoding when the title is 20 to 30% into the screen, not as soon as it appears. Keep 632 as it is.
+- **Changed:** `decrypted-text.tsx`: new `viewMargin` setting. `decoded.tsx`: waits until a title or section number is a fifth of the way up the screen.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Scrolled the page at 1280 and 375 and recorded where each title starts and that none stays scrambled.
+- **Next:** Phone-style menu for 768 to 1023 (offered), Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 11:51 - Blue blocks behind section titles
 - **Asked:** Give the titles a background like View in 3D, or a colour scheme, so they are easier to see.
 - **Changed:** `splash.template.html`: blue block and cream letter fill for section titles, cream fill for the footer title, slightly smaller About title. `decoded.tsx`, `reveal.jsx`, `archive-cabinet` and `github-activity`: the fill layer and spacing. The About title now decodes like the others.
