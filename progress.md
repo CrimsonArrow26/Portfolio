@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:51 - Resume published
+- **Asked:** Use the owner's new resume PDF for the Resume button.
+- **Changed:** `public/Prathamesh-Yewale-Resume.pdf` (new, one page). The Resume button now shows in the bar. Rebuilt `py-splash-v5.html`.
+- **Checked:** Read the PDF's text and links. Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `verify-sound.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed.
+- **Problems:** The PDF holds contact details that anyone can now read; the owner was told. It does not mention SUNHACKS, Kurukshetra or the Oracle certificate, which the page shows.
+
 ## 2026-12-25 14:48 - Endorsements slider, waiting for real words
 - **Asked:** Endorsements instead of "Clients", like the owner's two screenshots: one large quote at a time with a counter, arrows and a progress line.
 - **Changed:** `components/ui/endorsements.tsx` and `.css`: a slider with large italic quotes, initials, name, project, counter, two arrow buttons and a blue progress line. Arrow keys and swiping work too. Quotes come from `QUOTES` in the code and from the Sheet, without duplicates. The Clients cards show only while there are no quotes. `verify-contact.cjs`: checks none, one and several quotes, buttons, keys, swipes, an unchanged height, the longest text at 375 and that neither client is quoted. Rebuilt `py-splash-v5.html`.

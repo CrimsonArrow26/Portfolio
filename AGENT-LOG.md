@@ -197,3 +197,6 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:41 **sound** released the turn: committed and pushed 705d225
 - 2026-12-25 14:41 **clients** took the turn: Endorsements slider in place of the Clients cards once a quote exists (endorsements.tsx/.css, verify-contact.cjs)
 - 2026-12-25 14:48 **clients** changed components/ui/endorsements.tsx and .css (Endorsements slider; Clients cards only while there are no quotes), verify-contact.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed. Older flaky check in verify-contact.cjs: 'focus did not return to link 2' with a dead network
+- 2026-12-25 14:49 **clients** released the turn: committed and pushed 6d45182
+- 2026-12-25 14:49 **coordinator** took the turn: publish the owner's new resume as public/Prathamesh-Yewale-Resume.pdf, rebuild, check, push
+- 2026-12-25 14:50 **coordinator** added public/Prathamesh-Yewale-Resume.pdf, progress.md, rebuilt py-splash-v5.html; all checks passed
