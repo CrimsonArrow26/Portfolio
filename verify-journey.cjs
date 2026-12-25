@@ -172,6 +172,7 @@ async function checkNoTextOverlap(page, id, full = false) {
 
 async function scope(browser, label, options, body) {
   const page = await browser.newPage(options)
+  await page.route('https://script.google.com/**', route => route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {}}))   // the owner's real Sheet
   page.setDefaultTimeout(6000)
   await page.addInitScript(() => sessionStorage.setItem('py-splash-seen', '1'))
   const errors = []

@@ -32,9 +32,9 @@ const TRAVEL=.55             // share of a build that one cube spends moving
 const TURN=12*Math.PI/180    // furthest the figure turns with the mouse
 const BENDS=12               // steps between the isometric cube, the chart's towers and its flat squares
 // How much work each quality level does: canvas pixel ratio, share of cubes that travel,
-// whether spare cubes travel too (a shape has fewer cells than there are cubes), frames
+// whether spare cubes travel too (a shape has fewer cells than there are cubes), ms
 // between redraws of the drifting field (0 = still), and how fast it drifts.
-const LEVELS=[{ratio:2,share:1,spare:true,beat:2,pace:1},{ratio:1.5,share:.7,spare:true,beat:3,pace:.6},
+const LEVELS=[{ratio:2,share:1,spare:true,beat:33,pace:1},{ratio:1.5,share:.7,spare:true,beat:50,pace:.6},
   {ratio:1,share:.7,spare:false,beat:0,pace:0},{ratio:1,share:.38,spare:false,beat:0,pace:0}]
 const BURST=new Path2D('M0-165 22-83 112-176 64-80 238-131 103-45 292-31 83 2 265 96 93 53 153 157 39 85 12 187-13 91-88 149-43 37-132 8-47-17-104-111-19-63Z')
 const FLASH=new Path2D('M-12-95 27-75 83-126 64-54 187-97 80-22 212-22 63 8 167 68 73 49 112 135 33 78 4 140-14 63-65 90-29 16-93-5-29-18-70-80-10-44Z')
@@ -82,7 +82,20 @@ function watch(dt,active) {
 /* ───────── cube sprites ───────── */
 // a = half the cube's width in device pixels. Whole numbers keep settled cubes seamless.
 // bend = 0 for the isometric cube, 1 for a cube in the chart's towers, 2 for a flat square.
-const sprites=new Map()
+// All sprites share a few large sheets: a canvas of its own for each took far longer to make.
+const sprites=new Map(), SHEET=1024
+let sheet=null
+function place(w,h) {
+  if(sheet && sheet.x+w>SHEET) Object.assign(sheet,{x:0,y:sheet.y+sheet.row,row:0})
+  if(!sheet || sheet.y+h>SHEET) {
+    const canvas=Object.assign(document.createElement('canvas'),{width:SHEET,height:SHEET})
+    sheet={canvas,pen:canvas.getContext('2d'),x:0,y:0,row:0}
+  }
+  const spot={image:sheet.canvas,pen:sheet.pen,left:sheet.x,top:sheet.y}
+  sheet.x+=w
+  sheet.row=Math.max(sheet.row,h)
+  return spot
+}
 const rise=a=>[Math.max(1,round(a*.577)),Math.max(1,round(a*1.155))]
 function sprite(tone,a,angle=0,bend=0) {
   const key=(((angle+30)*32+round(bend*BENDS))*8+tone)*65536+round(a*64)
@@ -93,9 +106,8 @@ function sprite(tone,a,angle=0,bend=0) {
   const x=tilt([(c-s)*a,(c+s)*b],TOWER.x,FLAT.x), y=tilt([-(c+s)*a,(c-s)*b],TOWER.y,FLAT.y)
   const up=tilt([0,-h],[0,-TOWER.z],[0,-FLAT.z])
   const half=Math.ceil(a*1.45)+2, tall=Math.ceil(a*1.85)+3
-  const canvas=window.OffscreenCanvas ? new OffscreenCanvas(half*2,tall*2) : Object.assign(document.createElement('canvas'),{width:half*2,height:tall*2})
-  const pen=canvas.getContext('2d')
-  pen.translate(half-(x[0]+y[0]+up[0])/2,tall-(x[1]+y[1]+up[1])/2)
+  const {image,pen,left,top}=place(half*2,tall*2)
+  pen.setTransform(1,0,0,1,left+half-(x[0]+y[0]+up[0])/2,top+tall-(x[1]+y[1]+up[1])/2)
   const lined=a>=(k ? 2.4 : 4)*env.DPR
   pen.lineJoin='round'
   pen.lineWidth=lined ? Math.max(k ? .7 : 1,a*.09) : .6
@@ -115,8 +127,7 @@ function sprite(tone,a,angle=0,bend=0) {
   face(FACES[tone][2],x,y,up)
   face(FACES[tone][1],y,x,up)
   face(FACES[tone][0],up,x,y)
-  // A bitmap is cheaper to stamp a thousand times than a canvas.
-  art={image:canvas.transferToImageBitmap?.() || canvas,half,tall,a}
+  art={image,left,top,half,tall,a}
   sprites.set(key,art)
   return art
 }
@@ -374,6 +385,7 @@ function stand(on) {
   if(on===deep) return
   deep=on
   redraw=true
+  window.wakeScene?.()
   const k=STOPS.findIndex(([,name])=>name==='activity'), old=stops[k]
   if(!ready) return
   const next=stops[k]=Object.assign(table(),{box:old.box,down:old.down,up:old.up})
@@ -524,7 +536,7 @@ function strike(ctx,t,shift) {
   ctx.restore()
 }
 
-const stamp=(ctx,art,x,y)=>ctx.drawImage(art.image,x-art.half,y-art.tall)
+const stamp=(ctx,{image,left,top,half,tall},x,y)=>ctx.drawImage(image,left,top,half*2,tall*2,x-half,y-tall,half*2,tall*2)
 const inView=({box},shift,view)=>box.y*env.DPR-shift<view+60 && (box.y+box.height)*env.DPR-shift>-60
 // Every cube of a finished shape, in place. It is drawn once and then reused.
 function settled(ctx,stop,shift,view) {
@@ -577,7 +589,7 @@ function draw(ctx,frame) {
     ctx.globalAlpha=alpha
     if(exact) return stamp(ctx,sprite(tone,a,0,bend),x,y)
     const art=sprite(tone,Math.max(1,round(a)),0,bend), k=a/art.a
-    ctx.drawImage(art.image,x-art.half*k,y-art.tall*k,art.half*2*k,art.tall*2*k)
+    ctx.drawImage(art.image,art.left,art.top,art.half*2,art.tall*2,x-art.half*k,y-art.tall*k,art.half*2*k,art.tall*2*k)
   }
   // Cubes that have not left yet hold up what remains of the shapes behind.
   if(!done && !tied) stops.forEach((home,k)=>{
@@ -642,7 +654,7 @@ window.Journey={
   // Returns, for each grain, the wear() value at which it leaves the name.
   measure(next) {
     const at=seen
-    if(env?.DPR!==next.DPR) sprites.clear()
+    if(env?.DPR!==next.DPR) {sprites.clear();sheet=null}
     env=next
     env.city=cityCells()
     N=Math.max(env.small ? 900 : 2000,MOST,env.city.cells.length)

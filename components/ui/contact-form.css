@@ -4,7 +4,7 @@
   background:#fffdf3;color:var(--ink);box-shadow:8px 8px 0 var(--ink);font:400 16px/1.45 Arial,sans-serif;overflow:hidden}
 .cf[open]{display:flex;flex-direction:column}
 .cf::backdrop{background:rgb(10 10 10/.55)}
-html:has(.cf[open]){overflow:hidden}
+html[data-writing]{overflow:hidden}
 .cf *{box-sizing:border-box}
 .cf-head{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;
   flex:none;padding:10px 10px 10px 16px;background:var(--signal);border-bottom:2px solid var(--ink);color:#fffdf3}
@@ -55,7 +55,7 @@ html:has(.cf[open]){overflow:hidden}
 .cf-done{display:flex;flex-direction:column;gap:18px;padding-top:6px}
 .cf-done p{font-weight:700}
 /* The drawn cursor sits under the dialog's top layer, so the dialog uses the ordinary pointer. */
-body:has(.cf[open]) #cursor{visibility:hidden}
+[data-writing] #cursor{visibility:hidden}
 .has-cursor .cf,.has-cursor .cf *,.has-cursor .cf::backdrop{cursor:auto!important}
 .has-cursor .cf :is(button,a,.cf-kinds input){cursor:pointer!important}
 .has-cursor .cf :is(input[type=text],input[type=email],textarea){cursor:text!important}

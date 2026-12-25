@@ -609,11 +609,81 @@ async function verifyResume(browser, there) {
   console.log('Passed the bar', there ? 'with' : 'without', 'a resume')
 }
 
+// The page must cost next to nothing while nobody touches it, and a change in one place must not restyle all of it.
+async function verifyRest(browser, reducedMotion) {
+  const calm = reducedMotion === 'reduce', page = await browser.newPage({viewport: {width: 1280, height: 810}, reducedMotion})
+  await page.route('https://script.google.com/**', route => route.abort())
+  await page.addInitScript(() => {
+    sessionStorage.setItem('py-splash-seen', '1')
+    window.count = {frames: 0, scene: 0, dust: 0}
+    const next = requestAnimationFrame, clear = CanvasRenderingContext2D.prototype.clearRect
+    window.requestAnimationFrame = run => { count.frames++; return next(run) }
+    CanvasRenderingContext2D.prototype.clearRect = function (...box) {
+      if (this.canvas.id === 'scene') count.scene++
+      if (this.canvas.className === 'dust') count.dust++
+      return clear.apply(this, box)
+    }
+  })
+  await page.goto(url)
+  await page.waitForFunction(() => document.body.classList.contains('ready'))
+  // html:has() and body:has() make the browser restyle everything at every change in the page.
+  assert.deepEqual(await page.evaluate(() => {
+    const found = [], read = rules => { for (const rule of rules) { if (/(^|[\s,(])(html|body|:root)[^\s,>+~]*:has\(/.test(rule.selectorText || '')) found.push(rule.selectorText); if (rule.cssRules) read(rule.cssRules) } }
+    for (const sheet of document.styleSheets) read(sheet.cssRules)
+    return found
+  }), [], 'a rule looks for something anywhere in the page')
+  const rest = async (where, most) => {
+    await page.evaluate(top => scrollTo({top: top < 0 ? document.documentElement.scrollHeight : top, behavior: 'instant'}), where)
+    await page.waitForTimeout(6000)   // titles decode and the shape locks in
+    const got = await page.evaluate(async () => {
+      const before = {...count}
+      await new Promise(done => setTimeout(done, 1500))
+      return Object.fromEntries(Object.entries(count).map(([name, n]) => [name, n - before[name]]))
+    })
+    assert(got.scene <= most, `the scene was drawn ${got.scene} times in 1.5 s at rest at ${where}, calm: ${calm}`)
+    if (where >= 0) assert(got.frames <= most + 3, `${got.frames} frames were asked for in 1.5 s at rest at ${where}, calm: ${calm}`)
+    assert.equal(got.dust, 0, 'the hidden footer dust is drawn')
+  }
+  // With motion the background drifts, redrawn at most every 25 ms by the clock however fast the display is.
+  const top = await page.evaluate(() => document.getElementById('experience').offsetTop)
+  await rest(top, calm ? 0 : 60)
+  await rest(-1, 0)   // the footer covers the scene
+  // It wakes again for the visitor, at a place it has not drawn yet.
+  const asleep = await page.evaluate(() => count.scene)
+  await page.evaluate(top => scrollTo({top, behavior: 'instant'}), top + 200)
+  await page.waitForFunction(was => count.scene > was, asleep)
+  await page.close()
+  console.log('Passed the page at rest', calm ? 'without' : 'with', 'motion')
+}
+
+// Escape while the fonts still load must not start the scene before the page is laid out.
+async function verifyEarly(browser) {
+  const page = await browser.newPage({viewport: {width: 1280, height: 810}}), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('https://script.google.com/**', route => route.abort())
+  await page.addInitScript(() => {
+    const load = document.fonts.load.bind(document.fonts), timer = setTimeout
+    document.fonts.load = (...font) => new Promise(done => { window.fontsReady = done }).then(() => load(...font))
+    window.setTimeout = (run, ms, ...rest) => timer(run, ms === 1800 ? 20000 : ms, ...rest)   // the page gives up on fonts after 1.8 s
+  })
+  await page.goto(url)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Shift')
+  await page.waitForTimeout(200)
+  await page.evaluate(() => fontsReady())
+  await page.waitForFunction(() => document.body.classList.contains('ready'))
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log('Passed an early Escape')
+}
+
 async function run() {
   const browser = await chromium.launch({channel:'chrome'})
   try {
     await Promise.all([verify(browser, 1280, 'no-preference'), verify(browser, 375, 'reduce')])
     await Promise.all([verifyResume(browser, true), verifyResume(browser, false)])
+    await verifyEarly(browser)
+    await Promise.all([verifyRest(browser, 'no-preference'), verifyRest(browser, 'reduce')])
     for (const device of ['no-preference', 'reduce']) await Promise.all([verifyMotion(browser, 1280, device), verifyMotion(browser, 375, device)])
   } finally {
     await browser.close()

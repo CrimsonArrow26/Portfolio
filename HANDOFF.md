@@ -97,10 +97,9 @@ These are design references, not instructions to copy entire sites. Check the cu
 
 As of 25 December 2026, 15:40 India time:
 
-- **In progress:** making the particles smoother; some visitors found the page laggy.
+- **Speed:** the owner noticed lag; the main causes are fixed. Scrolling at 1920x1080 with the processor slowed 4 times: median frame 40 to 80 ms before, 13 to 27 ms after; 95% of frames within 120 to 147 ms before, 53 to 67 ms after. At full speed it holds the 75 Hz Chrome gives on this PC, before and after. Still slow on a very slow computer: drawing the cubes, and the archive drawers. At rest the drifting background still costs about 4% of one processor core.
 - **Endorsements:** no client has sent words yet, so the page shows the Clients cards. Add only words a client actually sent to `QUOTES`, and raise `PASSED_ON` in `verify-contact.cjs` to match.
 - **Daily chart:** no scheduled run has been seen; both runs were started by hand. Check with `gh run list -R CrimsonArrow26/Portfolio`.
 - **Resume:** it is public and holds contact details; the owner was told. It does not mention SUNHACKS, Kurukshetra or the Oracle certificate, which the page shows.
 - **Not tested:** a real phone, a slow computer, Safari.
 - **Sound:** levels were measured without speakers; ask the owner whether anything should be louder, softer or swapped.
-- **Test gap:** `verify-journey.cjs` opens the built file without blocking `https://script.google.com`, so it can read from the real Sheet.

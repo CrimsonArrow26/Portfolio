@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - The page state sits in attributes on html, and the scene sleeps
+- **Choice:** `data-ready` and `data-writing` on `<html>` instead of `:has()`, one sheet for many cube pictures, and a scene that asks for frames only while something moves.
+- **Alternatives:** fewer cubes, a lower resolution for everyone, or drawing the cubes with WebGL.
+- **Reason:** `:has()` on the whole page cost more than the cubes themselves. The look stays the same, and WebGL would be a much larger rewrite.
+
 ## 2026-12-25 - Motion is switched without refreshing the page
 - **Choice:** the script in the head answers every "less motion?" question of the scripts and styles, and tells them when the answer changes. A press is kept in `py-motion` and wins over the device setting.
 - **Alternatives:** a refresh that returns to the same place, which was built first.

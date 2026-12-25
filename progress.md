@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 16:16 - Scrolling lags much less on slow computers
+- **Asked:** The particles make the website lag a bit; optimize them.
+- **Changed:** `splash.template.html`, `contact-form.css`, `contact-form.tsx`: three `:has()` rules on the whole page made the browser restyle about 2400 elements at every change. They now look at `data-ready` and `data-writing` on `<html>`. `journey.js`: the pictures of the cubes share large sheets instead of one bitmap each. `splash.template.html`, `smooth-scroll.js`, `journey.js`: the scene sleeps while nothing moves, behind the footer and with motion off, and the drifting background is redrawn by the clock, not by the frame. `footer-runtime.js`: the footer dust, which the light theme hides, is no longer drawn. `verify.cjs`: new checks for the page at rest and for an early Escape. `verify-contact.cjs`: checks the page lock behind the dialog. `verify-journey.cjs`: no longer reaches the real Sheet. `HANDOFF.md`, `CLAUDE.md`: speed notes.
+- **Checked:** Real Chrome window, RTX 3050 laptop, 1500 px a second. 1920x1080 with the processor slowed 4 times, 3 runs each: median frame 40 to 80 ms before, 13 to 27 ms after; 95% within 120 to 147 ms before, 53 to 67 ms after; frames over 33 ms 51 to 86% before, 14 to 36% after. At full speed: 13.3 ms median and 13.5 to 13.6 ms at 95% before and after (Chrome runs at 75 Hz here), with 6.5 to 8.2 ms of work a frame before and 5.1 to 5.9 after. Settled screenshots at 1280, 1024, 768 and 375 match. Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32), `verify-sound.cjs` and `verify-journey.cjs` passed.
+- **Problems:** The first version of the sleeping scene threw an error when Escape was pressed before the fonts had loaded; `verify-sound.cjs` caught it, and it is fixed. Drawing only the moving archive drawers gave no measurable gain and was left out. With the slowdown the scroll still misses 16.7 ms at 95%. At rest the page still works 35 to 50 ms a second, before 41 to 63.
+- **Next:** Not tested on a real phone, a really slow computer, Safari or a 144 Hz screen.
+
 ## 2026-12-25 15:42 - Handoff updated and CLAUDE.md added
 - **Asked:** Update the handoff and Claude files.
 - **Changed:** `HANDOFF.md`: brought up to date with the code at c4abea6 (live site, daily chart, fonts, files, sections, features, open items). New `CLAUDE.md`: commands, checks, layout, rules that are easy to break, look, Git and the way agents share the folder.

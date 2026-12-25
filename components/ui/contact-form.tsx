@@ -67,7 +67,7 @@ export default function ContactForm() {
       })
       // Closing hands focus back to the link by itself, at once. Doing it on the close event, which comes
       // later, could pull a visitor back who had already moved on. Safari does not focus a clicked link.
-      if(!box.open) {link.focus({preventScroll:true});box.showModal()}
+      if(!box.open) {link.focus({preventScroll:true});box.showModal();document.documentElement.dataset.writing=''}
       // Straight to typing with a mouse; on touch the keyboard waits until a field is tapped.
       box.querySelector<HTMLElement>(matchMedia('(pointer:fine)').matches ? '.cf-ways button,[name=name]' : '.cf-ways button,[name=kind]:checked')?.focus()
     }
@@ -85,6 +85,9 @@ export default function ContactForm() {
     const box=dialog.current!
     const keep=(e:Event)=>e.stopPropagation()
     box.addEventListener('wheel',keep,{passive:true})
+    // Marks the page while the dialog is open. A :has() rule would restyle the page at every change in it.
+    const closed=()=>{delete document.documentElement.dataset.writing}
+    box.addEventListener('close',closed)
     // A phone keyboard covers the page without resizing it, so follow the part still visible.
     const view=window.visualViewport
     const fit=()=>{box.style.setProperty('--cf-view',view!.height+'px');box.style.setProperty('--cf-top',view!.offsetTop+'px')}
@@ -94,6 +97,8 @@ export default function ContactForm() {
       removeEventListener('splash:done',soon)
       document.removeEventListener('click',open)
       box.removeEventListener('wheel',keep)
+      box.removeEventListener('close',closed)
+      closed()
       view?.removeEventListener('resize',fit)
       view?.removeEventListener('scroll',fit)
     }

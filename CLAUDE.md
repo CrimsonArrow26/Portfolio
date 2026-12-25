@@ -43,7 +43,9 @@ Run them two at a time: `verify.cjs` with `verify-scores.cjs`, then `verify-cont
 - **Never make a `.placeholder` section `position:relative`.** `journey.js` reads `offsetTop` from the page, and the cube shapes vanish. The checks have missed this before.
 - **Keep CRLF line endings.** `.gitattributes` marks PDFs, sounds and images as binary; add new binary types there.
 - **Motion can be switched while the page is open.** New animation must follow `(prefers-reduced-motion)` live (`components/ui/use-still.ts`).
-- **Block or fake `https://script.google.com/**` in every browser test.** The address in `splash.template.html` (`data-scores`) is the owner's real Sheet. Never send it test data. (`verify-journey.cjs` does not block it yet.)
+- **No `:has()` on `html` or `body`.** It restyled the whole page at every change and was the main cause of lag. Set a `data-` attribute instead (`data-ready`, `data-writing`).
+- **The scene sleeps while nothing moves** (`wake` and `frame` in `splash.template.html`). Anything new that moves it must call `wakeScene()`.
+- **Block or fake `https://script.google.com/**` in every browser test.** The address in `splash.template.html` (`data-scores`) is the owner's real Sheet. Never send it test data.
 - **Public repository:** no secrets, phone numbers or personal files (the published resume is the one the owner chose). Ask before publishing a new personal claim or link. Do not touch `.env` files.
 
 ## Look

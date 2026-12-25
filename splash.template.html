@@ -42,7 +42,7 @@
   html{scrollbar-gutter:stable}
   body:not(.ready) .panel,body:not(.ready) .hero-actions{display:none}
   @media (prefers-reduced-motion:no-preference){
-    html:has(.ready){scroll-behavior:smooth}
+    html[data-ready]{scroll-behavior:smooth}
   }
 
   /* The particle scene is the page background. It never goes away. */
@@ -1021,6 +1021,7 @@ pitch +00.0°</span>
   new ResizeObserver(()=>{ if (hold) hold(); updateNavigation(); }).observe(document.querySelector('#site'));
   addEventListener('splash:done',()=>{
     document.body.classList.add('ready');
+    document.documentElement.dataset.ready='';   // html:has(.ready) would restyle the page at every change in it
     bar.hidden=false;
     const target=sections.find(section=>'#'+section.id===location.hash);
     if (target) target.scrollIntoView({behavior:'instant'});
@@ -1455,6 +1456,7 @@ pitch +00.0°</span>
 
   /* ───────── after the intro: draw only what changed ───────── */
   // The drifting field has its own canvas, so scrolling and builds reuse it.
+  // Returns true while something other than the drifting field moves.
   function drawPage(now, dt) {
     const journey = window.Journey, level = journey.level();
     if (!placed) { placed=true; transition(now-start); }
@@ -1462,21 +1464,25 @@ pitch +00.0°</span>
       setRatio();
       measureJourney([]);
     }
-    const beat = !calm && level.beat && frameNo++ % level.beat === 0;
-    if (!calm) fieldTime += Math.min(dt,100)*level.pace;
+    // By the clock, so a fast display does not redraw the slow field more often. The 8 ms allow for whole frames.
+    const since = now-beatAt, beat = !calm && level.beat && since > level.beat-8;
+    if (!calm) fieldTime += Math.min(now-driftAt,100)*level.pace;
+    driftAt = now;
     const moment = {t:now, dt, scrollY, mouse, drift:fieldTime};
     const busy = journey.update(moment), scrolled = scrollY!==drawn.y;
     const onName = scrollY*DPR<cvs.height && (strips?.some(strip=>strip.moving) ||
       (!calm && (mouse.on!==drawn.on || mouse.on && (mouse.px!==drawn.px || mouse.py!==drawn.py))));
     journey.watch(dt, busy || scrolled);
-    if (field && !beat && !busy && !scrolled && !onName && lettering && !scan) return;
+    const moving = busy || scrolled || onName || !lettering || scan;
+    if (field && !beat && !moving) return false;
     if (!field || beat) {
       if (!field) {
         field = document.createElement('canvas');
         field.width = cvs.width; field.height = cvs.height;
       }
       if (beat) {
-        const k = 1-Math.pow(.94, level.beat);
+        const k = 1-Math.pow(.94, Math.min(since,100)/16.7);
+        beatAt = now;
         cam.yaw += ((mouse.x * .2 + Math.sin(fieldTime / 2600) * .05) - cam.yaw) * k;
         cam.pitch += ((mouse.y * .12 + Math.cos(fieldTime / 3100) * .025) - cam.pitch) * k;
       }
@@ -1492,18 +1498,36 @@ pitch +00.0°</span>
     disturbName(now-start);
     journey.draw(ctx,moment);
     drawn = {y:scrollY, on:mouse.on, px:mouse.px, py:mouse.py};
+    return !!moving;
   }
 
-  /* ───────── main loop (runs forever — the scene is the page) ───────── */
+  /* ───────── main loop: sleeps while nothing moves ───────── */
+  let raf = 0, nap = 0, asleep = false, beatAt = -1e4, driftAt = 0;
+  function wake() {
+    clearTimeout(nap);
+    // Escape sets start too, maybe before init has laid out the page.
+    if (!raf && lines && start!==undefined) raf = requestAnimationFrame(frame);
+  }
+  window.wakeScene = wake;
+  // Whatever can change the picture ends the sleep; the scroll comes from the page itself too.
+  for (const type of ['scroll','wheel','pointermove','pointerdown','pointerup','pointercancel','click','keydown','touchmove','blur'])
+    addEventListener(type,wake,{capture:true,passive:true});
+  document.addEventListener('pointerleave',wake);
   function frame(now) {
-    const t = now - start, dt = now - last;
+    // The time asleep is no slow frame, and nothing was moving then.
+    const t = now - start, dt = asleep ? 16.7 : now - last;
+    raf = 0;
     last = now;
-    window.glide?.(now);
-    // The footer is opaque, so nothing on the canvas can be seen behind it.
-    if (doneFired && scrollY>=siteEnd) return void requestAnimationFrame(frame);
+    asleep = false;
+    const gliding = window.glide?.(now);
     if (doneFired && window.Journey) {
-      drawPage(now, dt);
-      return void requestAnimationFrame(frame);
+      // The footer is opaque, so nothing on the canvas can be seen behind it.
+      const covered = scrollY>=siteEnd;
+      if (!covered && drawPage(now, dt) || gliding) return wake();
+      asleep = true;
+      const beat = !covered && !calm && window.Journey.level().beat;
+      if (beat) nap = setTimeout(wake,Math.max(0,beatAt+beat-8-performance.now()));
+      return;
     }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -1547,11 +1571,12 @@ pitch +00.0°</span>
       doneFired = true;
       placed = false;
       fieldTime = calm ? CFG.readyAt : t;
+      driftAt = beatAt = now;
       try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
       window.dispatchEvent(new CustomEvent("splash:done"));
     }
 
-    requestAnimationFrame(frame);
+    wake();
   }
 
   function skip() {
@@ -1564,13 +1589,14 @@ pitch +00.0°</span>
 
   let siteEnd = Infinity;
   const site = document.querySelector('#site');
-  new ResizeObserver(()=>{ siteEnd=site.offsetHeight; }).observe(site);
+  new ResizeObserver(()=>{ siteEnd=site.offsetHeight; wake(); }).observe(site);
 
   function setRatio() {
     strips=lettering=scan=field=null;
     placed=false;
     DPR = Math.min(devicePixelRatio || 1, window.Journey?.level().ratio || 2);
     cvs.width = W * DPR; cvs.height = H * DPR;
+    wake();
   }
   function resize() {
     W = cvs.clientWidth; H = cvs.clientHeight;
@@ -1593,7 +1619,7 @@ pitch +00.0°</span>
     } catch (e) {}
     resize();
     start = performance.now() - (calm || skipped ? CFG.readyAt+5000 : 0);
-    requestAnimationFrame(frame);
+    wake();
   }
 
   // listen on the window so page content above the canvas never blocks the hover
@@ -1619,6 +1645,7 @@ pitch +00.0°</span>
         H = cvs.clientHeight;
         cvs.height = H * DPR;
         field = null;
+        wake();
       } else resize();
     }, 150);
   });
@@ -1635,6 +1662,7 @@ pitch +00.0°</span>
     history.replaceState(null,'',location.pathname+location.search);
     scrollTo({top:0,behavior:'instant'});
     document.body.classList.remove('ready');
+    delete document.documentElement.dataset.ready;
     bar.hidden=true;
     skipped=false;
     doneFired=false;

@@ -8,14 +8,16 @@ let glide=null, began=0, y=0, target=0, seen=0, smoothAt=-1e4, active=false
 const stop=()=>{glide=null}
 reduced.addEventListener('change',stop)
 // The scene calls this at the start of each frame, so page and particles move together.
+// True until the page has arrived.
 window.glide=now=>{
-  if(!glide) return
-  if(Math.abs(scrollY-seen)>2) return stop()   // something else moved the page
+  if(!glide) return false
+  if(Math.abs(scrollY-seen)>2) {stop();return false}   // something else moved the page
   const {value,done}=glide.next(Math.max(0,now-began))
   y=done ? target : value
   scrollTo({top:y,behavior:'instant'})
   seen=scrollY
   if(done) stop()
+  return !done
 }
 
 // A notch is a whole number of lines, or of 120 units with no sideways part. Display scale

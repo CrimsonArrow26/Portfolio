@@ -80,6 +80,7 @@
   /* ───────── light dust: takes over from the dark particles above ───────── */
   (() => {
     const cv = foot.querySelector(".dust"), d = cv.getContext("2d");
+    if (getComputedStyle(cv).opacity === "0") return;   // the light theme hides it, so nothing is drawn
     let w, h, dpr, ps = [], vis = false, raf = 0, px = -999, py = -999;
     function render(ts) {
       d.setTransform(dpr, 0, 0, dpr, 0, 0); d.clearRect(0, 0, w, h);
