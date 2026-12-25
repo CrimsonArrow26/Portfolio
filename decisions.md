@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Own click impact instead of React Bits ClickSpark
+- **Choice:** a small component that draws a miniature of the site's impact frame.
+- **Alternatives:** ClickSpark, which draws plain sparks and has to wrap the whole page in one React tree.
+- **Reason:** the owner asked for small impacts, and most of this page is plain HTML.
+
 ## 2026-12-25 - Commit chart as a flat calendar with a 3D view
 - **Choice:** one square per day, the year in two rows, six months on phones, and a button that turns the squares into towers. Shades start at 1, 2, 5 and 12 contributions.
 - **Alternatives:** only 3D towers, a diagonal strip, one building per month; GitHub's own shades.

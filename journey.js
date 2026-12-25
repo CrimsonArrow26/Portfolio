@@ -269,6 +269,8 @@ function roomIn(section) {
     const x=row.offsetLeft+row.offsetWidth+W*.035, end=section.lastElementChild
     return {x,y:h2.offsetTop,width:W-edge-x,height:end.offsetTop+end.offsetHeight-h2.offsetTop}
   }
+  const roles=section.querySelector('.roles')
+  if(small && roles) return {x:edge,y:under-8,width:W-2*edge,height:roles.offsetTop-under-8}
   if(section.id==='about') {
     if(small) return {x:edge,y:under-8,width:W-2*edge,height:h2.nextElementSibling.offsetTop-under-8}
     const y=top+100

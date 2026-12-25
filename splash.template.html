@@ -51,7 +51,7 @@
   /* The header and replay control share the monogram's landing margin. */
   .ready .tl{display:none}
   .ready .br{right:var(--edge);bottom:32px;font-size:14px}
-  .bar,#replay,.meta,.out{font:500 14px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .bar,#replay,.meta,.out{font:700 14px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
   .bar{position:fixed;z-index:4;inset:24px var(--edge) auto;display:grid;
     grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:16px;border-bottom:1px solid}
   .bar::before{content:"";position:absolute;inset:-24px calc(-1 * var(--edge)) 0;z-index:-1;pointer-events:none}
@@ -139,7 +139,16 @@
   .profiles{display:flex;gap:32px;margin-top:24px}
   .placeholder{min-height:max(84svh,440px);border-top:1px solid var(--ink);padding:104px 0 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:32px}
   .placeholder h2{font:900 clamp(28px,4vw,56px)/1.15 var(--display)}
-  .placeholder .index{white-space:nowrap;font-size:14px;color:#142bcc}
+  .placeholder .index{white-space:nowrap;font-size:14px;font-weight:700;color:#142bcc}
+  .placeholder:has(.roles){display:grid;grid-template-columns:1fr auto;align-content:start}
+  .roles{grid-row:2;list-style:none;margin:0;padding:0;width:min(100%,38vw)}
+  .roles li{position:relative;padding:20px 0}
+  .roles li:first-child{padding-top:0}
+  .roles li+li::before{content:"";position:absolute;top:0;left:0;width:72%;height:2px;background:var(--ink)}
+  .roles h3{font:900 clamp(20px,1.9vw,28px)/1.25 var(--display);margin:0}
+  .panel .roles p{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin:4px 0 0;min-height:32px;font:700 17px/1.5 Arial,sans-serif}
+  .roles .out{font:700 17px/1.5 Arial,sans-serif;letter-spacing:0;text-transform:none}
+  .roles strong{font-weight:700;color:#102ac7}
   #closing .slogan-final{font:italic 500 clamp(32px,7vw,96px)/1.05 Fraunces,Georgia,serif}
   #closing{padding-bottom:calc(clamp(112px,19.4vw,273px) + 16px)}   /* the city stands here */
   #py-footer{
@@ -358,7 +367,8 @@
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
     .placeholder{min-height:max(80svh,400px)}
-    #about h2{margin-bottom:min(84vw,42svh)}   /* room for the figure */
+    #about h2,.placeholder:has(.roles) h2{margin-bottom:min(84vw,42svh)}   /* room for the figure */
+    .roles{grid-column:1/-1;width:100%}
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
     #py-footer .globe-slot{justify-self:center;max-width:440px}
     #py-footer .dir-grid{grid-template-columns:minmax(0,1fr);gap:24px}
@@ -515,10 +525,23 @@ pitch +00.0°</span>
     <div class="notes note-space" aria-hidden="true"><span><span class="note"></span></span></div>
   </section>
   <section class="panel" id="archive" aria-label="Archive"></section>
-  <section class="panel placeholder" id="experience"><h2>Experience</h2><span class="index">03 / TBA</span></section>
+  <section class="panel placeholder" id="experience"><h2>Experience</h2><span class="index">03 / 07</span>
+    <ul class="roles">
+      <li><h3>Lead Developer</h3><p><a class="out" href="https://cozeo.vercel.app">CoZeo <svg aria-hidden="true"><use href="#arrow"/></svg></a></p></li>
+      <li><h3>Lead Developer</h3><p><a class="out" href="https://www.bitbulb.tech">BitBulb <svg aria-hidden="true"><use href="#arrow"/></svg></a><span>Creative agency</span></p></li>
+      <li><h3>ELP Circle Admin</h3><p><strong>Google ELP Circle</strong><span>NMIET</span></p></li>
+      <li><h3>Forward Alumni</h3><p><strong>Forward</strong><span>Alumni community</span></p></li>
+    </ul>
+  </section>
   <section class="panel placeholder" id="analytics"></section>
   <section class="panel placeholder" id="recognition"><h2>Recognition</h2><span class="index">05 / TBA</span></section>
-  <section class="panel placeholder" id="leadership"><h2>Leadership</h2><span class="index">06 / TBA</span></section>
+  <section class="panel placeholder" id="leadership"><h2>Leadership</h2><span class="index">06 / 07</span>
+    <ul class="roles">
+      <li><h3>App Development Lead</h3><p><strong>Google Developer Groups On Campus</strong><span>GDGOC</span></p></li>
+      <li><h3>ELP Circle Lead</h3><p><strong>NMIET</strong></p></li>
+      <li><h3>Led and organized events</h3><p><strong>GDGOC</strong><span>Multiple events</span></p></li>
+    </ul>
+  </section>
   <section class="panel" id="about">
     <p class="meta">About / Pune, India</p>
     <h2>Prathamesh Yewale</h2>

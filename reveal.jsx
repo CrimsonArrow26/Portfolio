@@ -7,6 +7,7 @@ import ArchiveCabinet from './components/ui/archive-cabinet'
 import GithubActivity from './components/ui/github-activity'
 import Decoded from './components/ui/decoded'
 import Cursor from './components/ui/cursor'
+import ClickImpact from './components/ui/click-impact'
 import './Impact'
 import './journey'
 import './smooth-scroll'
@@ -20,7 +21,7 @@ createRoot(document.getElementById('analytics')).render(<GithubActivity/>)
 document.querySelectorAll('#work>h2, .placeholder>h2, .placeholder>.index').forEach(title => {
   createRoot(title).render(<Decoded text={title.textContent} speed={title.matches('h2') ? 35 : 20}/>)
 })
-createRoot(document.body.appendChild(document.createElement('div'))).render(<Cursor/>)
+createRoot(document.body.appendChild(document.createElement('div'))).render(<><Cursor/><ClickImpact/></>)
 window.addEventListener('splash:done',()=>{
   machine.render(<DeployPipeline/>)
   slogan.render(<BlurText text="Systems which don’t break" className="words" animateBy="words"
@@ -78,7 +79,7 @@ window.addEventListener('splash:done', () => {
       {...enter, delay})
   }
   const projects = [...document.querySelectorAll('.project')]
-  inView('.panel h2, .project, #about > p, .profiles, #about footer', element => {
+  inView('.panel h2, .project, .roles li, #about > p, .profiles, #about footer', element => {
     reveal(element, Math.max(0,projects.indexOf(element)) * .03)
   })
   // Every note is as tall as the tallest, except on touch screens, where all are open.

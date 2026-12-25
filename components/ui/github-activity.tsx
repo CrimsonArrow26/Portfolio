@@ -11,26 +11,19 @@ import './github-activity.css'
 const {user,total,repositories,languages}=activity
 const on=(date:string,options:Intl.DateTimeFormatOptions)=>
   new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...options})
-const months=new Map<string,number>()
-for(const [date,count] of days) months.set(date.slice(0,7),(months.get(date.slice(0,7)) ?? 0)+count)
-const month=[...months].reduce((a,b)=>b[1]>a[1] ? b : a)
 const day=days.reduce((a,b)=>b[1]>a[1] ? b : a)
 const last=days[days.length-1][0]
 let run=0
 const streak=Math.max(...days.map(d=>run=d[1] ? run+1 : 0))
-const active=days.filter(d=>d[1]).length, weeks=Math.ceil(days.length/7)
-const facts:[name:string,value:number,note:string][]=[
-  ['Active days',active,'of '+days.length],
-  ['Active weeks',new Set(days.flatMap((d,i)=>d[1] ? [Math.floor(i/7)] : [])).size,'of '+weeks],
-  ['Longest streak',streak,streak===1 ? 'day' : 'days in a row'],
-  ['Busiest month',month[1],on(month[0]+'-01',{month:'long',year:'numeric'})],
-  ['Busiest day',day[1],on(day[0],{day:'numeric',month:'long',year:'numeric'})],
-  ['Daily average',Number((total/active).toFixed(1)),'per active day'],
+const active=days.filter(d=>d[1]).length
+const facts:[value:number,name:string,note:string][]=[
+  [active,'active days',Math.round(active/days.length*100)+'% of the year'],
+  [streak,'day streak','my longest run'],
+  [day[1],'in one day','on '+on(day[0],{day:'numeric',month:'long',year:'numeric'})],
 ]
-// Contributions by day of the week, Monday first. The data starts on a Sunday.
-const weekdays=[1,2,3,4,5,6,0].map(i=>({name:on(days[i][0],{weekday:'short'}),
-  count:days.reduce((sum,d,k)=>k%7===i ? sum+d[1] : sum,0)}))
-const top=Math.max(...weekdays.map(d=>d.count))
+// The four most used languages, then everything else.
+const main=languages.slice(0,4) as [name:string,count:number][]
+const stack=[...main,['Other',repositories.own-main.reduce((sum,[,count])=>sum+count,0)] as [string,number]].filter(([,count])=>count>0)
 
 const short:Intl.DateTimeFormatOptions={day:'numeric',month:'short',year:'numeric'}
 const label=(count:number)=>count===1 ? 'contribution' : 'contributions'
@@ -105,7 +98,7 @@ export default function GithubActivity() {
     <div className="gh-copy">
       <p className="gh-total"><strong><CountUp to={total} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in the last year</p>
       <dl className="gh-facts">
-        {facts.map(([name,value,note])=><div key={name}><dt>{name}</dt><dd><strong><CountUp to={value} easing="expo" duration={1.4} delay={.2}/></strong> {note}</dd></div>)}
+        {facts.map(([value,name,note])=><div key={name}><dt><b>{name}</b> {note}</dt><dd><CountUp to={value} easing="expo" duration={1.4} delay={.2}/></dd></div>)}
       </dl>
       <div className="gh-actions">
         <a className="out" href={'https://github.com/'+user}>View GitHub profile <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -114,43 +107,16 @@ export default function GithubActivity() {
     </div>
     <Chart deep={deep}/>
     <div className="gh-more">
-      <div>
-        <h3>Public repositories</h3>
-        <p className="gh-repos"><strong><CountUp to={repositories.total} easing="expo" duration={1.4}/></strong></p>
-        <dl className="gh-split">
-          <div><dt>My own</dt><dd>{repositories.own}</dd></div>
-          <div><dt>Forks</dt><dd>{repositories.total-repositories.own}</dd></div>
-          <div><dt>My own with a live site</dt><dd>{repositories.live}</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>Main language of my own repositories</h3>
-        <ul className="gh-languages">
-          {languages.map(([name,count],row)=><li key={name}>
-            <span>{name}</span>
-            <span className="gh-blocks" aria-hidden="true">
-              {Array.from({length:count as number},(_,i)=><motion.i key={i}
-                initial={still ? false : {opacity:0,transform:'translateY(-14px)'}}
-                whileInView={{opacity:1,transform:'translateY(0px)'}} viewport={{once:true,amount:1}}
-                transition={{type:'spring',stiffness:260,damping:20,delay:row*.07+i*.035}}/>)}
-            </span>
-            <span className="gh-count">{count}<span className="gh-sr">{count===1 ? ' repository' : ' repositories'}</span></span>
-          </li>)}
-        </ul>
-      </div>
-      <div>
-        <h3>Contributions by weekday</h3>
-        <ul className="gh-week">
-          {weekdays.map(({name,count},i)=><li key={name}>
-            <span>{count}</span>
-            <motion.i aria-hidden="true" data-top={count===top || undefined} style={{height:`${count/top*112}px`,originY:1}}
-              initial={still ? false : {scaleY:0}} whileInView={{scaleY:1}} viewport={{once:true}}
-              transition={{type:'spring',stiffness:160,damping:20,delay:i*.06}}/>
-            <span>{name}</span>
-          </li>)}
-        </ul>
-      </div>
+      <h3>What I build with <span>Main language of my {repositories.own} public repositories, forks left out</span></h3>
+      <ul className="gh-stack">
+        {stack.map(([name,count],i)=><li key={name} style={{flexGrow:count}}>
+          <motion.i aria-hidden="true" style={{originX:0,'--share':count/stack[0][1]} as React.CSSProperties & {originX:number}}
+            initial={still ? false : {scaleX:0}} whileInView={{scaleX:1}} viewport={{once:true}}
+            transition={{type:'spring',stiffness:160,damping:24,delay:i*.09}}/>
+          <strong>{name}</strong> <span>{count}<span className="gh-sr">{count===1 ? ' repository' : ' repositories'}</span></span>
+        </li>)}
+      </ul>
     </div>
-    <p className="gh-note">Public GitHub data. Languages leave out forks. Last counted on {on(last,{day:'numeric',month:'long',year:'numeric'})}.</p>
+    <p className="gh-note">Public GitHub data, last counted on {on(last,{day:'numeric',month:'long',year:'numeric'})}.</p>
   </>
 }

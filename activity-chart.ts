@@ -7,8 +7,8 @@ export type Day=[date:string,count:number,level:number]
 export const days=activity.days as Day[]
 // Where one step right, down a weekday and up lands on screen, for flat squares and 3D towers.
 export const FLAT={x:[1,0],y:[0,1],z:0}
-export const TOWER={x:[1,0],y:[-.35,.7],z:.7}
-export const height=(count:number)=>count ? 1+Math.round(.75*Math.sqrt(count)) : 1   // of a tower, in cubes
+export const TOWER={x:[1,0],y:[-.3,.7],z:1}   // z = 1 keeps the front of every cube square
+export const height=(count:number)=>count ? 1+Math.round(.5*Math.sqrt(count)) : 1   // of a tower, in cubes
 export const TILE=.86   // the square's share of its day; the rest is the gap
 export const ROW=27
 const FOLD=1.5  // the space between rows for the month names

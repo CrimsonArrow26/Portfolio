@@ -281,6 +281,16 @@ async function verify(browser, width, reducedMotion) {
   await page.locator('#py-footer button.top').click()
   await page.waitForFunction(() => scrollY === 0)
 
+  // Roles, their links, and a small impact on every click that cleans up after itself
+  assert.equal(await page.locator('#experience .roles li').count(), 4)
+  assert.equal(await page.locator('#leadership .roles li').count(), 3)
+  assert.deepEqual(await page.locator('.roles a').evaluateAll(links => links.map(a => a.hostname)), ['cozeo.vercel.app', 'www.bitbulb.tech'])
+  await page.evaluate(() => { window.hits = 0; new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.matches?.('.hit')) hits++ }))).observe(document.body, {childList:true, subtree:true}) })
+  await page.mouse.click(8, 400)
+  await page.waitForTimeout(600)
+  assert.equal(await page.evaluate(() => hits), reducedMotion === 'reduce' ? 0 : 1)
+  assert.equal(await page.locator('.hit').count(), 0)
+
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Passed', width, reducedMotion)

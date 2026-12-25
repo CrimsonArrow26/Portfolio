@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 05:33 - Experience, Leadership, clearer Analytics, click impacts
+- **Asked:** Fill Experience and Leadership. Square blocks in the 3D chart. Less but more meaningful data, bolder type, less empty space, no weekday chart, no live-site count, with sarthakpatil.vercel.app as reference. Click sparks as small impacts.
+- **Changed:** `splash.template.html`: roles in both sections, small mono text in bold. `journey.js`: room for the shape above the roles on phones. `reveal.jsx`: roles fade in. `activity-chart.ts`: cube fronts are square, towers at most five cubes. `github-activity.tsx/.css`: total, three facts and one language bar. `click-impact.tsx/.css` (new). `verify.cjs`: checks for the roles, their links and the click impact.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Viewed at 375, 800, 1280 and 1920.
+- **Problems:** The build has never included the Share Tech Mono font, so small text uses each visitor's own monospace font. Including it needs a new package. No UX audit yet, not tested on a real phone.
+- **Next:** Recognition content, lighter scrolling on weak devices, UX audit, About portrait later.
+
 ## 2026-12-25 05:26 - Correction about ClickSpark
 - **Problems:** The entry below is wrong about ClickSpark: it draws only while sparks are visible. It is simply not added yet, and is open for the owner to decide.
 
