@@ -29,7 +29,7 @@
 .ac-plate::before{content:"";position:absolute;inset:26% 3% 14% 5%;z-index:-1;background:var(--halftone);
   clip-path:polygon(0 18%,64% 0,100% 20%,96% 84%,22% 100%,4% 64%)}
 .ac-plate .ik-grid{display:none}
-.ac-plate .ik-cap{font:12px/1.4 var(--mono);letter-spacing:.02em;margin:0 6%}
+.ac-plate .ik-cap{font:12px/1.4 var(--small);letter-spacing:.02em;margin:0 6%}
 .ac-plate .ik-cap-hi{color:#132ab4}
 #archive .ac-cobalt,.ac-drawer:is([data-active=true],:hover,:focus-visible){--ik-ink:#fff}
 .ac-cobalt{--ik-top:var(--signal);--ik-front:#1025ad;--ik-side:#07135c}

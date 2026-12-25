@@ -433,7 +433,7 @@
       for(let yy=y+o.side*10; o.side>0?yy<y+o.h-4:yy>y-o.h+4; yy+=o.side*8){
         g.beginPath();g.moveTo(o.x+5,yy);g.lineTo(o.x+o.w-5,yy);g.stroke();
       }
-      if(o.w>=40){g.font='11px "Share Tech Mono", monospace';g.textAlign="center";g.textBaseline="middle";
+      if(o.w>=40){g.font='11px Orbitron, sans-serif';g.textAlign="center";g.textBaseline="middle";
         g.fillStyle=bg;g.fillRect(o.x+o.w/2-15,y+o.side*o.h*.52-7,30,14);
         g.fillStyle=SIG;g.fillRect(o.x+o.w/2-19,y+o.side*o.h*.52-7,2,14);
         g.fillStyle=fg;g.fillText(o.label,o.x+o.w/2,y+o.side*o.h*.52);}
@@ -544,15 +544,15 @@
       g.restore();
 
       // HUD (compact non-overlapping labels on narrow viewports, 12px minimum)
-      const compact = W < 430;
-      g.font = (compact ? 12 : 14) + 'px "Share Tech Mono", monospace';
+      const compact = W < 560;
+      g.font = (compact ? 12 : 14) + 'px Orbitron, sans-serif';
       g.textBaseline = "middle";
       g.textAlign = "left";
       g.fillStyle = SIG; g.fillRect(12, 13, 6, 14);
       g.fillStyle = fg;
-      g.fillText(compact ? "GRAV " + (pl.gd > 0 ? "↓" : "↑") : "GRAVITY " + (pl.gd > 0 ? "↓ FLOOR" : "↑ CEILING"), 24, 20);
+      g.fillText(compact ? "G " + (pl.gd > 0 ? "↓" : "↑") : "GRAVITY " + (pl.gd > 0 ? "↓ FLOOR" : "↑ CEILING"), 24, 20);
       // Shield charge, one pip per cube.
-      const px = compact ? 74 : 196, step = compact ? 7 : 11;
+      const px = compact ? 56 : 200, step = compact ? 7 : 11;
       for (let i = 0; i < CHARGE; i++) {
         g.globalAlpha = shield || i < charge ? 1 : .22; g.fillStyle = shield || i < charge ? SIG : fg;
         g.fillRect(px + i * step, 15, step - 3, 10);
@@ -561,7 +561,7 @@
       if (!compact) g.fillText(shield ? "SHIELD READY" : "SHIELD", px + CHARGE * step + 8, 20);
       g.textAlign = "right";
       const showScore = !(flashT > 0 && Math.floor(flashT * 10) % 2 === 0);
-      const bestOffset = compact ? 64 : 104;
+      const bestOffset = compact ? 66 : 104;
       g.globalAlpha = .62; g.fillText("BEST " + pad(hi), W - bestOffset, 20); g.globalAlpha = 1;
       if (showScore) { g.fillStyle = inv > .5 ? fg : SIG; g.fillText(pad(score), W - 12, 20); }
 
@@ -576,7 +576,7 @@
         const tx = compact ? Math.round(W * .62) : W / 2;
         g.font = (compact ? '900 13px' : '900 18px') + ' Orbitron, sans-serif';
         g.fillText(coarse ? "tap to run" : compact ? "press space" : "press space to run", tx, cy - 10);
-        g.font = '12px "Share Tech Mono", monospace'; g.globalAlpha = .72;
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .72;
         const hint = coarse
           ? (compact ? "hold: higher · left side: flip" : "hold to jump higher · tap the left side to flip gravity")
           : (compact ? "hold ↑: higher · ↓: flip" : "hold ↑ to jump higher · ↓ flips gravity · 10 cubes make a shield");
@@ -585,11 +585,11 @@
         if (coarse) { g.globalAlpha = .25; g.fillRect(W * .35, ceilY + 6, 1, groundY - ceilY - 12); g.globalAlpha = 1; }
       } else if (st === "dead" && hitT <= 0) {
         g.font = '900 22px Orbitron, sans-serif'; g.fillText(best ? "new best" : "segfault", W / 2, cy - 20);
-        g.font = '14px "Share Tech Mono", monospace'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, cy + 5);
-        g.font = '12px "Share Tech Mono", monospace'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : "space to retry", W / 2, cy + 26); g.globalAlpha = 1;
+        g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, cy + 5);
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : "space to retry", W / 2, cy + 26); g.globalAlpha = 1;
       } else if (st === "paused") {
         g.font = '900 18px Orbitron, sans-serif'; g.fillText("paused", W / 2, cy - 8);
-        g.font = '12px "Share Tech Mono", monospace'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 14); g.globalAlpha = 1;
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 14); g.globalAlpha = 1;
       }
     }
 

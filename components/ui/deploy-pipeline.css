@@ -23,7 +23,7 @@ body:not(.ready) #site #work{display:none}
   background:var(--halftone);
   clip-path:polygon(0 21%,70% 0,100% 23%,100% 82%,16% 100%,0 61%)}
 .pipeline .ik-grid{display:none}
-.pipeline .ik-cap{font:12px/1.4 var(--mono);letter-spacing:.02em;margin:0 6%}
+.pipeline .ik-cap{font:12px/1.4 var(--small);letter-spacing:.02em;margin:0 6%}
 .pipeline .ik-cap-hi{color:#132ab4}
 .pipeline .stage-label{font-size:6.7px}
 .pipeline .back-label{font-size:7px}

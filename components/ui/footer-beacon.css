@@ -16,7 +16,7 @@
   --ik-weight-edge:1.5;
   --ik-weight-crease:1;
   --ik-weight-fine:.75;
-  --ik-mono:var(--mono);
+  --ik-mono:var(--small);
   --ik-glow:var(--signal);
   --ik-glow-strength:1;
   --ik-glow-size:6;
@@ -42,7 +42,7 @@
 
 .footer-beacon .ik-grid{display:none}
 .footer-beacon .ik-cap{
-  font:12px/1.4 var(--mono);
+  font:12px/1.4 var(--small);
   letter-spacing:.04em;
   color:rgba(218,216,208,.72);
   margin:0 2%;
@@ -69,7 +69,7 @@
 }
 .footer-beacon .coord-label{
   fill:rgba(218,216,208,.82);
-  font:500 5.6px/1 var(--mono);
+  font:500 5.6px/1 var(--small);
   letter-spacing:.08em;
 }
 
@@ -101,7 +101,7 @@
 
 .footer-beacon .ik-callout-line{stroke:rgba(218,216,208,.62)}
 .footer-beacon .ik-callout-dot{fill:var(--signal)}
-.footer-beacon .ik-callout-text{fill:#fffdf3;font:500 5.8px/1 var(--mono);letter-spacing:.06em}
+.footer-beacon .ik-callout-text{fill:#fffdf3;font:500 5.8px/1 var(--small);letter-spacing:.06em}
 
 @keyframes fb-pip{to{opacity:.22}}
 @keyframes fb-radar{

@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Orbitron for small text too
+- **Choice:** Orbitron 700 for labels and small numbers, Arial for sentences, Fraunces for the slogan.
+- **Alternatives:** adding the Share Tech Mono package, which the owner found dull.
+- **Reason:** it matches the splash and was already installed. It is wide, so sentences stay in Arial.
+
 ## 2026-12-25 - Own click impact instead of React Bits ClickSpark
 - **Choice:** a small component that draws a miniature of the site's impact frame.
 - **Alternatives:** ClickSpark, which draws plain sparks and has to wrap the whole page in one React tree.
