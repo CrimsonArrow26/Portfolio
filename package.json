@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@fontsource/bungee": "^5.3.1",
     "@fontsource/fraunces": "^5.3.2",
     "@fontsource/orbitron": "^5.3.1",
     "esbuild": "^0.28.2",

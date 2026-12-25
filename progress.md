@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 11:40 - Bungee for titles and numbers
+- **Asked:** Use Bungee only where it suits, like numbers and titles.
+- **Changed:** Added `@fontsource/bungee`, embedded by `build.cjs`. `splash.template.html` and `github-activity.css` use it through a new `--title` token. The Recognition label no longer breaks onto two lines on phones.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Seven sections viewed at 1280 and 375, with no overflow.
+- **Next:** Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 11:38 - Blue View in 3D button
 - **Asked:** Give the View in 3D button a blue background like the Contact button.
 - **Changed:** `components/ui/github-activity.css`: blue fill, black hard shadow and dots behind it. Hover and focus swap to black with a blue shadow.

@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Bungee for titles and numbers
+- **Choice:** Bungee for section, project and role titles and the Analytics numbers. Orbitron stays for the name, splash, menu, buttons, labels and archive list.
+- **Alternatives:** Tektur everywhere, Dela Gothic One, or keeping Orbitron.
+- **Reason:** the owner wanted a bold font and picked Bungee for the places that suit it. It only has capitals, so it is kept off small text.
+
 ## 2026-12-25 - Orbitron for small text too
 - **Choice:** Orbitron 700 for labels and small numbers, Arial for sentences, Fraunces for the slogan.
 - **Alternatives:** adding the Share Tech Mono package, which the owner found dull.
