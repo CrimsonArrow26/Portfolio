@@ -32,7 +32,7 @@ html:has(.cf[open]){overflow:hidden}
 .cf-field textarea{resize:vertical;min-height:96px}
 .cf-field ::placeholder{color:#5c5a54;opacity:1}
 .cf-field [aria-invalid]{border-color:var(--signal);box-shadow:4px 4px 0 var(--signal)}
-.cf :is(input[type=text],input[type=email],textarea,button):focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.cf :is(input[type=text],input[type=email],textarea,button,a):focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .cf p{margin:0}
 .cf .cf-error{color:#102ac7;font-weight:700;font-size:15px}
 .cf .cf-web{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
@@ -41,6 +41,13 @@ html:has(.cf[open]){overflow:hidden}
   background:#d6dbff;box-shadow:4px 4px 0 var(--ink);font-size:15px}
 .cf-address{font-weight:700;overflow-wrap:anywhere;user-select:all}
 .cf-failed button{min-height:44px;padding:0 14px;box-shadow:3px 3px 0 var(--ink)}
+.cf-ways{display:flex;flex-direction:column;gap:14px;padding-right:4px}
+.cf-ways .cf-address{display:block;font-size:18px}
+.cf-ways :is(button,a){display:grid;place-items:center;min-height:48px;padding:0 14px;border:2px solid var(--ink);background:#fffdf3;
+  color:var(--ink);box-shadow:4px 4px 0 var(--ink);font:400 15px/1.2 var(--title);text-align:center}
+.cf-ways button{background:var(--ink);color:#fffdf3;box-shadow:4px 4px 0 var(--signal)}
+.cf-ways :is(button,a):hover{background:var(--signal);color:#fffdf3;box-shadow:4px 4px 0 var(--ink)}
+.cf-ways :is(button,a):active{transform:translate(2px,2px)}
 .cf .cf-send{min-height:48px;margin-right:4px;padding:0 18px;background:var(--ink);color:#fffdf3;box-shadow:4px 4px 0 var(--signal)}
 .cf .cf-send:hover{background:var(--signal);box-shadow:4px 4px 0 var(--ink)}
 .cf .cf-send:active{transform:translate(2px,2px)}
@@ -50,7 +57,7 @@ html:has(.cf[open]){overflow:hidden}
 /* The drawn cursor sits under the dialog's top layer, so the dialog uses the ordinary pointer. */
 body:has(.cf[open]) #cursor{visibility:hidden}
 .has-cursor .cf,.has-cursor .cf *,.has-cursor .cf::backdrop{cursor:auto!important}
-.has-cursor .cf :is(button,.cf-kinds input){cursor:pointer!important}
+.has-cursor .cf :is(button,a,.cf-kinds input){cursor:pointer!important}
 .has-cursor .cf :is(input[type=text],input[type=email],textarea){cursor:text!important}
 /* On a phone the dialog hangs from the top of what the keyboard leaves visible. */
 @media (max-width:767.98px),(max-height:600px){

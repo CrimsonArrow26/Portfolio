@@ -1,8 +1,10 @@
 import {type FocusEvent,type FormEvent,type MouseEvent,useEffect,useRef,useState} from 'react'
+import {flushSync} from 'react-dom'
 import './contact-form.css'
 
-// The mail links open this form, but only once the Sheet says its script can take messages.
-// Until then, or if it cannot be reached, they stay ordinary mail links.
+// Every mail link opens this dialog, because a mail link does nothing on a device without a mail app
+// and a page cannot tell. It shows the form once the Sheet says its script can take messages.
+// Until then, or if it cannot be reached, it shows other ways to write.
 type Kind='message'|'endorsement'
 type Fields={name:string,email:string,role:string,text:string}
 type Name=keyof Fields
@@ -36,6 +38,7 @@ export default function ContactForm() {
   const [refusal,setRefusal]=useState('')
   const [address,setAddress]=useState('')
   const [copied,setCopied]=useState('')
+  const [ways,setWays]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null), done=useRef<HTMLButtonElement>(null)
   const opener=useRef<HTMLElement|null>(null), busy=useRef(false), dirty=useRef(new Set<Name>()), pressed=useRef(false)
   const state=useRef(status)
@@ -44,29 +47,34 @@ export default function ContactForm() {
   started.current=Object.values(fields).some(Boolean)
 
   useEffect(()=>{
-    let gone=false, idle=0
+    let takes=false, idle=0
     function open(e:globalThis.MouseEvent) {
       const link=(e.target as Element).closest?.<HTMLAnchorElement>('a[href^="mailto:"]')
       const box=dialog.current
-      if(!link || !box || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      // The dialog's own mail link is let through.
+      if(!link || !box || box.contains(link) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()
       opener.current=link
-      setAddress(decodeURIComponent(link.href.slice(7).split('?')[0]))
-      setCopied('')
-      if(state.current!=='sending') {
-        if('endorse' in link.dataset) setKind('endorsement')
-        else if(!started.current) setKind('message')
-        setStatus('idle');setRefusal('');setErrors({});dirty.current.clear()}
+      const endorse='endorse' in link.dataset
+      // Drawn at once, so the right thing is there to focus. An answer that comes later waits for the next opening.
+      flushSync(()=>{
+        setAddress(decodeURIComponent(link.href.slice(7).split('?')[0]))
+        setCopied('')
+        if(state.current!=='sending') {
+          setWays(!takes && !endorse)
+          if(endorse) setKind('endorsement')
+          else if(!started.current) setKind('message')
+          setStatus('idle');setRefusal('');setErrors({});dirty.current.clear()}
+      })
       if(!box.open) box.showModal()
       // Straight to typing with a mouse; on touch the keyboard waits until a field is tapped.
-      box.querySelector<HTMLElement>(matchMedia('(pointer:fine)').matches ? '[name=name]' : '[name=kind]:checked')?.focus()
+      box.querySelector<HTMLElement>(matchMedia('(pointer:fine)').matches ? '.cf-ways button,[name=name]' : '.cf-ways button,[name=kind]:checked')?.focus()
     }
+    document.addEventListener('click',open)
     const ask=()=>{
       const sheet=sheetUrl()
       if(!sheet) return
-      fetch(sheet+'?views=1').then(r=>r.json()).then(got=>{
-        if(!gone && got.forms===true) document.addEventListener('click',open)
-      }).catch(()=>{})
+      fetch(sheet+'?views=1').then(r=>r.json()).then(got=>{takes=got.forms===true}).catch(()=>{})
     }
     const soon=()=>{idle=typeof window.requestIdleCallback==='function' ? requestIdleCallback(ask,{timeout:2000}) : window.setTimeout(ask,200)}
     if(document.body.classList.contains('ready')) soon()
@@ -81,7 +89,6 @@ export default function ContactForm() {
     const fit=()=>{box.style.setProperty('--cf-view',view!.height+'px');box.style.setProperty('--cf-top',view!.offsetTop+'px')}
     if(view) {fit();view.addEventListener('resize',fit);view.addEventListener('scroll',fit)}
     return ()=>{
-      gone=true
       window.cancelIdleCallback?.(idle)
       removeEventListener('splash:done',soon)
       document.removeEventListener('click',open)
@@ -162,18 +169,29 @@ export default function ContactForm() {
   }
 
   const endorsing=kind==='endorsement'
+  const copyAddress=<>
+    <button type="button" onClick={copy}>{copied==='Copied' ? 'Copied' : 'Copy address'}</button>
+    <p role="status" className={copied==='Copied' || !copied ? 'gh-sr' : undefined}>{copied}</p>
+  </>
   return <dialog ref={dialog} className="cf" aria-labelledby="cf-title"
     onClose={()=>opener.current?.focus({preventScroll:true})}
     onPointerDown={e=>{pressed.current=outside(e)}}
     onClick={e=>{if(pressed.current && outside(e)) close()}}>
     <div className="cf-head">
-      <h2 id="cf-title">{kind==='endorsement' ? 'Write an endorsement' : 'Send me a message'}</h2>
+      <h2 id="cf-title">{ways ? 'Email me' : endorsing ? 'Write an endorsement' : 'Send me a message'}</h2>
       <button type="button" className="cf-close" aria-label="Close" onClick={close}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
       </button>
     </div>
     <div className="cf-body">
-      {status==='sent' ? <div className="cf-done">
+      {ways ? <div className="cf-ways">
+        <p>My address is <span className="cf-address">{address}</span></p>
+        {copyAddress}
+        <a href={'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(address)} target="_blank" rel="noopener">
+          Open in Gmail<span className="gh-sr"> (new tab)</span></a>
+        <a href={'mailto:'+address}>Open mail app</a>
+        <p>If the mail app does not open, this device has none set up. Copy the address or use Gmail instead.</p>
+      </div> : status==='sent' ? <div className="cf-done">
         <p role="status">{endorsing ? 'Endorsement sent. Thank you. I\'ll show it here once I\'ve approved it.' : 'Message sent. Thank you.'}</p>
         <button type="button" ref={done} className="cf-send" onClick={close}>Close</button>
       </div> : <form noValidate onSubmit={send}>
@@ -194,8 +212,7 @@ export default function ContactForm() {
         {status==='failed' && <div className="cf-failed" role="alert">
           <p><strong>Your {kind} was not sent.</strong> {refusal || 'Your words are still here.'}</p>
           <p>You can also email <span className="cf-address">{address}</span></p>
-          <button type="button" onClick={copy}>{copied==='Copied' ? 'Copied' : 'Copy address'}</button>
-          {copied && copied!=='Copied' && <p>{copied}</p>}
+          {copyAddress}
         </div>}
         <button className="cf-send" aria-disabled={status==='sending'}>
           {status==='sending' ? 'Sending '+kind+'…' : status==='failed' ? 'Try again' : 'Send '+kind}

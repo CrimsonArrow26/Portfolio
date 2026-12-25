@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Mail links always open the contact dialog
+- **Choice:** the dialog opens at every click and offers copying the address, Gmail or the mail app when the Sheet takes no messages.
+- **Alternatives:** leaving plain mail links until the Sheet script is updated, or sending everyone to Gmail.
+- **Reason:** a page cannot tell that a mail link did nothing, so the visitor needs to see ways that work. Not everyone uses Gmail.
+
 ## 2026-12-25 - Reduced motion stays the visitor's choice
 - **Choice:** the device's setting is followed, with a button on the first screen to turn animations on. The choice is remembered.
 - **Alternatives:** forcing animations on for everyone, as a reviewer suggested.

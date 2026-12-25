@@ -168,3 +168,6 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:01 **logo** took the turn: set the navbar PY in Bungee (brand rules, one check in verify.cjs)
 - 2026-12-25 14:01 **logo** owner asked mid-task: commit after each turn or valid change; one more agent for impact-frame and particle sound effects with a sound on/off button (coordinator to start it)
 - 2026-12-25 14:04 **logo** changed splash.template.html (brand in Bungee), verify.cjs (face/baseline check), progress.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:04 **logo** released the turn: committed and pushed 179b6d0
+- 2026-12-25 14:04 **mail** took the turn: mail links always open the dialog; ways to write when the Sheet takes no messages
+- 2026-12-25 14:06 **mail** changed components/ui/contact-form.tsx and .css (mail links always open the dialog; copy, Gmail and mail app when the Sheet takes no messages), verify-contact.cjs (new checks), progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed

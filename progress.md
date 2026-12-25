@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:06 - Mail links work for every visitor
+- **Asked:** Find out why the mail links do nothing, and make contact work.
+- **Changed:** `components/ui/contact-form.tsx` and `.css`: every mail link now opens the contact dialog. While the Sheet script cannot take messages, or cannot be reached, it shows the address with Copy address, Open in Gmail and Open mail app; otherwise it shows the form as before. An answer that arrives late waits for the next opening. `verify-contact.cjs`: checks for the old script, a dead network, a late answer and no JavaScript replace the check that mail links are left alone. Rebuilt `py-splash-v5.html`.
+- **Checked:** Before the change, nothing on the page blocked the four mail links; the owner's Windows hands them to Brave. Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. Viewed at 1280, 1024, 768 and 375. The Gmail address was checked, but no mail was written or sent with it.
+- **Problems:** Without JavaScript the Contact link in the menu is hidden, as before; the other three mail links show and work.
+- **Next:** Owner to update the Sheet script so the form appears.
+
 ## 2026-12-25 14:04 - Navbar initials in Bungee
 - **Asked:** Use Bungee for the PY logo in the navbar.
 - **Changed:** `splash.template.html`: the navbar `.brand` uses `var(--title)` at weight 400; gap, letter spacing and the blue square's bottom margin retuned so the square sits on the letters' baseline. `verify.cjs`: checks the face, weight and baseline. Rebuilt `py-splash-v5.html`. The hero initials and splash are unchanged.

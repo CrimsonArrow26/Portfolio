@@ -8,7 +8,7 @@ const site = 'http://portfolio.test/', sheet = 'https://sheet.test/exec', shots 
 const html = readFileSync(resolve(__dirname, process.argv[2] || 'py-splash-v5.html'), 'utf8').replace(/data-scores="[^"]*"/, `data-scores="${sheet}"`)
 const cors = {'access-control-allow-origin': '*'}
 
-async function start(browser, width, {height = 760, motion = 'reduce', forms = true} = {}) {
+async function start(browser, width, {height = 760, motion = 'reduce', forms = true, views} = {}) {
   const page = await browser.newPage({viewport: {width, height}, reducedMotion: motion})
   page.setDefaultTimeout(20000)
   const state = {page, posts: [], errors: [], answer: () => ({sent: true}), reads: 0}
@@ -20,6 +20,7 @@ async function start(browser, width, {height = 760, motion = 'reduce', forms = t
     if (!body) {
       state.reads++
       const url = request.url()
+      if (views && url.includes('views')) return views(route)
       return route.fulfill({headers: cors, json: url.includes('views') ? {views: 5, ...(forms && {forms: true})} : url.includes('endorsements') ? {endorsements: []} : {scores: []}})
     }
     state.posts.push({body: JSON.parse(body), type: request.headers()['content-type']})
@@ -227,16 +228,104 @@ async function pointer(browser) {
   console.log('Passed wheel and pointer')
 }
 
-// An older script answers without forms:true, so the mail links stay mail links.
-async function old(browser) {
-  const s = await start(browser, 1280, {forms: false}), {page} = s
+// Without a script that takes messages, every mail link shows the ways to write that work without it.
+async function ways(browser, width, label, options) {
+  const s = await start(browser, width, options), {page} = s
   assert(s.reads > 0)
-  await page.locator('a.mail').click()
+  const links = page.locator('a[href^="mailto:"]'), total = await links.count()
+  let opened = 0
+  for (let i = 0; i < total; i++) {
+    const link = links.nth(i)
+    if (!await link.isVisible()) continue
+    if (i % 2) await link.click()
+    else { await link.focus(); await page.keyboard.press('Enter') }
+    assert(await isOpen(page), label + ': link ' + i + ' did nothing')
+    assert.equal(await page.evaluate(() => window.taken), true)
+    assert.equal(await page.locator('.cf form').count(), 0)
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Copy address')
+    await page.keyboard.press('Escape')
+    assert(await link.evaluate(el => el === document.activeElement), 'focus did not return to link ' + i)
+    opened++
+  }
+  assert(opened >= 3, 'only ' + opened + ' visible mail links')
+  const link = page.locator('a.mail'), address = await link.evaluate(el => el.href.slice(7))
+  await link.click({modifiers: ['Control']})
   assert.equal(await page.evaluate(() => window.taken), false)
   assert(!await isOpen(page))
+  for (const other of page.context().pages()) if (other !== page) await other.close()
+
+  await link.click()
+  await fits(page, 'the ways to write')
+  assert.equal(await page.locator('#cf-title').textContent(), 'Email me')
+  assert.equal(await page.locator('.cf-address').textContent(), address)
+  await shot(page, label + '-' + width)
+  const gmail = page.getByRole('link', {name: 'Open in Gmail (new tab)'}), app = page.getByRole('link', {name: 'Open mail app'})
+  const to = new URL(await gmail.getAttribute('href'))
+  assert.equal(to.origin + to.pathname, 'https://mail.google.com/mail/')
+  assert.deepEqual([to.searchParams.get('view'), to.searchParams.get('to')], ['cm', address])
+  assert.deepEqual(await gmail.evaluate(el => [el.target, el.rel]), ['_blank', 'noopener'])
+  // The dialog's own mail link is the browser's to open.
+  assert.equal(await app.getAttribute('href'), 'mailto:' + address)
+  await app.click()
+  assert.equal(await page.evaluate(() => window.taken), false)
+  assert(await isOpen(page))
+  // Tab goes from copying to Gmail to the mail app and stays in the dialog.
+  await page.locator('.cf-ways button').focus()
+  await page.keyboard.press('Tab')
+  assert(await gmail.evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Tab')
+  assert(await app.evaluate(el => el === document.activeElement))
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab')
+    assert(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('dialog.cf')), 'focus left the dialog')
+  }
+  // Copying says so, and says what to do when the browser refuses.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {writeText: async text => { window.wrote = text }}}) })
+  await page.getByRole('button', {name: 'Copy address'}).click()
+  await page.getByRole('button', {name: 'Copied'}).waitFor()
+  assert.equal(await page.evaluate(() => window.wrote), address)
+  assert.equal(await page.locator('.cf-ways [role=status]').textContent(), 'Copied')
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('refused') } })
+  await page.getByRole('button', {name: 'Copied'}).click()
+  await page.getByText('Select the address to copy it').waitFor()
+  await fits(page, 'the ways to write after copying')
+  await page.setViewportSize({width, height: 300})
+  await page.waitForTimeout(300)
+  await fits(page, 'the ways to write on a short screen')
+  await page.keyboard.press('Escape')
   assert.equal(s.posts.length, 0)
+  assert.deepEqual(s.errors, [])
   await page.close()
-  console.log('Passed old script: mail links left alone')
+  console.log('Passed ways to write,', label, width, `(${opened} of ${total} mail links visible)`)
+}
+
+// A slow answer never swaps what a visitor is looking at; the form shows at the next opening.
+async function late(browser) {
+  let answer
+  const s = await start(browser, 1280, {views: route => { answer = () => route.fulfill({headers: cors, json: {views: 5, forms: true}}) }}), {page} = s
+  await page.locator('a.mail').click()
+  assert.equal(await page.locator('.cf-ways').count(), 1)
+  await answer()
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.cf-ways').count(), 1, 'the dialog changed while open')
+  await page.keyboard.press('Escape')
+  await page.locator('a.mail').click()
+  assert.equal(await page.locator('.cf form').count(), 1)
+  assert(await page.locator('#cf-name').evaluate(el => el === document.activeElement))
+  assert.deepEqual(s.errors, [])
+  await page.close()
+  console.log('Passed late answer')
+}
+
+// Without JavaScript every mail link is still an ordinary mail link.
+async function plain(browser) {
+  const context = await browser.newContext({javaScriptEnabled: false}), page = await context.newPage()
+  await page.route('**/*', route => route.request().url() === site ? route.fulfill({contentType: 'text/html', body: html}) : route.abort())
+  await page.goto(site)
+  const links = await page.locator('a[href^="mailto:"]').evaluateAll(all => all.map(el => el.getAttribute('href')))
+  assert(links.length >= 3 && links.every(href => /^mailto:[^@\s]+@[^@\s]+$/.test(href)))
+  await context.close()
+  console.log('Passed mail links without JavaScript')
 }
 
 // Endorsements on a page of their own, at the end of a two column grid like #analytics. The quotes are made up here.
@@ -295,7 +384,10 @@ async function run() {
   const browser = await chromium.launch({channel: 'chrome'})
   try {
     await Promise.all([1280, 375].map(width => verify(browser, width)))
-    await old(browser)
+    await Promise.all([1280, 375].map(width => ways(browser, width, 'old script', {forms: false})))
+    await ways(browser, 1280, 'dead network', {views: route => route.abort()})
+    await late(browser)
+    await plain(browser)
     await pointer(browser)
     for (const width of [1280, 375]) await quotes(browser, width)
   } finally { await browser.close() }
