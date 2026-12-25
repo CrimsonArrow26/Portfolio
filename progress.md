@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:11 - Resume button, waiting for its file
+- **Asked:** A Resume button in the navbar that downloads the resume. The owner will send a newer PDF and does not want an older one published.
+- **Changed:** `splash.template.html`: a cream Resume button beside Contact, and inside the opened menu below 520px. With it in the bar the links sit closer together, so the full menu still fits from 1200px. `build.cjs`: leaves the button out until `public/Prathamesh-Yewale-Resume.pdf` exists. `dev.cjs` serves PDFs. `cursor.tsx` and `reveal.jsx`: the cursor outline and the moving arrow work on it. `verify.cjs`: builds the bar with and without the file, checks both at 12 widths from 320 to 1920, and downloads a stand-in file.
+- **Checked:** Type check, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. `verify.cjs` and `verify-contact.cjs` also passed on a page built with the button. Without the file the bar measures the same as before. Viewed from 320 to 1920.
+- **Problems:** The button is not on the live site yet, because there is no file. A preview server started before this change does not serve PDFs until it is restarted.
+- **Next:** Owner to send the PDF. Save it as `public/Prathamesh-Yewale-Resume.pdf` (exact name), run `npm run build` and the checks, commit both files and push. Anyone can open it, so check it for a phone number first.
+
 ## 2026-12-25 14:06 - Mail links work for every visitor
 - **Asked:** Find out why the mail links do nothing, and make contact work.
 - **Changed:** `components/ui/contact-form.tsx` and `.css`: every mail link now opens the contact dialog. While the Sheet script cannot take messages, or cannot be reached, it shows the address with Copy address, Open in Gmail and Open mail app; otherwise it shows the form as before. An answer that arrives late waits for the next opening. `verify-contact.cjs`: checks for the old script, a dead network, a late answer and no JavaScript replace the check that mail links are left alone. Rebuilt `py-splash-v5.html`.

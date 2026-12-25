@@ -67,11 +67,12 @@ window.addEventListener('splash:done', () => {
     const item = control.querySelector(control.matches('.project-row') ? 'strong' : 'svg')
     const move = control.matches('.project-row') ? 'translateX(8px)'
       : control.matches('#replay') ? 'translateX(-4px)'
+      : control.matches('.resume') ? 'translateY(3px)'
       : 'translate(3px, -3px)'
     animate(item, {transform: move}, kick)
     return () => { animate(item, {transform: 'translate(0px, 0px)'}, exit) }
   }
-  const nudged = '.contact, #replay, .out, .project-row'
+  const nudged = '.contact, .resume, #replay, .out, .project-row'
   hover(nudged, nudge)
   // Keyboard focus moves the same parts as the mouse.
   document.querySelectorAll(nudged).forEach(control => control.addEventListener('focus', () => {

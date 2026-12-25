@@ -1,12 +1,16 @@
 const assert = require('node:assert/strict')
 const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
-const {readFileSync} = require('node:fs')
+const {readFileSync, existsSync, unlinkSync} = require('node:fs')
+const {tmpdir} = require('node:os')
+const {execFileSync} = require('node:child_process')
 const {chromium} = require('playwright-core')
 // The icons sit in public/ and are served from the top of the live site, so an opened file cannot find them.
 const published = message => require('node:fs').existsSync(resolve(__dirname, 'public', message.location().url.split('/').pop() || '-'))
 const url = pathToFileURL(resolve(__dirname, 'py-splash-v5.html')).href
 const html = readFileSync(resolve(__dirname, 'py-splash-v5.html'), 'utf8')
+const RESUME = 'Prathamesh-Yewale-Resume.pdf'
+assert.equal(html.includes('<a class="resume"'), existsSync(resolve(__dirname, 'public', RESUME)), 'The Resume button must show only with its file: run npm run build')
 
 async function verify(browser, width, reducedMotion) {
   const page = await browser.newPage({viewport:{width,height:810}, reducedMotion})
@@ -416,10 +420,65 @@ async function verify(browser, width, reducedMotion) {
   console.log('Passed', width, reducedMotion)
 }
 
+// build.cjs shows the Resume button only while its file is in public/. Both bars are built here, whichever one is live.
+async function verifyResume(browser, there) {
+  const built = resolve(tmpdir(), `py-resume-${there}-${process.pid}.html`)
+  execFileSync(process.execPath, ['build.cjs'], {cwd: __dirname, env: {...process.env, RESUME: there ? 'package.json' : 'no-such-file.pdf', OUT: built}})
+  const body = readFileSync(built, 'utf8').replace(/data-scores="[^"]*"/, 'data-scores=""')
+  unlinkSync(built)
+  const page = await browser.newPage({viewport: {width: 1280, height: 810}, reducedMotion: 'reduce'})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => {
+    const {hostname, pathname} = new URL(route.request().url())
+    if (hostname !== 'portfolio.test') return route.abort()
+    if (pathname === '/') return route.fulfill({contentType: 'text/html', body})
+    return pathname === '/' + RESUME ? route.fulfill({contentType: 'application/pdf', body: '%PDF-1.4 test'}) : route.fulfill({status: 404})
+  })
+  await page.goto('http://portfolio.test/')
+  await page.waitForFunction(() => document.body.classList.contains('ready'))
+  await page.waitForSelector('nav.bar')
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.locator('.resume').count(), there ? 2 : 0)
+  const download = async () => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('.resume:visible')])
+    assert.equal(file.suggestedFilename(), RESUME)
+    assert.equal(await page.locator('.links [aria-current]').getAttribute('href'), '#home')
+  }
+  for (const width of [1920, 1440, 1366, 1280, 1200, 1199, 1024, 768, 520, 519, 375, 320]) {
+    await page.setViewportSize({width, height: 568})
+    const bar = await page.evaluate(() => {
+      const edge = document.querySelector('nav.bar').getBoundingClientRect()
+      const items = [...document.querySelectorAll('.bar a, .bar button')].filter(el => el.getClientRects().length)
+        .map(el => ({name: el.textContent.trim(), box: el.getBoundingClientRect()})).sort((a, b) => a.box.left - b.box.left)
+      return {names: items.map(item => item.name).join(' '), low: items.filter(({box}) => box.height < 43.5).length,
+        clash: items.filter(({box}, i) => box.right > (items[i + 1]?.box.left ?? edge.right + 1) || box.left < edge.left - 1).map(item => item.name),
+        wide: document.documentElement.scrollWidth > document.documentElement.clientWidth}
+    })
+    const full = width >= 1200, beside = there && width >= 520
+    assert.deepEqual(bar, {names: 'PY ' + (full ? 'Home Work Archive Experience Analytics Recognition Leadership About ' : '') +
+      (beside ? 'Resume ' : '') + 'Contact' + (full ? '' : ' Menu'), low: 0, clash: [], wide: false}, `bar at ${width}, resume ${there}`)
+    if (there && width === 1280) await download()
+    if (width >= 520) continue
+    await page.click('#menu')
+    assert.equal(await page.locator('.links a[href^="#"]:visible').count(), 8)
+    assert.equal(await page.locator('.links .resume:visible').count(), there ? 1 : 0)
+    if (there) {
+      assert(await page.locator('.links .resume').evaluate(el => el.getBoundingClientRect().bottom < innerHeight), 'Resume is below the screen at ' + width)
+      await download()
+    } else await page.keyboard.press('Escape')
+    assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'false')
+  }
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log('Passed the bar', there ? 'with' : 'without', 'a resume')
+}
+
 async function run() {
   const browser = await chromium.launch({channel:'chrome'})
   try {
     await Promise.all([verify(browser, 1280, 'no-preference'), verify(browser, 375, 'reduce')])
+    await Promise.all([verifyResume(browser, true), verifyResume(browser, false)])
   } finally {
     await browser.close()
   }

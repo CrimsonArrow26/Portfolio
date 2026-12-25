@@ -6,7 +6,7 @@ const FINE='(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-pref
 const TARGET='a,button,[role=button]:not([aria-disabled=true])'
 const NATIVE='input,textarea,select,[contenteditable],.game'
 const WORD='.bar a,.bar button,#replay,.out,.project-row,.ac-list a,#py-footer a,#py-footer button'
-const FILLED='.brand,.contact,[aria-current],.mail,.copy-mail,.top'
+const FILLED='.brand,.contact,.resume,[aria-current],.mail,.copy-mail,.top'
 const SIZE=32
 const SPRING={stiffness:700,damping:38,mass:.7}
 const SNAP={type:'spring',stiffness:600,damping:24} as const

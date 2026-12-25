@@ -171,3 +171,7 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:04 **logo** released the turn: committed and pushed 179b6d0
 - 2026-12-25 14:04 **mail** took the turn: mail links always open the dialog; ways to write when the Sheet takes no messages
 - 2026-12-25 14:06 **mail** changed components/ui/contact-form.tsx and .css (mail links always open the dialog; copy, Gmail and mail app when the Sheet takes no messages), verify-contact.cjs (new checks), progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:06 **mail** released the turn: committed and pushed 9b7420e
+- 2026-12-25 14:06 **resume** took the turn: add the Resume button (hidden until its PDF is in public/), build/dev/cursor/nudge support and checks
+- 2026-12-25 14:06 **sound** planning: sound.js (Web Audio), #sound button beside .seen, small hooks in journey.js, splash.template.html, click-impact.tsx, archive-cabinet.tsx, footer-runtime.js, new verify-sound.cjs; synthesising and measuring in scratchpad
+- 2026-12-25 14:11 **resume** changed splash.template.html (Resume links and bar CSS), build.cjs (button only while public/Prathamesh-Yewale-Resume.pdf exists; RESUME and OUT for the checks), dev.cjs (.pdf type), cursor.tsx, reveal.jsx (treat it as a button), verify.cjs (both bars, 320 to 1920), progress.md, rebuilt py-splash-v5.html; all checks passed

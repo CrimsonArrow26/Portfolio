@@ -1,7 +1,7 @@
 // Local preview: rebuilds on save, then refreshes the open page.
 const http=require('http'), fs=require('fs'), path=require('path'), os=require('os'), {spawn}=require('child_process')
 const PORT=Number(process.env.PORT)||4173, OUTPUT='py-splash-v5.html'
-const TYPES={'.ico':'image/x-icon','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'}
+const TYPES={'.ico':'image/x-icon','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.pdf':'application/pdf'}
 const pages=new Set()
 const client=`<script>new EventSource('/reload').onmessage=()=>location.reload()</script>`
 
