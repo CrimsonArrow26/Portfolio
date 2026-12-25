@@ -17,6 +17,7 @@ let run=0
 const streak=Math.max(...days.map(d=>run=d[1] ? run+1 : 0))
 const active=days.filter(d=>d[1]).length
 const facts:[value:number,name:string,note:string][]=[
+  [allTime,'total contributions','since '+since],
   [active,'active days',Math.round(active/days.length*100)+'% of the last year'],
   [streak,'day streak','my longest run'],
   [day[1],'in one day','on '+on(day[0],{day:'numeric',month:'long',year:'numeric'})],
@@ -97,7 +98,6 @@ export default function GithubActivity() {
     <h2><Decoded text="Analytics / Proof of work"/></h2>
     <div className="gh-copy">
       <p className="gh-total"><strong><CountUp to={year.count} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in {year.name}</p>
-      <p className="gh-all"><strong><CountUp to={allTime} easing="expo" duration={1.4} delay={.2}/></strong> total contributions since {since}</p>
       <dl className="gh-facts">
         {facts.map(([value,name,note])=><div key={name}><dt><b>{name}</b> {note}</dt><dd><CountUp to={value} easing="expo" duration={1.4} delay={.2}/></dd></div>)}
       </dl>

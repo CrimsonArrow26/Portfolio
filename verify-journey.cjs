@@ -150,7 +150,7 @@ async function textUnderAnchor(page, id, full) {
       let collapsed = false
       for (let el = node.parentElement; el && root.contains(el); el = el.parentElement) {
         const cs = getComputedStyle(el)
-        if (cs.display === 'none') { collapsed = true; break }
+        if (cs.display === 'none' || cs.clip === 'rect(0px, 0px, 0px, 0px)') { collapsed = true; break }   // clip: the copy for screen readers in a rolling number
         if (cs.display !== 'contents' && el.getBoundingClientRect().height < 1) { collapsed = true; break }
       }
       if (collapsed) continue
@@ -165,7 +165,7 @@ async function checkNoTextOverlap(page, id, full = false) {
   assert.ok(state.anchor && state.anchor.width > 0 && state.anchor.height > 0,
     `no anchor box; state ${JSON.stringify(state)}`)
   const hits = await textUnderAnchor(page, id, full)
-  assert.deepEqual(hits, [], `text under the ${state.to} shape (anchor ${JSON.stringify(state.anchor)})`)
+  assert.deepEqual(hits, [], `text under the ${state.to} shape: ${hits.join(" | ")} (anchor ${JSON.stringify(state.anchor)})`)
 }
 
 async function scope(browser, label, options, body) {

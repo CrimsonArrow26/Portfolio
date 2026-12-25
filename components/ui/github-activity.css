@@ -5,8 +5,6 @@
 #site #analytics h2{grid-column:1/-1;width:max-content;max-width:100%}
 #analytics .gh-total{margin:0;font:700 18px/1.4 Arial,sans-serif}
 .gh-total strong{display:block;font:400 clamp(72px,8vw,120px)/1 var(--shade);color:#102ac7}
-#analytics .gh-all{margin:8px 0 0;font:700 15px/1.4 Arial,sans-serif}
-.gh-all strong{margin-right:4px;font:400 28px/1.2 var(--title);color:var(--ink)}
 .gh-facts{margin:20px 0 12px}
 .gh-facts div{position:relative;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:16px;padding:12px 0}
 .gh-facts div::before{content:"";position:absolute;top:0;left:0;width:72%;height:2px;background:var(--ink)}

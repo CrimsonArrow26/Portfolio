@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 12:52 - Shared leaderboard connected, Vercel settings, total contributions as a row
+- **Asked:** Connect the owner's Google Sheet. Deploy on Vercel from GitHub. A divider between this year's and total contributions, with the total in the same style as the three facts below it.
+- **Changed:** `splash.template.html`: `data-scores` holds the Sheet's web app address. New `vercel.json`: builds the page and publishes only it, as `dist/index.html`. `github-activity.tsx` and `.css`: total contributions is the first fact row. `verify-journey.cjs`: names the text it finds under a shape, and skips hidden copies for screen readers.
+- **Checked:** A test score saved through the page into the real Sheet took 4.9 s and loaded back in 2.4 s. The Vercel build command was run here and gave the same page. Type check, `verify.cjs` and `verify-scores.cjs` passed; `verify-journey.cjs` passed 86 twice after the fix. Viewed at 1280 and 375.
+- **Problems:** The occasional "activity clears #analytics text" failure was a false alarm: the check counted the hidden copy that the big number keeps for screen readers while it rolls. Vercel's documentation says a free plan does not deploy a private repo's commits by anyone but the owner, so the bot's daily chart commits would wait for the owner's next push.
+- **Next:** Owner to import the repo in Vercel and delete the "1E5 TEST" row in the Sheet. Settle how the daily chart reaches the live site. Check that a scheduled chart update appears.
+
 ## 2026-12-25 12:29 - Livelier name block, this year and total contributions, Google Sheet leaderboard ready to connect
 - **Asked:** Make the name and save blocks less dull. Show contributions for the current year with the total just below. Use a Google Sheet for the shared leaderboard. Use parallel agents.
 - **Changed:** `splash.template.html`: the name field is a blue block with dots, black shadow and Bungee; the Leaderboard button has an icon; names on the board use Bungee. `footer-runtime.js`: loads and saves scores through the address in `data-scores`, with messages for loading, saving, a passed score and no connection. While that address is empty, scores stay in the browser. New `leaderboard/Code.gs` (script for the Sheet), `leaderboard/test.cjs` and `verify-scores.cjs`. `github-activity.cjs`, `.json`, `.tsx` and `.css`: 654 in 2026 and 866 since 2025; the chart still shows the last year. `verify.cjs` always tests with an empty address, so test runs never reach a real Sheet.
