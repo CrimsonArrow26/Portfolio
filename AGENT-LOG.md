@@ -194,3 +194,6 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:36 **clients** planning: Endorsements slider (replaces the Clients cards once a real quote exists; none written for anyone), preparing in scratchpad, going after sound
 - 2026-12-25 14:37 **sound** took the turn: replace the made sounds with public domain recordings, add archive drawer sounds, button steps aside on phones
 - 2026-12-25 14:41 **sound** changed sound.js (recordings), public/sfx/ (new), archive-cabinet.tsx (drawer sounds), click-impact.tsx (type), splash.template.html (button aside on phones), dev.cjs, vercel.json (folders in public), verify-sound.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:41 **sound** released the turn: committed and pushed 705d225
+- 2026-12-25 14:41 **clients** took the turn: Endorsements slider in place of the Clients cards once a quote exists (endorsements.tsx/.css, verify-contact.cjs)
+- 2026-12-25 14:48 **clients** changed components/ui/endorsements.tsx and .css (Endorsements slider; Clients cards only while there are no quotes), verify-contact.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed. Older flaky check in verify-contact.cjs: 'focus did not return to link 2' with a dead network

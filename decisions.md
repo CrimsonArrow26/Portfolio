@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Endorsements show one at a time, at a fixed height
+- **Choice:** all quotes lie in one cell, so the panel is as high as the tallest. No autoplay. Longer quotes use smaller type.
+- **Alternatives:** a height that follows each quote, a slider package, or the earlier grid of cards.
+- **Reason:** `journey.js` measures the page, so its height must not change with each quote. The owner asked for one large quote at a time.
+
 ## 2026-12-25 - Sound effects are public domain recordings in one file
 - **Choice:** CC0 recordings from BigSoundBank, cut into one MP3 that is downloaded when sound is turned on. Replaces the sounds made with Web Audio.
 - **Alternatives:** keeping the made sounds, a sound library, one file per sound, or free sounds that ask for credit.

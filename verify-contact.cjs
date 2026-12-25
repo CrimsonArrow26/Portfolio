@@ -41,6 +41,8 @@ async function start(browser, width, {height = 760, motion = 'reduce', forms = t
 const box = page => page.locator('dialog.cf')
 const isOpen = page => box(page).evaluate(el => el.open)
 const shot = async (page, name) => { if (shots) await page.screenshot({path: join(shots, name + '.png')}) }
+// How many quotes QUOTES in endorsements.tsx holds. Raise it only for words a client really sent.
+const PASSED_ON = 0
 // Two clients, as facts: whatever the Sheet does, and never as a quotation.
 const clients = async (page, what) => {
   assert.deepEqual(await page.locator('.en-clients li').evaluateAll(all => all.map(li => [...li.children].map(el => el.textContent.trim()).concat(li.querySelector('a').href))), [
@@ -198,7 +200,12 @@ async function verify(browser, width) {
   })
   assert.equal(line.text, 'Worked with me? Write an endorsement')
   assert(line.high <= 48 && line.tap >= 44 && line.plain && line.sizes.every(size => size >= 15 && size <= 17), JSON.stringify(line))
-  await clients(page, 'page ' + width)
+  assert.equal(await page.locator('.en blockquote').count(), PASSED_ON)
+  if (!PASSED_ON) {
+    await clients(page, 'page ' + width)
+    // Neither client has sent any words: each is in the page once, on their card.
+    for (const who of ['Ronit Gadiya', 'Chirag Gadiya']) assert.equal(html.split(who).length, 2, who + ' is in the page more than once')
+  }
   await shot(page, 'clients-' + width)
   await invite.click()
   assert.equal(await send.textContent(), 'Send endorsement')
@@ -351,28 +358,46 @@ async function plain(browser) {
   console.log('Passed mail links without JavaScript')
 }
 
-// Endorsements on a page of their own, at the end of a two column grid like #analytics. The quotes are made up here.
-async function quotes(browser, width) {
-  const out = require('esbuild').buildSync({
+// Endorsements on a page of their own, at the end of a two column grid like #analytics. The quotes and people are made up here.
+async function part(own) {
+  const out = (await require('esbuild').build({
     stdin: {resolveDir: __dirname, loader: 'jsx', contents: `import {createRoot} from 'react-dom/client'
       import Endorsements from './components/ui/endorsements'
       createRoot(document.getElementById('here')).render(<Endorsements/>)`},
     outfile: 'x.js', bundle: true, jsx: 'automatic', write: false, define: {'process.env.NODE_ENV': '"production"'},
-  }).outputFiles
-  const part = ext => out.find(file => file.path.endsWith(ext)).text
-  const theme = readFileSync(resolve(__dirname, 'splash.template.html'), 'utf8').match(/:root\{[\s\S]*?\}/)[0]
-  const body = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${theme}
-    *{box-sizing:border-box}body{margin:0;padding:16px;background:var(--concrete)}${part('.css')}</style>
+    // Stands in for words the owner typed into the code.
+    plugins: [{name: 'own', setup: build => build.onLoad({filter: /endorsements\.tsx$/}, ({path}) => {
+      const code = readFileSync(path, 'utf8'), contents = code.replace(/const QUOTES:Quote\[\]=\[[\s\S]*?\]\r?\n/, () => `const QUOTES:Quote[]=${JSON.stringify(own)}\n`)
+      assert(contents.includes('const QUOTES:Quote[]=' + JSON.stringify(own) + '\n'), 'QUOTES was not found')
+      return {contents, loader: 'tsx'}
+    })}],
+  })).outputFiles
+  const file = ext => out.find(one => one.path.endsWith(ext)).text
+  const template = readFileSync(resolve(__dirname, 'splash.template.html'), 'utf8')
+  // The page's colours and its rules for small links and their arrow.
+  const theme = template.match(/:root\{[\s\S]*?\}/)[0] + template.match(/^ {2}\S*[^\n]*\.out(?: svg)?\{[^\n]*\}/gm).join('')
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${theme}
+    *{box-sizing:border-box}body{margin:0;padding:16px;background:var(--concrete)}.panel p:not(.meta){font:400 18px/1.55 Arial,sans-serif;max-width:56ch;margin:16px 0}${file('.css')}</style>
     <div class="board" data-scores="${sheet}"></div><div style="height:2000px"></div>
-    <div id="here" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:5vw"></div>
-    <script>${part('.js')}</script>`
+    <div id="here" class="panel" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:5vw"></div>
+    <script>${file('.js')}</script>`
+}
+
+async function quotes(browser, width) {
   const list = [
-    {name: 'Test Person', role: 'Made up role', text: 'Pretend words used only by this check.'},
-    {name: '<img src=x onerror=alert(1)>', role: '', text: '<b>not bold</b> ' + 'w'.repeat(200)},
-    {name: 'Third Test', role: 'Another made up role', text: 'Line one\n\nLine two'},
+    {name: 'Test Person', role: 'Made up role', text: '"Pretend words used only by this check."'},
+    {name: '<img src=x onerror=alert(1)>', role: '', text: '<b>not bold</b> ' + 'w'.repeat(200), href: 'javascript:alert(1)'},
+    {name: 'Third Middle Sample', role: 'Another made up role', text: 'Line one\n\nLine two'},
+    {name: 'Long Test', role: 'The longest text the form takes', text: 'Pretend words. '.repeat(134).slice(0, 1999) + '.'},
   ]
-  for (const [label, reply] of [['some', {endorsements: list}], ['none', {endorsements: []}], ['old', {scores: []}], ['down', null]]) {
-    const page = await browser.newPage({viewport: {width, height: 760}})
+  const own = {name: 'Test Person', role: 'Made up project', text: 'Pretend  words used only by this check.', href: 'https://example.com/'}
+  const empty = await part([]), typed = await part([own])
+  for (const [label, body, reply, count] of [
+    ['some', empty, {endorsements: list}, 4], ['one', empty, {endorsements: [list[0]]}, 1], ['none', empty, {endorsements: []}, 0],
+    ['old', empty, {scores: []}, 0], ['down', empty, null, 0],
+    ['typed, script down', typed, null, 1], ['typed, same again', typed, {endorsements: list}, 4],
+  ]) {
+    const page = await browser.newPage({viewport: {width, height: 760}, hasTouch: true, reducedMotion: label === 'some' ? 'reduce' : 'no-preference'})
     const errors = []
     let asked = 0
     page.on('pageerror', error => errors.push(error.message))
@@ -382,27 +407,86 @@ async function quotes(browser, width) {
     await page.goto(site)
     await page.waitForTimeout(300)
     assert.equal(asked, 0, 'asked before its place was near')
-    await clients(page, label + ' before the answer')
-    const before = await page.locator('.en').evaluate(el => el.offsetHeight)
+    if (body === empty) await clients(page, label + ' before the answer')
+    const high = () => page.locator('.en').evaluate(el => el.offsetHeight), before = await high()
     await page.evaluate(() => scrollTo(0, 1e6))
     await page.waitForTimeout(500)
     assert.equal(asked, 1)
-    await clients(page, label)
-    if (label !== 'some') {
-      assert.equal(await page.locator('.en blockquote, #en-title').count(), 0)
-      assert.equal(await page.locator('.en').evaluate(el => el.offsetHeight), before, label + ': the answer moved the page')
-    }
     // The invitation shows only with a script that keeps endorsements.
-    assert.equal(await page.locator('.en-ask').count(), Number(label === 'some' || label === 'none'), label)
-    if (label === 'some') {
-      assert.equal(await page.locator('.en blockquote').count(), 3)
-      assert.equal(await page.locator('.en img, .en b').count(), 0)
-      assert.equal(await page.locator('#en-title').textContent(), 'Endorsements')
-      assert(await page.evaluate(() => Math.abs(document.querySelector('.en').offsetWidth - document.querySelector('#here').offsetWidth) < 2 &&
-        document.documentElement.scrollWidth <= innerWidth), 'endorsements are not full width or overflow')
+    assert.equal(await page.locator('.en-ask').count(), Number(!!reply?.endorsements), label)
+    assert.equal(await page.locator('.en blockquote').count(), count, label)
+    assert.equal(await page.locator('.en h3').textContent(), count ? 'Endorsements' : 'Clients')
+    assert.equal(await page.locator('.en-steps, .en-line').count(), count > 1 ? 2 : 0, label)
+    if (count) assert.equal(await page.locator('.en-clients').count(), 0)
+    else {
+      await clients(page, label)
+      assert.equal(await high(), before, label + ': the answer moved the page')
+    }
+    const on = page.locator('.en-slides figure[data-on]')
+    const shows = async i => {
+      assert.equal(await on.count(), 1)
+      assert.equal(await page.locator('.en-slides figure').evaluateAll(all => all.findIndex(el => 'on' in el.dataset)), i, label)
+      assert.deepEqual(await page.locator('.en-slides figure').evaluateAll(all => all.map(el => getComputedStyle(el).visibility)),
+        Array.from({length: count}, (_, k) => k === i ? 'visible' : 'hidden'))
+      if (count > 1) assert.equal(await page.locator('.en-steps span').textContent(), `0${i + 1} / 0${count}`)
+    }
+    if (count) {
+      await shows(0)
+      assert.equal(await on.locator('blockquote').textContent(), body === typed ? '“' + own.text + '”' : '“Pretend words used only by this check.”')
+      assert.equal(await on.locator('b').textContent(), 'TP')
+      // Only a link typed into the code is ever followed.
+      assert.deepEqual(await page.locator('.en-slides a').evaluateAll(all => all.map(a => a.href)), body === typed ? [own.href] : [])
+      if (body === typed) assert.equal(await on.locator('span').textContent(), own.role)
+    }
+    if (count > 1) {
+      assert.equal(await page.locator('.en-slides :is(img, blockquote b)').count(), 0)
+      assert.equal(await page.locator('.en-slides').getAttribute('aria-live'), 'off')
+      const next = page.getByRole('button', {name: 'Next endorsement'}), back = page.getByRole('button', {name: 'Previous endorsement'})
+      for (const button of [next, back]) assert(await button.evaluate(el => el.offsetWidth >= 44 && el.offsetHeight >= 44))
+      await next.scrollIntoViewIfNeeded()   // a click would scroll there itself
+      const height = await high(), top = await page.evaluate(() => scrollY), filled = () => page.locator('.en-line i').evaluate(el => el.style.transform)
+      const same = async i => {
+        await shows(i)
+        assert.equal(await high(), height, 'quote ' + (i + 1) + ' changed the height')
+        assert.equal(await page.evaluate(() => scrollY), top, 'the page moved')
+        assert.equal(await filled(), `scaleX(${(i + 1) / count})`)
+        // Every word is inside the panel, and nothing lies over the steps.
+        assert(await page.evaluate(() => {
+          const box = el => el.getBoundingClientRect(), panel = box(document.querySelector('.en-slider')), steps = box(document.querySelector('.en-steps'))
+          return document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('[data-on] :is(p, b, strong, span)')].every(el => {
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            const r = range.getBoundingClientRect()
+            return r.left >= panel.left && r.right <= panel.right && r.top >= panel.top && r.bottom <= panel.bottom && parseFloat(getComputedStyle(el).fontSize) >= 15 &&
+              (r.right <= steps.left || r.bottom <= steps.top || r.left >= steps.right)
+          })
+        }), 'quote ' + (i + 1) + ' does not fit at ' + width)
+      }
+      await same(0)
+      for (const i of [1, 2, 3, 0]) { await next.click(); await same(i) }
+      assert.equal(await page.locator('.en-slides').getAttribute('aria-live'), 'polite')
+      await back.click(); await same(3)
+      await page.keyboard.press('ArrowRight'); await same(0)
+      await page.keyboard.press('ArrowLeft'); await same(3)
+      await page.keyboard.press('Shift+ArrowLeft'); await same(3)
+      // The keys belong to the slider only while it has focus.
+      await page.evaluate(() => document.activeElement.blur())
+      await page.keyboard.press('ArrowLeft'); await same(3)
+      const swipe = (x, y) => page.locator('.en-slides').evaluate((el, [x, y]) => {
+        const at = (x, y) => new Touch({identifier: 1, target: el, clientX: x, clientY: y})
+        el.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, touches: [at(200, 200)], changedTouches: [at(200, 200)]}))
+        el.dispatchEvent(new TouchEvent('touchend', {bubbles: true, changedTouches: [at(200 + x, 200 + y)]}))
+      }, [x, y])
+      await swipe(-90, 10); await same(0)
+      await swipe(-90, 120); await same(0)
+      await swipe(90, 0); await same(3)
+      const time = await on.evaluate(el => getComputedStyle(el).transitionDuration)
+      assert.equal(time, label === 'some' ? '0s' : '0.24s')
       await page.locator('.en').scrollIntoViewIfNeeded()
       await shot(page, 'quotes-' + width)
     }
+    assert(await page.evaluate(() => Math.abs(document.querySelector('.en').offsetWidth - document.querySelector('#here').offsetWidth) < 2 &&
+      document.documentElement.scrollWidth <= innerWidth), label + ': endorsements are not full width or overflow ' + await page.evaluate(() => [document.querySelector('.en').offsetWidth, document.querySelector('#here').offsetWidth, document.documentElement.scrollWidth, innerWidth, [...document.querySelectorAll('.en *')].filter(el => el.getBoundingClientRect().right > innerWidth).map(el => el.tagName + el.className)].join()))
     assert.deepEqual(errors, [])
     await page.close()
   }
