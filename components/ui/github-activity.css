@@ -40,8 +40,14 @@
 .gh-mark{position:absolute;aspect-ratio:1;border:1px solid;box-shadow:3px 3px 0 var(--ink);transform:translate(-3px,-3px);pointer-events:none}
 .gh-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#fffdf3;fill-opacity:.35;stroke:var(--ink)}
 .gh-outline path{stroke-width:3px;vector-effect:non-scaling-stroke}
-.gh-actions{display:flex;flex-wrap:wrap;gap:0 32px}
-.gh-actions button{padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.gh-actions{display:flex;flex-wrap:wrap;gap:16px 32px}
+/* The Contact button with its colours swapped: blue at rest, black on hover. */
+#analytics .gh-actions button{isolation:isolate;padding:0 16px;border:0;background:none;color:var(--concrete);text-decoration:none;cursor:pointer}
+.gh-actions button::before{content:"";position:absolute;inset:-8px -12px -12px -8px;z-index:-2;pointer-events:none;
+  background:var(--halftone);background-size:4px 4px;clip-path:polygon(0 15%,72% 0,100% 12%,98% 89%,30% 100%,0 86%)}
+#analytics .gh-actions button::after{inset:0;z-index:-1;height:auto;background:var(--signal);box-shadow:4px 4px var(--ink);transform:none;transition:none}
+#analytics .gh-actions button:is(:hover,:focus-visible)::after{background:var(--ink);box-shadow:4px 4px var(--signal)}
+#analytics .gh-actions button:active::after{box-shadow:1px 1px var(--signal)}
 .gh-chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:32px;font:700 14px/1.5 Arial,sans-serif}
 .gh-key{display:flex;align-items:center;gap:4px}
 .gh-key i{width:14px;height:14px;border:1px solid}

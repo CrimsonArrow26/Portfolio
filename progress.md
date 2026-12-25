@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 11:38 - Blue View in 3D button
+- **Asked:** Give the View in 3D button a blue background like the Contact button.
+- **Changed:** `components/ui/github-activity.css`: blue fill, black hard shadow and dots behind it. Hover and focus swap to black with a blue shadow.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Viewed at 1280 (rest and hover) and 375 (rest).
+- **Next:** Owner to pick a bold font. Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 05:49 - Splash font for all small text
 - **Asked:** A better font than Share Tech Mono: the one from the splash.
 - **Changed:** `build.cjs` embeds Orbitron 700. `splash.template.html`, four component stylesheets and `footer-runtime.js` use it for the menu, buttons, labels, splash read-outs and game. The menu spacing adapts to the width, and the game's top row is shorter on narrow screens.
