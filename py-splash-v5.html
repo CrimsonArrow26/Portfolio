@@ -610,8 +610,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .progress{position:absolute;bottom:-2px;left:0;right:0;height:3px;background:var(--signal);transform:scaleX(0);transform-origin:left}
   .bar a,.bar button,#replay,.out{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
   .bar button{text-transform:inherit;letter-spacing:inherit}
-  .bar .brand{justify-self:start;gap:4px;font:900 32px/1.1 var(--display);letter-spacing:-.06em}
-  .brand::after{content:"";width:8px;height:8px;background:var(--signal);align-self:flex-end;margin-bottom:10px}
+  .bar .brand{justify-self:start;gap:2px;font:400 32px/1.1 var(--title);letter-spacing:0}
+  .brand::after{content:"";width:8px;height:8px;background:var(--signal);align-self:flex-end;margin-bottom:11px}
   @media (prefers-reduced-motion:no-preference){
     .brand:is(:hover,:focus-visible)::after{animation:hop 360ms ease-out}
     @keyframes hop{35%{transform:translateY(-12px) rotate(90deg)}70%{transform:translateY(0) scaleY(.7)}}
@@ -971,7 +971,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @media (max-width:767.98px){
     .bar{top:16px;padding-bottom:8px}
     .bar .brand{font-size:24px}
-    .brand::after{margin-bottom:13px;width:6px;height:6px}
+    .brand::after{margin-bottom:14px;width:6px;height:6px}
     .bar .contact{padding:0 12px;gap:8px}
     .hero-actions{bottom:56px;grid-template-columns:1fr auto}
     #motion{grid-column:1/-1;justify-self:start}

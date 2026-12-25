@@ -164,3 +164,7 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 13:56 **mail** confirmed: nothing on the page blocks the 4 mail links; fix prepared and tested in scratchpad (contact-form.tsx/.css, verify-contact.cjs)
 - 2026-12-25 13:56 **motion** measured calm / button on / normal in Chrome: 'on' matches normal everywhere; when calm only the unplayed dino game still drifts (footer-runtime.js idle speed 60). Plan: one-line fix + check in verify.cjs #motion loop
 - 2026-12-25 14:01 **names** changed components/ui/recognition.css (names in Bungee 18-20px, detail 16px, label 22px), verify.cjs (size/face check), progress.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:01 **names** released the turn: committed and pushed c13a1bf
+- 2026-12-25 14:01 **logo** took the turn: set the navbar PY in Bungee (brand rules, one check in verify.cjs)
+- 2026-12-25 14:01 **logo** owner asked mid-task: commit after each turn or valid change; one more agent for impact-frame and particle sound effects with a sound on/off button (coordinator to start it)
+- 2026-12-25 14:04 **logo** changed splash.template.html (brand in Bungee), verify.cjs (face/baseline check), progress.md, rebuilt py-splash-v5.html; all checks passed

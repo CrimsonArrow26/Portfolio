@@ -1,5 +1,10 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:04 - Navbar initials in Bungee
+- **Asked:** Use Bungee for the PY logo in the navbar.
+- **Changed:** `splash.template.html`: the navbar `.brand` uses `var(--title)` at weight 400; gap, letter spacing and the blue square's bottom margin retuned so the square sits on the letters' baseline. `verify.cjs`: checks the face, weight and baseline. Rebuilt `py-splash-v5.html`. The hero initials and splash are unchanged.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` and `verify-journey.cjs` passed. Zoomed screenshots at 1280, 1024, 768 and 375: square on the baseline, bar height unchanged (61px, 53px on phones).
+
 ## 2026-12-25 14:01 - Larger hackathon names under "Also took part in"
 - **Asked:** Bigger and wider hackathon names in the list below "Also took part in".
 - **Changed:** `components/ui/recognition.css`: the names now use Bungee at 18 to 20px (was 15px Arial), still smaller than the four main entries; the line under each is 16px and the blue label 22px. `verify.cjs` checks the face and the size order. Rebuilt `py-splash-v5.html`.

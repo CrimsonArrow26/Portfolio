@@ -382,6 +382,20 @@ async function verify(browser, width, reducedMotion) {
     assert.equal(await page.locator('#motion').textContent(), calm ? 'Turn on animations' : 'Turn off animations')
   }
 
+  // The navbar initials are set in Bungee, with the blue square resting on their baseline.
+  const brand = await page.locator('.bar .brand').evaluate(el => {
+    const word = document.createElement('span'), line = document.createElement('i')
+    line.style.display = 'inline-block'
+    word.append(el.firstChild, line)
+    el.prepend(word)
+    const style = getComputedStyle(el), square = getComputedStyle(el, '::after')
+    const off = el.getBoundingClientRect().bottom - parseFloat(square.marginBottom) - line.getBoundingClientRect().bottom
+    word.replaceWith(word.firstChild)
+    return {face: style.fontFamily.split(',')[0], weight: style.fontWeight, off: Math.abs(off)}
+  })
+  assert.deepEqual([brand.face, brand.weight], ['Bungee', '400'])
+  assert(brand.off <= 1, `the logo square is ${brand.off}px off the baseline`)
+
   // The whole menu stays on the screen at every width between a phone and a desktop.
   for (const size of [768, 1024, 1199, 1200]) {
     await page.setViewportSize({width: size, height: 810})
