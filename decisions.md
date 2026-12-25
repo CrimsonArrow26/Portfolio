@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Bungee Shade for large type only
+- **Choice:** Bungee Shade, with its outline and 3D shadow, for section titles, the footer title and the 632 total. Solid Bungee for project and role titles and smaller numbers.
+- **Alternatives:** Bungee Shade on every Bungee text, tried at 36px and hard to read.
+- **Reason:** the owner asked for the shaded version. Its thin outlines need large type.
+
 ## 2026-12-25 - Bungee for titles and numbers
 - **Choice:** Bungee for section, project and role titles and the Analytics numbers. Orbitron stays for the name, splash, menu, buttons, labels and archive list.
 - **Alternatives:** Tektur everywhere, Dela Gothic One, or keeping Orbitron.

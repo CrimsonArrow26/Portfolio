@@ -6,7 +6,7 @@
 <title>Prathamesh Yewale — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --concrete:#dad8d0;
@@ -16,6 +16,7 @@
     --edge:7.5vw;
     --display:"Orbitron","Eurostile","Arial Black",sans-serif;
     --title:"Bungee","Orbitron","Arial Black",sans-serif;   /* titles and numbers; has one weight and only capitals */
+    --shade:"Bungee Shade",var(--title);   /* outlined with a 3D shadow, for large type only */
     --small:"Orbitron","Eurostile",Arial,sans-serif;   /* menu, buttons, labels and small numbers */
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -111,7 +112,7 @@
   .ik-press:is(.deploy-key,.back-key,.spin-key):not([aria-disabled=true],[data-down=true]):is(:hover,:focus-visible)>g{transform:translateY(-2px)}
   .ik-plate .ik-press:is(.deploy-key,.spin-key):focus-visible{outline:3px solid var(--signal);outline-offset:4px}
   .panel{pointer-events:auto;max-width:none;width:calc(100% - 2 * var(--edge));margin-inline:var(--edge);padding:clamp(120px,18svh,192px) 0 48px}
-  .panel h2{font:400 clamp(28px,4vw,56px)/1.15 var(--title);margin:8px 0 32px}
+  .panel h2{font:400 clamp(28px,4vw,56px)/1.15 var(--shade);margin:8px 0 32px}
   #about{display:flex;flex-direction:column;min-height:92svh}
   #about footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:auto;padding-top:64px}
   .footer-line{height:1px;background:var(--ink);flex:1}
@@ -139,7 +140,7 @@
   .out:is(:hover,:focus-visible)::after{transform:none}
   .profiles{display:flex;gap:32px;margin-top:24px}
   .placeholder{min-height:max(84svh,440px);border-top:1px solid var(--ink);padding:104px 0 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:32px}
-  .placeholder h2{font:400 clamp(28px,4vw,56px)/1.15 var(--title)}
+  .placeholder h2{font:400 clamp(28px,4vw,56px)/1.15 var(--shade)}
   .placeholder .index{white-space:nowrap;font-size:14px;font-weight:700;color:#142bcc}
   .placeholder .index span{white-space:pre!important}   /* the decode effect sets pre-wrap inline */
   .placeholder:has(.roles){display:grid;grid-template-columns:1fr auto;align-content:start}
@@ -196,7 +197,7 @@
     gap:32px clamp(24px,4vw,56px);align-items:center;margin-bottom:clamp(36px,5vw,56px);
   }
   #py-footer .head-copy{min-width:0}
-  #py-footer h2{font:400 clamp(30px,4.8vw,68px)/1.08 var(--title);color:var(--ink)}
+  #py-footer h2{font:400 clamp(30px,4.8vw,68px)/1.08 var(--shade);color:var(--ink)}
   #py-footer .sticker{
     position:relative;display:inline-block;isolation:isolate;
     color:var(--accent-text);padding:0 .14em;margin-left:.04em;
@@ -368,9 +369,11 @@
     .hero-actions{bottom:16px;grid-template-columns:1fr auto}
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
-    .placeholder{min-height:max(80svh,400px);column-gap:16px}
+    .placeholder{min-height:max(80svh,400px);flex-wrap:wrap;align-content:flex-start;gap:12px}
+    .placeholder .index{order:-1;flex-basis:100%;grid-area:1/1/2/-1;margin-top:-33px}   /* above the title: there is no room beside it. Not positioned: journey.js measures from the page */
     #about h2,.placeholder:has(.roles) h2{margin-bottom:min(84vw,42svh)}   /* room for the figure */
-    .roles{grid-column:1/-1;width:100%}
+    .placeholder:has(.roles) h2{grid-area:2/1/3/-1}
+    .roles{grid-area:3/1/4/-1;width:100%}
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
     #py-footer .globe-slot{justify-self:center;max-width:440px}
     #py-footer .dir-grid{grid-template-columns:minmax(0,1fr);gap:24px}

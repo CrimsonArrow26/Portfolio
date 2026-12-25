@@ -107,13 +107,13 @@ export default function GithubActivity() {
     </div>
     <Chart deep={deep}/>
     <div className="gh-more">
-      <h3>What I build with <span>Main language of my {repositories.own} public repositories, forks left out</span></h3>
+      <h3>What I build with <span>Share of my public repositories by main language, forks left out</span></h3>
       <ul className="gh-stack">
         {stack.map(([name,count],i)=><li key={name} style={{flexGrow:count}}>
           <motion.i aria-hidden="true" style={{originX:0,'--share':count/stack[0][1]} as React.CSSProperties & {originX:number}}
             initial={still ? false : {scaleX:0}} whileInView={{scaleX:1}} viewport={{once:true}}
             transition={{type:'spring',stiffness:160,damping:24,delay:i*.09}}/>
-          <strong>{name}</strong> <span>{count}<span className="gh-sr">{count===1 ? ' repository' : ' repositories'}</span></span>
+          <strong>{name}</strong> <span>{Math.round(count/repositories.own*100)}%</span>
         </li>)}
       </ul>
     </div>

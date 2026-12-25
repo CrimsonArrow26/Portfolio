@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 11:45 - Bungee Shade titles and language percentages
+- **Asked:** Show What I build with in percentages, and use the Bungee with a centre line and shadow.
+- **Changed:** Added `@fontsource/bungee-shade`; `build.cjs` accepts font names with a space. Large titles and 632 use it through `--shade`. `github-activity.tsx` shows each language as a share of the public repositories. On phones the section number sits above its title and the percentages have a wider column.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Viewed at 1280 and 375.
+- **Problems:** Making the phone sections `position:relative` hid the trophy and flag, because `journey.js` measures `offsetTop` from the page. The tests did not catch it; the screenshots did. Fixed by using normal layout.
+- **Next:** Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 11:40 - Bungee for titles and numbers
 - **Asked:** Use Bungee only where it suits, like numbers and titles.
 - **Changed:** Added `@fontsource/bungee`, embedded by `build.cjs`. `splash.template.html` and `github-activity.css` use it through a new `--title` token. The Recognition label no longer breaks onto two lines on phones.
