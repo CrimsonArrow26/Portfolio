@@ -214,17 +214,18 @@
   #py-footer .title-text{position:relative;display:inline-block;isolation:isolate}
   #py-footer .sticker{
     position:relative;display:inline-block;isolation:isolate;
-    color:var(--accent-text);padding:0 .14em;margin-left:.04em;
+    color:var(--ink);padding:0 .2em;margin-left:.04em;
   }
+  #py-footer .sticker .title-face{inset:0 .2em}
   #py-footer .sticker::before,#py-footer .sticker::after{content:"";position:absolute;pointer-events:none}
   #py-footer .sticker::before{
-    inset:.08em -.18em -.22em -.08em;z-index:-2;
+    inset:-.04em -.2em -.24em -.16em;z-index:-3;
     background:var(--halftone);background-size:4px 4px;
     clip-path:polygon(0 14%,92% 0,100% 85%,9% 100%);
   }
   #py-footer .sticker::after{
-    inset:.02em -.06em;z-index:-1;
-    background:var(--paper);box-shadow:2px 2px 0 var(--ink);transform:rotate(-2deg);
+    inset:-.02em -.06em -.06em;z-index:-2;
+    background:var(--signal);box-shadow:5px 5px 0 var(--ink);transform:rotate(-2deg);
   }
   #py-footer .sticker .ticks{
     position:absolute;left:102%;top:-.26em;width:.52em;height:.52em;pointer-events:none;
@@ -624,7 +625,7 @@ pitch +00.0°</span>
     </div>
     <div class="head">
       <div class="head-copy">
-        <h2><span class="title-text">Need a system<span class="title-face" aria-hidden="true">Need a system</span></span> <span class="sticker">built?<svg class="ticks" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 20 4 0 9 2ZM12 30 30 20 32 26Z"/><path fill="var(--signal)" d="M7 24 22 4 27 9Z"/></svg></span></h2>
+        <h2><span class="title-text">Need a system<span class="title-face" aria-hidden="true">Need a system</span></span> <span class="sticker">built?<span class="title-face" aria-hidden="true">built?</span><svg class="ticks" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 20 4 0 9 2ZM12 30 30 20 32 26Z"/><path fill="var(--signal)" d="M7 24 22 4 27 9Z"/></svg></span></h2>
         <p>Reliable systems, thoughtfully built. Based in Pune, working anywhere.</p>
         <div class="cta-row">
           <a class="mail" href="mailto:prathameshyewale26@gmail.com">prathameshyewale26@gmail.com <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -785,7 +786,7 @@ pitch +00.0°</span>
   if (footMail) footMail.append(burst.cloneNode(true));
   const sections = links.map(link=>document.getElementById(link.hash.slice(1)));
   const mobile = matchMedia('(max-width:767.98px)');
-  let activeIndex = 0;
+  let activeIndex = 0, returned = false;
 
   function closeMenu() {
     menu.setAttribute('aria-expanded','false');
@@ -817,7 +818,22 @@ pitch +00.0°</span>
     links[activeIndex].removeAttribute('aria-current');
     links[index].setAttribute('aria-current','page');
     activeIndex=index;
+    clearTimeout(addressTimer);
+    addressTimer=setTimeout(showAddress,200);
   }
+  // The address follows the scroll, so a refresh or a shared link opens the same section.
+  // The top of the page keeps a plain address: with #home a new visitor would miss the splash.
+  let addressTimer;
+  function showAddress() {
+    if (!doneFired) return;
+    history.replaceState(history.state,'',activeIndex ? links[activeIndex].hash : location.pathname+location.search);
+  }
+  const PLACE_KEY = 'py-place';
+  addEventListener('pagehide',()=>{
+    if (!doneFired) return;
+    showAddress();
+    try { sessionStorage.setItem(PLACE_KEY,scrollY-sections[activeIndex].offsetTop); } catch (e) {}
+  });
   addEventListener('scroll', updateNavigation, {passive:true});
   new ResizeObserver(updateNavigation).observe(document.querySelector('#site'));
   addEventListener('splash:done',()=>{
@@ -825,6 +841,14 @@ pitch +00.0°</span>
     bar.hidden=false;
     const target=sections.find(section=>'#'+section.id===location.hash);
     if (target) target.scrollIntoView({behavior:'instant'});
+    // A refresh also returns to the same spot inside the section.
+    const visit=performance.getEntriesByType('navigation')[0];
+    if (!returned && visit && visit.type!=='navigate') {
+      let place=0;
+      try { place=+sessionStorage.getItem(PLACE_KEY) || 0; } catch (e) {}
+      scrollTo({top:(target || sections[0]).offsetTop+place,behavior:'instant'});
+    }
+    returned=true;
     updateNavigation();
   });
 
@@ -1422,7 +1446,8 @@ pitch +00.0°</span>
   replayBtn.addEventListener("click", e => {
     e.stopPropagation();
     closeMenu();
-    history.replaceState(null,'','#home');
+    clearTimeout(addressTimer);
+    history.replaceState(null,'',location.pathname+location.search);
     scrollTo({top:0,behavior:'instant'});
     document.body.classList.remove('ready');
     bar.hidden=true;

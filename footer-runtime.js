@@ -636,6 +636,9 @@
         g.globalAlpha = 1;
         if (coarse) { g.globalAlpha = .25; g.fillRect(W * .35, ceilY + 6, 1, groundY - ceilY - 12); g.globalAlpha = 1; }
       } else if (st === "dead" && hitT <= 0) {
+        // A white layer quiets the game behind the score, the name field and the buttons.
+        g.globalAlpha = .85; g.fillStyle = "#fffdf3"; g.fillRect(0, ceilY, W, H - ceilY);
+        g.globalAlpha = 1; g.fillStyle = INK;
         g.font = '900 22px Orbitron, sans-serif'; const top = compact ? 62 : cy - 46;   // clear of the buttons
         g.fillText(best ? "new best" : naming ? "top 10" : "segfault", W / 2, top);
         g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, top + 24);

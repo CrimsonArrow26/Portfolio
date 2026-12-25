@@ -327,6 +327,22 @@ async function verify(browser, width, reducedMotion) {
   assert.equal(await page.evaluate(() => hits), reducedMotion === 'reduce' ? 0 : 1)
   assert.equal(await page.locator('.hit').count(), 0)
 
+  // The address follows the scroll, and a refresh returns to the same spot.
+  const spot = () => page.evaluate(() => ({hash: location.hash, y: Math.round(scrollY)}))
+  for (const id of ['experience', 'about']) {
+    await page.evaluate(name => scrollTo({top: document.getElementById(name).offsetTop + 120, behavior: 'instant'}), id)
+    await page.waitForFunction(name => location.hash === '#' + name, id)
+    const before = await spot()
+    await page.reload()
+    await page.waitForFunction(() => document.body.classList.contains('ready'))
+    await page.waitForTimeout(500)
+    const after = await spot()
+    assert.equal(after.hash, before.hash)
+    assert(Math.abs(after.y - before.y) < 4, `refresh moved from ${before.y} to ${after.y}`)
+  }
+  await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
+  await page.waitForFunction(() => location.hash === '')
+
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Passed', width, reducedMotion)

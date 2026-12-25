@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 12:18 - Address follows the scroll, clearer crash screen, second daily update
+- **Asked:** A better background for "built?" in the footer title. Check that GitHub updates the commit chart daily. The address should change while scrolling, and a refresh should return to the same section. A white layer over the game after a crash. Find something simpler than Supabase for a shared leaderboard, using agents.
+- **Changed:** `splash.template.html`: "built?" has the blue block and cream letters of the section titles; the address follows the scroll (plain at the top, so new visitors still see the splash) and a refresh returns to the same spot. `footer-runtime.js`: an 85% white layer behind the score, name field and buttons. `.github/workflows/github-activity.yml`: runs at 06:47 and 13:17 India time instead of once at 07:00. `verify.cjs`: tests the address and refresh.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Address and refresh tried in every menu section at 1280 and 375. The update job was started by hand and saved a new chart (2cd9123). Two agents researched the leaderboard; nothing was built from it.
+- **Problems:** The automatic 07:00 run did not happen on 2026-12-25; both runs so far were started by hand. The cause is not known, and no scheduled run has been seen yet. A refresh at the very bottom lands slightly higher (about 260px on a phone).
+- **Next:** Check that a scheduled run appears. Owner to choose the shared leaderboard (Google Sheet recommended).
+
 ## 2026-12-25 12:12 - Leaderboard in the dino game
 - **Asked:** After a crash, a button to see a leaderboard. A top 10 score can be saved with a name. Show it as 2 rows of 5.
 - **Changed:** `splash.template.html` and `footer-runtime.js`: name field, Leaderboard button and board over the game. Phones show two columns of five. Only a new window width restarts the game now, because opening a phone keyboard used to count as a resize and would have wiped the score. `verify.cjs`: covers saving, an empty name, a phone keyboard opening, the fit and playing again.
