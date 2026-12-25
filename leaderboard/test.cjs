@@ -25,6 +25,7 @@ function fakeSheet(maxRows) {
       const each = (grid, fn) => grid.forEach((line, r) => line.forEach((x, c) => fn(at(row - 1 + r, col - 1 + c), x)));
       return {
         setNumberFormats: grid => each(grid, (cell, f) => { cell.f = f; }),
+        getValues: () => Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => at(row - 1 + r, col - 1 + c).v)),
         setValues(grid) {
           if (sheet.failWrite) throw new Error('secret internal detail');
           each(grid, (cell, v) => {
@@ -99,6 +100,7 @@ function load({ maxRows = 1000 } = {}) {
   const api = {
     state,
     get: () => read(context.doGet({})),
+    ask: e => read(context.doGet(e)),
     raw: e => read(context.doPost(e)),
     post: body => api.raw({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } }),
     save: (name, score) => { state.now += 5000; return api.post({ name, score }); },
@@ -309,6 +311,28 @@ test('the throttle keeps only times', () => {
   const app = load();
   app.save('SECRET', 5);
   assert.match(app.state.cache.get('saves').v, /^\[\d+\]$/);
+});
+
+test('visitors are counted in their own tab', () => {
+  const app = load();
+  const views = () => app.ask({ parameter: { views: '1' } });
+  assert.deepStrictEqual(views(), { views: 0 });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 1 });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 2 });
+  assert.deepStrictEqual(views(), { views: 2 });
+  app.state.sheets.Views.cell(0, 1).v = 500; // the owner changes the number
+  assert.deepStrictEqual(app.post({ view: true }), { views: 501 });
+  app.state.sheets.Views.cell(0, 1).v = 'oops';
+  assert.deepStrictEqual(views(), { views: 0 });
+  assert.ok(!app.sheet); // scores are untouched
+});
+
+test('a flood of visits is not counted', () => {
+  const app = load();
+  for (let i = 0; i < 70; i++) app.post({ view: true });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 60 });
+  app.state.now += 61_000;
+  assert.deepStrictEqual(app.post({ view: true }), { views: 61 });
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`);

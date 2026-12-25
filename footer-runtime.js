@@ -730,5 +730,31 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); kick(); });
     resize();
   })();
+
+  /* ── visitor count: one per browser, in the same Google Sheet as the scores ── */
+  (() => {
+    const seen = document.querySelector(".seen"), sheet = foot.querySelector(".board").dataset.scores;
+    if (!seen || !sheet) return;
+    const kept = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+    const show = n => {
+      if (!(n > 0)) return;   // stays hidden until the sheet has a number
+      seen.querySelector("span").textContent = n.toLocaleString("en-IN") + (n === 1 ? " visitor" : " visitors");
+      seen.hidden = false;
+      try { localStorage.setItem("py-views", n); } catch (e) {}
+    };
+    show(+kept("py-views"));
+    // Only the live site counts: not a local preview, a saved copy or an automated browser.
+    const counts = location.protocol === "https:" && !navigator.webdriver;
+    const ask = () => {
+      const first = counts && !kept("py-counted");
+      return fetch(first ? sheet : sheet + "?views=1", first ? { method: "POST", body: '{"view":true}' } : undefined)
+        .then(r => r.json()).then(got => {
+          if (first && got.views > 0) try { localStorage.setItem("py-counted", 1); } catch (e) {}
+          show(got.views);
+        }).catch(() => {});
+    };
+    ask();
+    setInterval(() => { if (!document.hidden) ask(); }, 60000);
+  })();
 })();
 

@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prathamesh Yewale — Portfolio</title>
+<meta name="description" content="I build web apps with React, TypeScript and Node.js in Pune, India. See my projects, experience and GitHub activity.">
+<meta name="theme-color" content="#dad8d0">
+<link rel="canonical" href="https://prathameshyewale.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230a0a0a' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23dad8d0' d='M6 6h15v13H11v7H6zm5 4v5h5v-5z' fill-rule='evenodd'/%3E%3Cpath fill='%231f3bff' d='M20 21h6v5h-6z'/%3E%3C/svg%3E">
+<!-- The card shown when the link is shared. Sites need full addresses here, so change them if the site moves. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prathameshyewale.vercel.app/">
+<meta property="og:site_name" content="Prathamesh Yewale">
+<meta property="og:title" content="Prathamesh Yewale — Portfolio">
+<meta property="og:description" content="I build web apps with React, TypeScript and Node.js in Pune, India. See my projects, experience and GitHub activity.">
+<meta property="og:image" content="https://prathameshyewale.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prathamesh Yewale. Systems which don’t break. A drawing of a small deploy machine.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>/* Deploy Pipeline by @aadilghani1 (adapted)
@@ -566,6 +581,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .hud .bc i{display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:8px;animation:blink .6s steps(1) infinite}
   .hud .br{bottom:20px;right:22px;text-align:right}
   @keyframes blink{50%{opacity:0}}
+  /* How many people have visited, counted in the same Google Sheet as the game scores. */
+  .seen{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
+  .seen[hidden]{display:none}
+  .seen svg{width:20px;height:14px;fill:none;stroke:var(--signal);stroke-width:2}
   @media (max-width:767.98px){.hud{font-size:12px}.hud .br{display:none}.hud .bl{font-size:16px}}
 
   [hidden]{display:none!important}
@@ -579,7 +598,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* The header and replay control share the monogram's landing margin. */
   .ready .tl{display:none}
-  .ready .br{right:var(--edge);bottom:32px;font-size:14px}
+  .ready .br{right:var(--edge);bottom:56px;font-size:14px}
   .bar,#replay,.meta,.out{font:700 12px/1.5 var(--small);letter-spacing:.02em;text-transform:uppercase}
   .bar{position:fixed;z-index:4;inset:24px var(--edge) auto;display:grid;
     grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:16px;border-bottom:1px solid}
@@ -626,7 +645,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .bar .contact{justify-self:end;gap:16px;padding:0 16px}
   .contact svg,.out svg{width:16px;height:16px}
   .bar #menu{display:none}
-  .hero-actions{position:absolute;left:var(--edge);right:var(--edge);bottom:32px;display:grid;grid-template-columns:1fr auto 1fr}
+  .hero-actions{position:absolute;left:var(--edge);right:var(--edge);bottom:56px;display:grid;grid-template-columns:1fr auto 1fr}
   #replay{justify-self:start}
   #replay svg{width:20px;height:16px}
   .jump svg,.top-link svg{transform-origin:center}
@@ -899,6 +918,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     padding-top:6px;font:400 14px/1.6 Arial,sans-serif;color:var(--ink);max-width:34ch;
   }
   #py-footer .base{
+    margin-bottom:36px;   /* clear of the visitor count */
     display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;
     padding-top:18px;border-top:1px solid var(--rule);
     font:500 12px/1.4 var(--small);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
@@ -939,7 +959,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .links a{justify-content:flex-start;height:48px}
     .links .nav-burst{width:88px;left:auto;right:0}
     .bar #menu .nav-burst{z-index:-1}
-    .hero-actions{bottom:16px;grid-template-columns:1fr auto}
+    .hero-actions{bottom:56px;grid-template-columns:1fr auto}
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
     .placeholder{min-height:max(80svh,400px);flex-wrap:wrap;align-content:flex-start;gap:12px}
@@ -1022,6 +1042,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <canvas id="scene" role="img" aria-label="PY monogram made of floating particles. Move the pointer over it to disturb the particles."></canvas>
 
 <div id="impact" aria-hidden="true"></div>
+<p class="seen" hidden><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7q9-11 18 0q-9 11-18 0z"/><circle cx="10" cy="7" r="2"/></svg><span></span></p>
 <div class="hud" aria-hidden="true">
   <span class="tl">PY / portfolio</span>
   <span class="tr">yaw +000.0°
@@ -2034,6 +2055,32 @@ react/cjs/react-jsx-runtime.production.js:
     });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); kick(); });
     resize();
+  })();
+
+  /* ── visitor count: one per browser, in the same Google Sheet as the scores ── */
+  (() => {
+    const seen = document.querySelector(".seen"), sheet = foot.querySelector(".board").dataset.scores;
+    if (!seen || !sheet) return;
+    const kept = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+    const show = n => {
+      if (!(n > 0)) return;   // stays hidden until the sheet has a number
+      seen.querySelector("span").textContent = n.toLocaleString("en-IN") + (n === 1 ? " visitor" : " visitors");
+      seen.hidden = false;
+      try { localStorage.setItem("py-views", n); } catch (e) {}
+    };
+    show(+kept("py-views"));
+    // Only the live site counts: not a local preview, a saved copy or an automated browser.
+    const counts = location.protocol === "https:" && !navigator.webdriver;
+    const ask = () => {
+      const first = counts && !kept("py-counted");
+      return fetch(first ? sheet : sheet + "?views=1", first ? { method: "POST", body: '{"view":true}' } : undefined)
+        .then(r => r.json()).then(got => {
+          if (first && got.views > 0) try { localStorage.setItem("py-counted", 1); } catch (e) {}
+          show(got.views);
+        }).catch(() => {});
+    };
+    ask();
+    setInterval(() => { if (!document.hidden) ask(); }, 60000);
   })();
 })();
 

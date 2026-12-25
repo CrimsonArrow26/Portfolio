@@ -1,4 +1,4 @@
-// Shared top 10. Deploy: 1) New Google Sheet > Extensions > Apps Script, paste this, Save.
+// Shared top 10 and visitor count. Deploy: 1) New Google Sheet > Extensions > Apps Script, paste this, Save.
 // 2) Deploy > New deployment > Select type: Web app. Execute as: Me. Who has access: Anyone.
 // 3) Deploy, allow access, copy the Web app URL ending in /exec.
 // After editing this code: Deploy > Manage deployments > Edit > Version: New version > Deploy.
@@ -14,10 +14,13 @@ var MAX_SCORE = 99999;
 var MAX_BODY = 500;
 var MAX_NAME = 10;
 var SAVES_PER_MINUTE = 20;
+var VIEWS_NAME = 'Views';
+var VIEWS_PER_MINUTE = 60;
 var BUSY = 'The leaderboard is busy. Please try again.';
 
-function doGet() {
+function doGet(e) {
   return reply(function () {
+    if (e && e.parameter && e.parameter.views) return { views: readViews() };
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
     // Lock only when the tab has to be made, so two visitors cannot both create it.
     if (!sheet || sheet.getLastRow() === 0) sheet = withLock(getSheet);
@@ -27,6 +30,7 @@ function doGet() {
 
 function doPost(e) {
   return reply(function () {
+    if (e && e.postData && e.postData.contents === '{"view":true}') return withLock(addView);
     var entry = parseEntry(e);
     return withLock(function () {
       var sheet = getSheet();
@@ -45,6 +49,25 @@ function doPost(e) {
       return { saved: true, scores: publicList(top.sort(byRank).slice(0, TOP)) };
     });
   });
+}
+
+// Visitors: one number in its own tab, which you may edit. Nothing about the visitor is kept.
+function readViews() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(VIEWS_NAME);
+  var count = sheet ? Number(sheet.getRange(1, 2, 1, 1).getValues()[0][0]) : 0;
+  return count > 0 ? Math.floor(count) : 0;
+}
+
+function addView() {
+  var cache = CacheService.getScriptCache();
+  var recent = Number(cache.get('views')) || 0;
+  if (recent >= VIEWS_PER_MINUTE) return { views: readViews() }; // a flood is not counted
+  cache.put('views', String(recent + 1), 60);
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var count = readViews() + 1;
+  var sheet = book.getSheetByName(VIEWS_NAME) || book.insertSheet(VIEWS_NAME);
+  sheet.getRange(1, 1, 1, 2).setValues([['Visitors', count]]);
+  return { views: count };
 }
 
 // Every answer is JSON. Unexpected errors are logged for the owner, never sent out.

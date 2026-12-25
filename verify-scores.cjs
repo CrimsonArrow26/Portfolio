@@ -12,8 +12,9 @@ async function verify(browser, width) {
   page.setDefaultTimeout(20000)
   const errors = [], posts = []
   page.on('pageerror', error => errors.push(error.message))
-  let answer
+  let answer = () => ({scores: []})
   await page.route(site, route => route.fulfill({contentType: 'text/html', body: html}))
+  await page.route(sheet + '?views=1', route => route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {views: 1234}}))
   await page.route(sheet, async route => {
     const body = route.request().postData()
     if (body) posts.push({body: JSON.parse(body), type: route.request().headers()['content-type']})
@@ -42,7 +43,18 @@ async function verify(browser, width) {
   await page.keyboard.press('Enter')
   await says('Saved. You are number 3.')
   assert.equal(await page.locator('.board .new .who').textContent(), 'ANA')
-  assert.equal(posts.length, 1)
+  assert.equal(posts.length, 1)   // an automated visit is shown the count without adding to it
+  assert.equal(await page.locator('.seen').textContent(), '1,234 visitors')
+  for (const top of [0, 1e6]) {
+    await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), top)
+    assert.deepEqual(await page.evaluate(() => {
+      const c = document.querySelector('.seen').getBoundingClientRect()
+      return [...document.querySelectorAll('.hero-actions > *, .hud .br, #py-footer .base > *')].filter(el => {
+        const r = el.getBoundingClientRect()
+        return r.right > c.left && r.left < c.right && r.bottom > c.top && r.top < c.bottom
+      }).map(el => el.textContent.trim())
+    }), [], 'the visitor count covers something')
+  }
   assert.equal(posts[0].body.name, 'ANA<')
   assert.match(posts[0].type, /^text\/plain/)
   await page.keyboard.press('Escape')
@@ -88,6 +100,24 @@ async function verify(browser, width) {
   assert(await note.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
   assert.deepEqual(errors, [])
   await page.close()
+
+  // A real visitor on the live site is counted once, not on every visit.
+  const guest = await browser.newPage({viewport: {width, height: 760}, reducedMotion: 'reduce'})
+  await guest.addInitScript(() => Object.defineProperty(navigator, 'webdriver', {get: () => false}))
+  const live = site.replace('http', 'https'), asked = []
+  await guest.route(live, route => route.fulfill({contentType: 'text/html', body: html}))
+  await guest.route(sheet + '**', route => {
+    asked.push(route.request().postData() || 'read')
+    return route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {views: 1}})
+  })
+  for (let i = 0; i < 2; i++) {
+    await guest.goto(live)
+    await guest.waitForFunction(() => localStorage.getItem('py-counted') && !document.querySelector('.seen').hidden)
+    assert.equal(await guest.locator('.seen').textContent(), '1 visitor')
+    await guest.waitForTimeout(300)
+  }
+  assert.deepEqual(asked, ['{"view":true}', 'read'])
+  await guest.close()
   console.log('Passed shared leaderboard', width)
 }
 

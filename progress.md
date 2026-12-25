@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 13:03 - Link preview, page icon and visitor count
+- **Asked:** Metadata and an image for the shared link (https://prathameshyewale.vercel.app/), and a live count of visitors in the bottom right. The owner made the repo public.
+- **Changed:** `splash.template.html`: description, canonical address, link preview tags, page icon and the visitor count; the first screen's buttons, the location label and the end of the footer moved up to leave it room. New `share.jpg` (1200x630, 77 KB), published through `vercel.json`. `footer-runtime.js`: counts one visit per browser on the live site only, and refreshes the number every minute. `leaderboard/Code.gs`: keeps the count in a "Views" tab. Tests added in `leaderboard/test.cjs` and `verify-scores.cjs`.
+- **Checked:** Type check, `verify.cjs`, `verify-scores.cjs`, `leaderboard/test.cjs` (20) and `verify-journey.cjs` (86) passed. Viewed at 1280, 900 and 375. Files and history were searched for keys before the repo went public; none found.
+- **Problems:** The count stays hidden until the owner puts the new script in the Sheet and deploys it as a new version.
+- **Next:** Owner to update the script. Check that a scheduled chart update appears and goes live.
+
 ## 2026-12-25 12:52 - Shared leaderboard connected, Vercel settings, total contributions as a row
 - **Asked:** Connect the owner's Google Sheet. Deploy on Vercel from GitHub. A divider between this year's and total contributions, with the total in the same style as the three facts below it.
 - **Changed:** `splash.template.html`: `data-scores` holds the Sheet's web app address. New `vercel.json`: builds the page and publishes only it, as `dist/index.html`. `github-activity.tsx` and `.css`: total contributions is the first fact row. `verify-journey.cjs`: names the text it finds under a shape, and skips hidden copies for screen readers.

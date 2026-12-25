@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Visitor count in the same Google Sheet
+- **Choice:** one number in the Sheet's "Views" tab, raised once per browser. Nothing about the visitor is stored.
+- **Alternatives:** a public counter service, and Vercel's own analytics.
+- **Reason:** no new account, and the owner can correct the number. Vercel's analytics are for the owner's dashboard, not for showing on the page. The same person on two devices counts twice.
+
 ## 2026-12-25 - Shared leaderboard through a Google Sheet
 - **Choice:** a Google Sheet with an Apps Script web app that checks and stores scores. The owner chose this.
 - **Alternatives:** Supabase (more setup), a file in a GitHub repo (visitors would need a GitHub account), and a Vercel function with storage (ties it to one host).
