@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 13:16 - Splash initials as the link preview image
+- **Asked:** Show the PY initials from the splash animation in the link preview instead of the first screen.
+- **Changed:** New `public/share-py.jpg` (1200x630, 120 KB), a frame of the real splash with the name and site address added. It replaces `share.jpg`; the new file name makes sites that saved the old image fetch this one. `splash.template.html`: image address and description, and the visitor count now stays hidden until the splash ends.
+- **Checked:** Type check, `verify.cjs`, `verify-scores.cjs` and `verify-journey.cjs` (86) passed.
+- **Next:** Check that a scheduled chart update appears and goes live. Owner to delete the "1E5 TEST" row in the Sheet.
+
 ## 2026-12-25 13:09 - Full icon set and Vercel Analytics
 - **Asked:** Add a favicon and the related files, and set up Vercel Analytics. The owner deployed the new Sheet script.
 - **Changed:** New `public/` folder, copied to the live site by `vercel.json`: favicon.ico, favicon.svg, an iPhone icon, 192 and 512 icons, a web manifest, and `share.jpg` moved from the root. `splash.template.html` links them. `reveal.jsx` starts `@vercel/analytics` on https pages only. `dev.cjs` serves the icons in the preview. `verify.cjs` and `verify-journey.cjs` accept a missing icon only if the file is in `public/`, because a page opened as a file cannot reach it.

@@ -17,10 +17,10 @@
 <meta property="og:site_name" content="Prathamesh Yewale">
 <meta property="og:title" content="Prathamesh Yewale — Portfolio">
 <meta property="og:description" content="I build web apps with React, TypeScript and Node.js in Pune, India. See my projects, experience and GitHub activity.">
-<meta property="og:image" content="https://prathameshyewale.vercel.app/share.jpg">
+<meta property="og:image" content="https://prathameshyewale.vercel.app/share-py.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Prathamesh Yewale. Systems which don’t break. A drawing of a small deploy machine.">
+<meta property="og:image:alt" content="The initials PY drawn in 3D from small particles, with the name Prathamesh Yewale.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -586,7 +586,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @keyframes blink{50%{opacity:0}}
   /* How many people have visited, counted in the same Google Sheet as the game scores. */
   .seen{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
-  .seen[hidden]{display:none}
+  .seen[hidden],body:not(.ready) .seen{display:none}
   .seen svg{width:20px;height:14px;fill:none;stroke:var(--signal);stroke-width:2}
   @media (max-width:767.98px){.hud{font-size:12px}.hud .br{display:none}.hud .bl{font-size:16px}}
 
