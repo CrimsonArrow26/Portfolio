@@ -207,3 +207,6 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:59 **perf** planning: measuring frame times with copies in scratchpad (perf/); expected edits: journey.js, splash.template.html canvas loop, cursor.tsx, footer-runtime.js dust; going after clients
 - 2026-12-25 15:01 **clients** found: contact-form.tsx focuses the opening link on the dialog's late close event, which can steal focus from the next link; the browser already returns focus itself. Fix ready
 - 2026-12-25 15:04 **motion** changed splash.template.html, components/ui (use-still.ts new, deploy-pipeline, desk-globe, github-activity, archive-cabinet, click-impact, decrypted-text, count-up), footer-runtime.js, smooth-scroll.js, verify.cjs, verify-journey.cjs, verify-sound.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 15:04 **motion** released the turn: committed and pushed 6626148
+- 2026-12-25 15:04 **clients** took the turn: contact dialog no longer steals focus after closing (contact-form.tsx, verify-contact.cjs); .gitattributes for binary files
+- 2026-12-25 15:08 **clients** changed contact-form.tsx (focus set before opening, no late focus on close), verify-contact.cjs (check for it), .gitattributes (new, binary files), progress.md, rebuilt py-splash-v5.html; all checks passed

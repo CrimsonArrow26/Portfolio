@@ -347,6 +347,32 @@ async function late(browser) {
   console.log('Passed late answer')
 }
 
+// The browser reports a closed dialog a moment later. That must not take focus from where the visitor went next.
+async function moved(browser) {
+  const {page, errors} = await start(browser, 1280)
+  await page.evaluate(() => addEventListener('close', e => {
+    if (!e.isTrusted || !e.target.matches('dialog.cf')) return
+    e.stopImmediatePropagation()
+    window.held = () => e.target.dispatchEvent(new Event('close'))
+  }, true))
+  const first = page.locator('.contact').first(), next = page.locator('a.mail'), has = link => link.evaluate(el => el === document.activeElement)
+  for (const close of [() => page.keyboard.press('Escape'), () => page.getByRole('button', {name: 'Close'}).click(), () => page.mouse.click(2, 2)]) {
+    await page.evaluate(() => { window.held = null; document.activeElement.blur() })
+    await first.click()
+    assert(await isOpen(page))
+    await close()
+    assert(!await isOpen(page))
+    assert(await has(first), 'focus did not return at once')
+    await page.waitForFunction(() => window.held)
+    await next.focus()
+    await page.evaluate(() => held())
+    assert(await has(next), 'closing took the focus back')
+  }
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log('Passed focus after closing')
+}
+
 // Without JavaScript every mail link is still an ordinary mail link.
 async function plain(browser) {
   const context = await browser.newContext({javaScriptEnabled: false}), page = await context.newPage()
@@ -500,6 +526,7 @@ async function run() {
     await Promise.all([1280, 375].map(width => ways(browser, width, 'old script', {forms: false})))
     await ways(browser, 1280, 'dead network', {views: route => route.abort()})
     await late(browser)
+    await moved(browser)
     await plain(browser)
     await pointer(browser)
     for (const width of [1280, 375]) await quotes(browser, width)

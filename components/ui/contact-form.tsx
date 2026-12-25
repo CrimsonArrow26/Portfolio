@@ -40,7 +40,7 @@ export default function ContactForm() {
   const [copied,setCopied]=useState('')
   const [ways,setWays]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null), done=useRef<HTMLButtonElement>(null)
-  const opener=useRef<HTMLElement|null>(null), busy=useRef(false), dirty=useRef(new Set<Name>()), pressed=useRef(false)
+  const busy=useRef(false), dirty=useRef(new Set<Name>()), pressed=useRef(false)
   const state=useRef(status)
   state.current=status
   const started=useRef(false)
@@ -54,7 +54,6 @@ export default function ContactForm() {
       // The dialog's own mail link is let through.
       if(!link || !box || box.contains(link) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()
-      opener.current=link
       const endorse='endorse' in link.dataset
       // Drawn at once, so the right thing is there to focus. An answer that comes later waits for the next opening.
       flushSync(()=>{
@@ -66,7 +65,9 @@ export default function ContactForm() {
           else if(!started.current) setKind('message')
           setStatus('idle');setRefusal('');setErrors({});dirty.current.clear()}
       })
-      if(!box.open) box.showModal()
+      // Closing hands focus back to the link by itself, at once. Doing it on the close event, which comes
+      // later, could pull a visitor back who had already moved on. Safari does not focus a clicked link.
+      if(!box.open) {link.focus({preventScroll:true});box.showModal()}
       // Straight to typing with a mouse; on touch the keyboard waits until a field is tapped.
       box.querySelector<HTMLElement>(matchMedia('(pointer:fine)').matches ? '.cf-ways button,[name=name]' : '.cf-ways button,[name=kind]:checked')?.focus()
     }
@@ -174,7 +175,6 @@ export default function ContactForm() {
     <p role="status" className={copied==='Copied' || !copied ? 'gh-sr' : undefined}>{copied}</p>
   </>
   return <dialog ref={dialog} className="cf" aria-labelledby="cf-title"
-    onClose={()=>opener.current?.focus({preventScroll:true})}
     onPointerDown={e=>{pressed.current=outside(e)}}
     onClick={e=>{if(pressed.current && outside(e)) close()}}>
     <div className="cf-head">

@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 15:08 - Contact dialog no longer pulls focus back, and binary files are safe in Git
+- **Asked:** Find the real cause of the check that sometimes failed with "focus did not return to link 2", and stop Git from treating the resume as text.
+- **Changed:** `components/ui/contact-form.tsx`: the dialog put focus on its link when the browser's close event arrived, a moment after closing. If the next link already had focus, it was pulled back. The link now gets focus before the dialog opens, and the browser returns it at once by itself. `verify-contact.cjs`: a new check holds that event back and moves on first, for Escape, Close and a click outside. New `.gitattributes` marks PDF, MP3, PNG, JPG and ICO files as binary. Rebuilt `py-splash-v5.html`.
+- **Checked:** The new check fails on the page from before and passes now. The part that used to fail passed 82 of 82 runs. Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-sound.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. The resume's checksum is unchanged in the folder.
+- **Problems:** The old failure did not come back by itself in over 300 runs on the old page, so the cause was shown by delaying the event on purpose. It fits: only the link opened by keyboard right after another closing could fail.
+
 ## 2026-12-25 15:04 - Motion button for every visitor
 - **Asked:** A motion toggle: turned off, everything is already built instead of made from particles. Then: sound was gone after turning motion off and on again.
 - **Changed:** `splash.template.html`: a Motion button beside the sound button, in place of "Turn on animations". The page's one answer to "less motion?" can now change while it is open, by the button or the device. "Replay intro" is hidden with motion off. `components/ui/use-still.ts` (new), `deploy-pipeline.tsx`, `desk-globe.tsx`, `github-activity.tsx`, `archive-cabinet.tsx`, `click-impact.tsx`, `decrypted-text.tsx`, `count-up.tsx`, `footer-runtime.js`, `smooth-scroll.js`: follow that change at once. `verify.cjs`, `verify-journey.cjs`, `verify-sound.cjs`: new checks. Rebuilt `py-splash-v5.html`.

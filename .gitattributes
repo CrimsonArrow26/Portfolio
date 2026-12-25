@@ -1,0 +1,6 @@
+# Never change line endings in these: Git took the resume for text.
+*.pdf binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.ico binary
