@@ -4,7 +4,9 @@
 
 This is Prathamesh Yewale's single page developer portfolio. It introduces his work building web applications and reliable systems, presents selected projects, and gives visitors a direct way to contact him. The recurring slogan is **Systems which don’t break.**
 
-The site combines a cinematic monogram intro with a readable portfolio. Keep the experience useful after the intro and on small screens. The project is currently a local HTML build, with no backend required.
+The site combines a cinematic monogram intro with a readable portfolio. Keep the experience useful after the intro and on small screens. It is one built HTML file, live at https://prathameshyewale.vercel.app/. A Google Sheet with a small script is the only backend.
+
+Commands, checks and the rules for working here are in `CLAUDE.md`.
 
 ## Design direction
 
@@ -15,13 +17,18 @@ The visual language is minimalist brutalism with a retro printed paper feel. Thi
 | `--concrete` | `#dad8d0` | Main paper background |
 | `--ink` | `#0a0a0a` | Text, outlines, dark fills |
 | `--signal` | `#1f3bff` | Cobalt accents, active states, impact art |
+| Blue text | `#102ac7` | Accent text on light surfaces |
 | Paper highlights | `#fffdf3`, `#fffef6` | Printed surfaces and illustration faces |
-| Display | Orbitron 900 | Name and headings |
-| Accent | Fraunces 500 italic | Slogan |
-| Mono | Share Tech Mono | Navigation, labels, coordinates, game HUD |
+| `--display` | Orbitron 900 | Name and splash |
+| `--title` | Bungee | Titles, numbers, navbar initials (capitals only) |
+| `--shade` | Bungee Shade | Large titles only |
+| `--small` | Orbitron 700 | Menu, buttons, labels, small numbers, game |
+| Slogan | Fraunces 500 italic | Slogan |
 | Body | Arial / sans-serif | Readable descriptions |
 
-Use the CSS variables in `splash.template.html` where possible. Keep blue focused on interaction and emphasis. Buttons use hard shadows such as `4px 4px 0 var(--signal)`. The navbar uses a blue underline on hover and an impact stamp for the active link. Reduced motion preferences have static alternatives.
+These fonts are embedded in the built page by `build.cjs`. The lettering drawn on the hero machine and the archive cabinet uses a system monospace font.
+
+Use the CSS variables in `splash.template.html` where possible. Keep blue focused on interaction and emphasis. Buttons use hard shadows such as `4px 4px 0 var(--signal)`. The navbar uses a blue underline on hover and an impact stamp for the active link.
 
 ## Reference links
 
@@ -29,7 +36,7 @@ Use the CSS variables in `splash.template.html` where possible. Keep blue focuse
 - [Sarthak Patil's portfolio](https://sarthakpatil.vercel.app/#top) and [analytics section](https://sarthakpatil.vercel.app/#analytics) — inspiration for the proof of work section and compact metrics presentation.
 - [21st.dev isometric inspiration](https://21st.dev/inspiration/sites/isometric) — source of the isometric illustration direction.
 - [Deploy Pipeline by @aadilghani1](https://21st.dev/@aadilghani1/components/deploy-pipeline) — adapted into the hero illustration using `react-isokit`.
-- [React Bits](https://reactbits.dev/) — text animation inspiration. The local `BlurText.jsx` drives the name and slogan reveals.
+- [React Bits](https://reactbits.dev/) — text animation inspiration. The local `BlurText.jsx` drives the name and slogan reveals; CountUp and DecryptedText are copied in.
 - [Desk Globe by @aadilghani1](https://21st.dev/@aadilghani1) — adapted in the footer as an interactive globe and lamp. This link points to the creator page.
 
 These are design references, not instructions to copy entire sites. Check the current source and component licenses before adapting more third party code.
@@ -37,50 +44,63 @@ These are design references, not instructions to copy entire sites. Check the cu
 ## How it works
 
 1. `splash.template.html` contains the page markup, core CSS, and canvas splash runtime. The intro gathers particles into the PY monogram, uses an impact frame as the mark lands, and reveals the full name and slogan. The name canvas handles pointer disturbance.
-2. The splash dispatches `splash:done` when ready. `sessionStorage` key `py-splash-seen` skips the intro on subsequent refreshes in the same session. Replay intro triggers it again.
-3. `reveal.jsx` mounts React components and binds Framer Motion interactions, scroll progress, and section reveals. The hero pipeline moves toward its work section dock as the page scrolls.
-4. `footer-runtime.js` handles footer particles, copy email, local time, back to top, and the `rex.exe` gravity flip game. The game has a pixel T-Rex, floor and ceiling obstacles, keyboard and touch controls, and a locally stored high score.
-5. `build.cjs` bundles React and CSS with esbuild, embeds font files and license notices, and inserts the bundle and footer runtime into the template to produce `py-splash-v5.html`.
+2. The splash dispatches `splash:done` when ready. The `sessionStorage` key `py-splash-seen` skips the intro on later refreshes in the same session; Replay intro plays it again. The address follows the scroll, and a refresh returns to the same place.
+3. `reveal.jsx` mounts the React components and binds Framer Motion interactions, scroll progress and section reveals.
+4. `journey.js` breaks the name into cubes that travel with the page and build a shape per section: laptop, cloud, stairs, commit chart, trophy, flag, PY figure, city. `shapes.js` holds the shapes. It measures the page, so see the warning in `CLAUDE.md`.
+5. `footer-runtime.js` handles footer particles, copy email, local time, back to top, the `rex.exe` game, the leaderboard and the visitor count.
+6. `build.cjs` bundles React and CSS with esbuild, embeds the fonts and licence notices, and puts the bundle and footer runtime into the template to produce `py-splash-v5.html`.
+
+## What is on the page
+
+- **Navigation:** nine sections; the menu folds into a Menu button below 1200px. Contact and, once its file exists, Resume.
+- **Selected work:** OASIS, RedZone, CoZeo, Faltric and CarexAi. **Archive:** ten more GitHub projects in a scroll-driven cabinet.
+- **Experience** and **Leadership:** filled roles.
+- **Analytics:** contribution calendar with a 3D view, totals, language mix and contributions per year. Beside it, two **Clients** cards, replaced by an **Endorsements** slider once there is a real quote, and a one-line invitation to write one. Quotes come from `QUOTES` in `components/ui/endorsements.tsx` and from approved rows in the Sheet.
+- **Recognition:** hackathon results, other events and certifications. The SUNHACKS and Kurukshetra placings come from the owner; the certificates do not show them.
+- **Contact:** every mail link opens a dialog. It shows a form when the Sheet script can take messages, otherwise the address with copy, Gmail and mail app buttons.
+- **Footer:** Desk Globe, `rex.exe` with leaderboard, links, local time, back to top. Visitor count at the bottom right.
+- **Motion button** (bottom right, for everyone): off shows every shape already built, without particles or animation. It starts from the device setting and the choice is remembered. It works without a refresh.
+- **Sound button:** sound effects for impacts, cube flights and archive drawers, from public domain (CC0) recordings in `public/sfx/` (sources in `SOURCES.txt`). Off until a visitor turns it on; nothing is downloaded before that.
+- **Resume:** `public/Prathamesh-Yewale-Resume.pdf`. The build leaves the button out if the file is missing.
+
+## The Google Sheet
+
+`leaderboard/Code.gs` is the script for the owner's Sheet. It keeps scores (top 10), one visitor number, contact messages (emailed to the owner) and endorsements. An endorsement shows only after the owner types yes beside it. The page holds the web app address in `data-scores`; there is no key. Changing the file changes nothing until the owner pastes it into Apps Script and deploys a new version. Steps are at the top of the file.
+
+## Deploys and the daily chart
+
+- Vercel builds from this repository (`vercel.json`): it publishes the built page as `index.html` with the files in `public/`. Vercel Analytics runs on the live site.
+- `.github/workflows/github-activity.yml` runs at 06:47 and 13:17 India time, refreshes `github-activity.json`, rebuilds and commits both. Pull before you push.
 
 ## File map
 
 | File | Role |
 | --- | --- |
-| `splash.template.html` | Main source for layout, styles, sections, splash and name particles |
-| `reveal.jsx` | React entry point, motion bindings and component mounts |
+| `splash.template.html` | Layout, styles, sections, splash, name particles |
+| `reveal.jsx` | React entry point, motion bindings, component mounts |
+| `journey.js`, `shapes.js`, `activity-chart.ts` | Cube journey and commit chart geometry |
+| `smooth-scroll.js` | Eases mouse wheel steps |
+| `sound.js`, `public/sfx/` | Sound effects and their recordings |
+| `footer-runtime.js` | Footer behaviour, game, leaderboard, visitor count |
 | `BlurText.jsx`, `Impact.jsx` | Text reveal and comic impact artwork |
-| `components/ui/deploy-pipeline.tsx` and `.css` | Hero isometric pipeline |
-| `components/ui/archive-cabinet.tsx` and `.css` | Archive project list and isometric cabinet |
-| `components/ui/cursor.tsx` and `.css` | Desktop mouse cursor |
-| `components/ui/desk-globe.tsx` and `.css` | Footer globe |
-| `footer-runtime.js` | Footer behavior and canvas game |
-| `build.cjs`, `package.json`, `tsconfig.json` | Build and dependency configuration |
-| `py-splash-v5.html` | Generated deliverable, rebuilt from source |
-| `py-splash-v4.html`, `py-footer.html` | Earlier standalone versions for reference |
-| `verify.cjs` | Browser verification script |
-| `progress.md`, `COLLABORATION.md`, `AGENT-LOG.md` | Historical work, coordination and handoff notes |
+| `components/ui/` | `deploy-pipeline` (hero), `archive-cabinet`, `github-activity`, `recognition`, `endorsements`, `contact-form`, `desk-globe`, `cursor`, `click-impact`, `decoded` with `decrypted-text`, `count-up`, `use-still.ts` (motion on or off) |
+| `leaderboard/Code.gs`, `leaderboard/test.cjs` | Sheet script and its test |
+| `github-activity.cjs`, `.json` | Chart data fetch and result |
+| `build.cjs`, `dev.cjs`, `vercel.json`, `package.json`, `tsconfig.json` | Build, preview, hosting, types |
+| `public/` | Icons, web manifest, link preview image, resume, sounds |
+| `verify*.cjs` | Browser checks, listed in `CLAUDE.md` |
+| `py-splash-v5.html` | Generated; rebuilt from source |
+| `py-splash-v4.html`, `py-footer.html`, `components/ui/footer-beacon.*` | Old, unused, kept for reference |
+| `progress.md`, `decisions.md`, `AGENT-LOG.md`, `COLLABORATION.md`, `docs/` | History and notes. `COLLABORATION.md` describes an earlier four-terminal setup and is out of date |
 
-## Current content and next work
+## Open items
 
-- Selected work has expandable entries for OASIS, RedZone, CoZeo, Faltric and CarexAi. Archive lists ten more GitHub projects.
-- Experience, Analytics / Proof of work, Recognition and Leadership are placeholders. Add verified content when available. The resume supplied earlier may be outdated.
-- About and contact use the existing name, Pune location, GitHub, LinkedIn and email. Confirm new claims and links with the owner before publishing.
-- The closing slogan leads into the light paper footer with contact actions, Desk Globe, game, directory and back to top.
-- The dino has undergone several revisions. Judge its actual rendered silhouette against the user's Chrome dino reference at game size before calling further changes finished.
+As of 25 December 2026, 15:40 India time:
 
-## Working on the project
-
-Run commands from the portfolio directory in PowerShell.
-
-```powershell
-npm.cmd install
-npm.cmd run build
-```
-
-For live work, `npm.cmd run dev` serves http://localhost:4173, rebuilds on save and refreshes the page.
-
-Open `py-splash-v5.html` in a browser. Edit the source files and rebuild after changes. The generated HTML contains the bundled runtime and should not be edited by hand. Some external resources, including Share Tech Mono, may need network access.
-
-For TypeScript changes, `npx.cmd tsc --noEmit` checks the component types. `node verify.cjs` uses Playwright Core and requires a local Chromium installation. Historical notes report a stale assertion expecting two visible panels when the page had eight. Inspect the current script before interpreting a failure. Build success alone does not verify animation appearance.
-
-Commit each finished change and push it to the public `CrimsonArrow26/Portfolio` repository, on the `portfolio-work` branch. Existing collaboration notes describe file ownership for separate agents and an append only log. Coordinate with any active owner before editing shared files. Keep unrelated changes intact.
+- **In progress:** making the particles smoother; some visitors found the page laggy.
+- **Endorsements:** no client has sent words yet, so the page shows the Clients cards. Add only words a client actually sent to `QUOTES`, and raise `PASSED_ON` in `verify-contact.cjs` to match.
+- **Daily chart:** no scheduled run has been seen; both runs were started by hand. Check with `gh run list -R CrimsonArrow26/Portfolio`.
+- **Resume:** it is public and holds contact details; the owner was told. It does not mention SUNHACKS, Kurukshetra or the Oracle certificate, which the page shows.
+- **Not tested:** a real phone, a slow computer, Safari.
+- **Sound:** levels were measured without speakers; ask the owner whether anything should be louder, softer or swapped.
+- **Test gap:** `verify-journey.cjs` opens the built file without blocking `https://script.google.com`, so it can read from the real Sheet.

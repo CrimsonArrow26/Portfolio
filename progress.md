@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 15:42 - Handoff updated and CLAUDE.md added
+- **Asked:** Update the handoff and Claude files.
+- **Changed:** `HANDOFF.md`: brought up to date with the code at c4abea6 (live site, daily chart, fonts, files, sections, features, open items). New `CLAUDE.md`: commands, checks, layout, rules that are easy to break, look, Git and the way agents share the folder.
+- **Checked:** Only `npm run build` was run, and `py-splash-v5.html` stayed byte for byte the same. The type check and the check scripts were not run, as only documents changed and frame times were being measured.
+- **Problems:** `verify-journey.cjs` does not block `https://script.google.com`, so it can read from the real Sheet. No scheduled run of the daily chart had been seen.
+- **Next:** The particle smoothing is still in progress; update that line in `HANDOFF.md` when it is done.
+
 ## 2026-12-25 15:08 - Contact dialog no longer pulls focus back, and binary files are safe in Git
 - **Asked:** Find the real cause of the check that sometimes failed with "focus did not return to link 2", and stop Git from treating the resume as text.
 - **Changed:** `components/ui/contact-form.tsx`: the dialog put focus on its link when the browser's close event arrived, a moment after closing. If the next link already had focus, it was pulled back. The link now gets focus before the dialog opens, and the browser returns it at once by itself. `verify-contact.cjs`: a new check holds that event back and moves on first, for Escape, Close and a click outside. New `.gitattributes` marks PDF, MP3, PNG, JPG and ICO files as binary. Rebuilt `py-splash-v5.html`.
