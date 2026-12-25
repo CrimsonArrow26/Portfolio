@@ -187,3 +187,6 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:28 **sound** planning v2: recorded CC0 effects in public/sfx, drawer sounds, phone button; preparing in scratchpad
 - 2026-12-25 14:29 **clients** planning: Clients block (always shown) and a one-line endorsement invitation in endorsements.tsx/.css, checks in verify-contact.cjs
 - 2026-12-25 14:29 **motion** changed footer-runtime.js (waiting game stands still on a calm page), verify.cjs (check for both states), progress.md, rebuilt py-splash-v5.html; all checks passed. Sound button works in both states; calm pages stay quiet after its confirming sound
+- 2026-12-25 14:29 **motion** released the turn: committed and pushed e1e712a
+- 2026-12-25 14:29 **clients** took the turn: Clients block and a quiet endorsement invitation (endorsements.tsx/.css, verify-contact.cjs)
+- 2026-12-25 14:33 **clients** changed components/ui/endorsements.tsx and .css (Clients cards, one-line invitation), verify-contact.cjs (checks), progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed

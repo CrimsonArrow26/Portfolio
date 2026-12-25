@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:34 - Clients block and a smaller endorsement invitation
+- **Asked:** Make "Worked with me?" just small enough to notice, and add endorsements from Ronit Gadiya (renewsolar.co.in) and Chirag Gadiya, owner of CoZeo. Nice and minimal.
+- **Changed:** `components/ui/endorsements.tsx` and `.css`: two client cards in Analytics, always shown, each with a name, company, one line and a link. The invitation is one line of text with a link instead of a blue box, still shown only when the Sheet script takes endorsements. The Endorsements heading shows only when there are approved quotes. `verify-contact.cjs`: checks the clients with a new, old and unreachable script, that no quotes appear by themselves, that the page does not move when an answer without quotes arrives, and the size of the invitation. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-sound.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. Viewed at 1280, 1024, 768 and 375.
+- **Problems:** There are no real endorsements yet: neither client has sent words, so the cards state only facts about the work.
+- **Next:** Owner to update the Sheet script, then ask both clients to use "Write an endorsement". Approved words appear by themselves.
+
 ## 2026-12-25 14:29 - Reduced motion reviewed, waiting game stands still on a calm page
 - **Asked:** Look into "force reduced motion": what it is, why it exists and what the site should do.
 - **Changed:** `footer-runtime.js`: the dino game's scenery no longer drifts before anyone plays, when the visitor's device asks for less motion. `verify.cjs`: checks that it stands still on a calm page and drifts once animations are turned on. Rebuilt `py-splash-v5.html`.

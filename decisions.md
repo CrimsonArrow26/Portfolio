@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Clients are shown as facts until they write something
+- **Choice:** a Clients block with name, company and the work done. Only words sent through the form and approved in the Sheet appear as endorsements.
+- **Alternatives:** writing endorsement text for them.
+- **Reason:** invented praise under a real person's name would be a fake review.
+
 ## 2026-12-25 - Sound is made in the browser and starts off
 - **Choice:** Web Audio builds each sound when it is needed, and nothing plays until the visitor presses the sound button.
 - **Alternatives:** audio files or a sound library, and sound on from the start.

@@ -41,6 +41,18 @@ async function start(browser, width, {height = 760, motion = 'reduce', forms = t
 const box = page => page.locator('dialog.cf')
 const isOpen = page => box(page).evaluate(el => el.open)
 const shot = async (page, name) => { if (shots) await page.screenshot({path: join(shots, name + '.png')}) }
+// Two clients, as facts: whatever the Sheet does, and never as a quotation.
+const clients = async (page, what) => {
+  assert.deepEqual(await page.locator('.en-clients li').evaluateAll(all => all.map(li => [...li.children].map(el => el.textContent.trim()).concat(li.querySelector('a').href))), [
+    ['Ronit Gadiya', 'RenewEnergy Solutions', 'Website for a solar installation company in Maharashtra.', 'Visit site', 'https://www.renewsolar.co.in/'],
+    ['Chirag Gadiya', 'Owner, CoZeo', 'Online streetwear store.', 'Visit site', 'https://cozeo.vercel.app/'],
+  ], what)
+  assert.equal(await page.locator('.en-clients :is(blockquote, q, figure)').count(), 0)
+  assert(await page.locator('.en-clients').evaluate(list => [...list.querySelectorAll('h4, strong, p, a')].every(el =>
+    parseFloat(getComputedStyle(el).fontSize) >= 15 && el.scrollWidth <= el.clientWidth + 1 && (el.tagName !== 'A' || el.offsetHeight >= 44))), what + ': client text or links too small')
+  const tops = await page.locator('.en-clients li').evaluateAll(all => all.map(li => li.offsetTop))
+  assert.equal(tops[0] === tops[1], page.viewportSize().width >= 768, what + ': wrong number of columns')
+}
 const fits = async (page, what) => assert.deepEqual(await box(page).evaluate(el => {
   const r = el.getBoundingClientRect(), body = el.querySelector('.cf-body')
   return [r.left >= 0, r.right <= innerWidth, r.top >= 0, r.bottom <= innerHeight, body.scrollWidth <= body.clientWidth,
@@ -175,8 +187,19 @@ async function verify(browser, width) {
   assert(!await isOpen(page))
 
   // The invitation in Analytics opens the form ready for an endorsement; other links ask for a message.
-  await page.evaluate(() => document.querySelector('.en-place, .en').scrollIntoView())
+  await page.evaluate(() => document.querySelector('.en').scrollIntoView())
   const invite = page.locator('#analytics [data-endorse]')
+  await invite.waitFor()
+  // One quiet line: no box around it, readable, and easy to tap.
+  const line = await page.locator('.en-ask').evaluate(el => {
+    const a = el.querySelector('a'), look = getComputedStyle(el), link = getComputedStyle(a)
+    return {text: el.textContent, high: el.offsetHeight, tap: a.getBoundingClientRect().height, sizes: [look, link].map(l => parseFloat(l.fontSize)),
+      plain: [look, link].every(l => l.backgroundColor === 'rgba(0, 0, 0, 0)' && l.borderTopWidth === '0px' && l.boxShadow === 'none')}
+  })
+  assert.equal(line.text, 'Worked with me? Write an endorsement')
+  assert(line.high <= 48 && line.tap >= 44 && line.plain && line.sizes.every(size => size >= 15 && size <= 17), JSON.stringify(line))
+  await clients(page, 'page ' + width)
+  await shot(page, 'clients-' + width)
   await invite.click()
   assert.equal(await send.textContent(), 'Send endorsement')
   assert.equal(await page.locator('#cf-title').textContent(), 'Write an endorsement')
@@ -359,16 +382,22 @@ async function quotes(browser, width) {
     await page.goto(site)
     await page.waitForTimeout(300)
     assert.equal(asked, 0, 'asked before its place was near')
+    await clients(page, label + ' before the answer')
+    const before = await page.locator('.en').evaluate(el => el.offsetHeight)
     await page.evaluate(() => scrollTo(0, 1e6))
     await page.waitForTimeout(500)
     assert.equal(asked, 1)
-    if (label !== 'some') assert.equal(await page.locator('.en blockquote').count(), 0)
+    await clients(page, label)
+    if (label !== 'some') {
+      assert.equal(await page.locator('.en blockquote, #en-title').count(), 0)
+      assert.equal(await page.locator('.en').evaluate(el => el.offsetHeight), before, label + ': the answer moved the page')
+    }
     // The invitation shows only with a script that keeps endorsements.
     assert.equal(await page.locator('.en-ask').count(), Number(label === 'some' || label === 'none'), label)
     if (label === 'some') {
       assert.equal(await page.locator('.en blockquote').count(), 3)
       assert.equal(await page.locator('.en img, .en b').count(), 0)
-      assert.equal(await page.locator('.en h3').textContent(), 'Endorsements')
+      assert.equal(await page.locator('#en-title').textContent(), 'Endorsements')
       assert(await page.evaluate(() => Math.abs(document.querySelector('.en').offsetWidth - document.querySelector('#here').offsetWidth) < 2 &&
         document.documentElement.scrollWidth <= innerWidth), 'endorsements are not full width or overflow')
       await page.locator('.en').scrollIntoViewIfNeeded()
