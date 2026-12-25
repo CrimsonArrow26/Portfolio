@@ -283,7 +283,7 @@ async function verify(browser, width, reducedMotion) {
 
   // Roles, their links, and a small impact on every click that cleans up after itself
   assert.equal(await page.locator('#experience .roles li').count(), 4)
-  assert.equal(await page.locator('#leadership .roles li').count(), 3)
+  assert.equal(await page.locator('#leadership .roles li').count(), 4)
   assert.deepEqual(await page.locator('.roles a').evaluateAll(links => links.map(a => a.hostname)), ['cozeo.vercel.app', 'www.bitbulb.tech'])
   await page.evaluate(() => { window.hits = 0; new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.matches?.('.hit')) hits++ }))).observe(document.body, {childList:true, subtree:true}) })
   await page.mouse.click(8, 400)

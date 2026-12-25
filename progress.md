@@ -1,5 +1,10 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 05:43 - Mentor role in Leadership
+- **Asked:** Add Mentor in Google Developer Groups On Campus.
+- **Changed:** `splash.template.html`: the role, below App Development Lead. `verify.cjs`: expects four roles.
+- **Checked:** Build, type check, `verify.cjs` and `verify-journey.cjs` passed.
+
 ## 2026-12-25 05:33 - Experience, Leadership, clearer Analytics, click impacts
 - **Asked:** Fill Experience and Leadership. Square blocks in the 3D chart. Less but more meaningful data, bolder type, less empty space, no weekday chart, no live-site count, with sarthakpatil.vercel.app as reference. Click sparks as small impacts.
 - **Changed:** `splash.template.html`: roles in both sections, small mono text in bold. `journey.js`: room for the shape above the roles on phones. `reveal.jsx`: roles fade in. `activity-chart.ts`: cube fronts are square, towers at most five cubes. `github-activity.tsx/.css`: total, three facts and one language bar. `click-impact.tsx/.css` (new). `verify.cjs`: checks for the roles, their links and the click impact.
