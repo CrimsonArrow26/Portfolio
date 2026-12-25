@@ -2,6 +2,8 @@ const assert = require('node:assert/strict')
 const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
 const {chromium} = require('playwright-core')
+// The icons sit in public/ and are served from the top of the live site, so an opened file cannot find them.
+const published = message => require('node:fs').existsSync(resolve(__dirname, 'public', message.location().url.split('/').pop() || '-'))
 const url = pathToFileURL(resolve(__dirname, 'py-splash-v5.html')).href
 const zlib = require('node:zlib')
 
@@ -175,7 +177,7 @@ async function scope(browser, label, options, body) {
   const errors = []
   page.on('pageerror', error => errors.push(`pageerror: ${error.message}`))
   page.on('console', msg => {
-    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
+    if (msg.type() === 'error' && !published(msg)) errors.push(`console.error: ${msg.text()}`)
   })
   try {
     await body(page, label)

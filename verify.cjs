@@ -3,6 +3,8 @@ const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
 const {readFileSync} = require('node:fs')
 const {chromium} = require('playwright-core')
+// The icons sit in public/ and are served from the top of the live site, so an opened file cannot find them.
+const published = message => require('node:fs').existsSync(resolve(__dirname, 'public', message.location().url.split('/').pop() || '-'))
 const url = pathToFileURL(resolve(__dirname, 'py-splash-v5.html')).href
 const html = readFileSync(resolve(__dirname, 'py-splash-v5.html'), 'utf8')
 
@@ -11,7 +13,7 @@ async function verify(browser, width, reducedMotion) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', msg => {
-    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
+    if (msg.type() === 'error' && !published(msg)) errors.push(`console.error: ${msg.text()}`)
   })
   page.setDefaultTimeout(12000)
   // Keep test scores in the test browser, even when the page has a shared sheet.

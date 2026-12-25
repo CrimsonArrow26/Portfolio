@@ -83,4 +83,4 @@ Open `py-splash-v5.html` in a browser. Edit the source files and rebuild after c
 
 For TypeScript changes, `npx.cmd tsc --noEmit` checks the component types. `node verify.cjs` uses Playwright Core and requires a local Chromium installation. Historical notes report a stale assertion expecting two visible panels when the page had eight. Inspect the current script before interpreting a failure. Build success alone does not verify animation appearance.
 
-Commit each finished change and push it to the private `CrimsonArrow26/Portfolio` repository, on the `portfolio-work` branch. Existing collaboration notes describe file ownership for separate agents and an append only log. Coordinate with any active owner before editing shared files. Keep unrelated changes intact.
+Commit each finished change and push it to the public `CrimsonArrow26/Portfolio` repository, on the `portfolio-work` branch. Existing collaboration notes describe file ownership for separate agents and an append only log. Coordinate with any active owner before editing shared files. Keep unrelated changes intact.

@@ -1,6 +1,7 @@
 // Local preview: rebuilds on save, then refreshes the open page.
 const http=require('http'), fs=require('fs'), path=require('path'), os=require('os'), {spawn}=require('child_process')
 const PORT=Number(process.env.PORT)||4173, OUTPUT='py-splash-v5.html'
+const TYPES={'.ico':'image/x-icon','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'}
 const pages=new Set()
 const client=`<script>new EventSource('/reload').onmessage=()=>location.reload()</script>`
 
@@ -14,6 +15,9 @@ http.createServer((req,res)=>{
   } else if(url==='/') {
     res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'})
     res.end(fs.readFileSync(OUTPUT,'utf8')+client)
+  } else if(TYPES[path.extname(url)] && fs.existsSync(path.join('public',path.basename(url)))) {
+    res.writeHead(200,{'content-type':TYPES[path.extname(url)]})
+    res.end(fs.readFileSync(path.join('public',path.basename(url))))
   } else res.writeHead(404).end()
 }).listen(PORT,'0.0.0.0',()=>{
   console.log('Preview: http://localhost:'+PORT)

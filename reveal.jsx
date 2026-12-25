@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client'
+import {inject} from '@vercel/analytics'
 import {animate, hover, inView, press, scroll, stagger} from 'framer-motion'
 import BlurText from './BlurText'
 import DeployPipeline from './components/ui/deploy-pipeline'
@@ -11,6 +12,8 @@ import ClickImpact from './components/ui/click-impact'
 import './Impact'
 import './journey'
 import './smooth-scroll'
+// Visits and page views for the owner's Vercel dashboard. Vercel serves the script, so only on the live site.
+if (location.protocol === 'https:') inject({mode: 'production'})
 const rows = [...document.querySelectorAll('.name')]
 const roots = rows.map(row => createRoot(row.querySelector('.tail')))
 const machine = createRoot(document.getElementById('rig'))

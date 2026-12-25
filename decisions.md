@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Vercel Analytics through its general entry point
+- **Choice:** `inject()` from `@vercel/analytics`, which the owner asked to install.
+- **Alternatives:** the Next.js component from Vercel's setup page, and the React component.
+- **Reason:** the site is one built file, not a Next.js app, and needs no component for a single call. It is separate from the visitor count on the page, so the two numbers will differ.
+
 ## 2026-12-25 - Visitor count in the same Google Sheet
 - **Choice:** one number in the Sheet's "Views" tab, raised once per browser. Nothing about the visitor is stored.
 - **Alternatives:** a public counter service, and Vercel's own analytics.

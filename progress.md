@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 13:09 - Full icon set and Vercel Analytics
+- **Asked:** Add a favicon and the related files, and set up Vercel Analytics. The owner deployed the new Sheet script.
+- **Changed:** New `public/` folder, copied to the live site by `vercel.json`: favicon.ico, favicon.svg, an iPhone icon, 192 and 512 icons, a web manifest, and `share.jpg` moved from the root. `splash.template.html` links them. `reveal.jsx` starts `@vercel/analytics` on https pages only. `dev.cjs` serves the icons in the preview. `verify.cjs` and `verify-journey.cjs` accept a missing icon only if the file is in `public/`, because a page opened as a file cannot reach it.
+- **Checked:** Type check, `verify.cjs`, `verify-scores.cjs` and `verify-journey.cjs` (86) passed. On the live site the visitor count showed 2 (one is this test) and a refresh did not raise it.
+- **Next:** Check that a scheduled chart update appears and goes live. Owner to delete the "1E5 TEST" row in the Sheet.
+
 ## 2026-12-25 13:03 - Link preview, page icon and visitor count
 - **Asked:** Metadata and an image for the shared link (https://prathameshyewale.vercel.app/), and a live count of visitors in the bottom right. The owner made the repo public.
 - **Changed:** `splash.template.html`: description, canonical address, link preview tags, page icon and the visitor count; the first screen's buttons, the location label and the end of the footer moved up to leave it room. New `share.jpg` (1200x630, 77 KB), published through `vercel.json`. `footer-runtime.js`: counts one visit per browser on the live site only, and refreshes the number every minute. `leaderboard/Code.gs`: keeps the count in a "Views" tab. Tests added in `leaderboard/test.cjs` and `verify-scores.cjs`.
