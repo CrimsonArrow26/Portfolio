@@ -15,6 +15,7 @@ import {
   useDemoTap,
   type Vec3,
 } from "react-isokit";
+import { useStill } from "./use-still";
 import { Callout } from "react-isokit/drafting";
 import "react-isokit/styles.css";
 import "./desk-globe.css";
@@ -228,9 +229,7 @@ export default function DeskGlobe() {
     [],
   );
 
-  const reduced =
-    typeof window !== "undefined" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = useStill();
 
   const spin = (audible: boolean) => {
     window.clearTimeout(timer.current);

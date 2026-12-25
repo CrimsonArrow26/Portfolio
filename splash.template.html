@@ -58,20 +58,22 @@
   .hud .br{bottom:20px;right:22px;text-align:right}
   @keyframes blink{50%{opacity:0}}
   /* How many people have visited, counted in the same Google Sheet as the game scores. */
-  .seen{position:fixed;right:68px;bottom:15px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
+  .seen{position:fixed;right:124px;bottom:15px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
   .seen[hidden],body:not(.ready) .seen{display:none}
   .seen svg{width:20px;height:14px;fill:none;stroke:var(--signal);stroke-width:2}
-  /* Sound effects on and off, in the corner beside the count. sound.js runs it. */
-  #sound{position:fixed;right:12px;bottom:8px;z-index:30;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal)}
-  body:not(.ready) #sound{display:none}
-  #sound:hover{background:var(--signal);color:#fffdf3;box-shadow:3px 3px 0 var(--ink)}
-  #sound svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:3}
-  #sound .waves{stroke:var(--signal)}
-  #sound:hover .waves{stroke:currentColor}
+  /* Sound effects and motion on and off, in the corner beside the count. sound.js runs the first, the scene script the second. */
+  #motion{right:68px}
+  #sound{right:12px}
+  :is(#sound,#motion){position:fixed;bottom:8px;z-index:30;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal)}
+  body:not(.ready) :is(#sound,#motion){display:none}
+  :is(#sound,#motion):hover{background:var(--signal);color:#fffdf3;box-shadow:3px 3px 0 var(--ink)}
+  :is(#sound,#motion) svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:3}
+  :is(#sound,#motion) .waves{stroke:var(--signal)}
+  :is(#sound,#motion):hover .waves{stroke:currentColor}
   /* sound.js: aside while a phone scrolls down, so they never lie over what is being read */
-  .seen,#sound{transition:opacity .15s,visibility .15s}
-  @media(max-width:767px){.reading .seen,.reading #sound:not(:focus-visible){opacity:0;visibility:hidden}}
-  #sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .cross{display:none}
+  .seen,#sound,#motion{transition:opacity .15s,visibility .15s}
+  @media(max-width:767px){.reading .seen,.reading :is(#sound,#motion):not(:focus-visible){opacity:0;visibility:hidden}}
+  :is(#sound,#motion)[aria-pressed=false] .waves,:is(#sound,#motion)[aria-pressed=true] .cross{display:none}
   @media (max-width:767.98px){.hud{font-size:12px}.hud .br{display:none}.hud .bl{font-size:16px}}
 
   [hidden]{display:none!important}
@@ -148,13 +150,9 @@
   .hero-actions{position:absolute;left:var(--edge);right:var(--edge);bottom:56px;display:grid;grid-template-columns:1fr auto 1fr}
   #replay{justify-self:start}
   #replay svg{width:20px;height:16px}
-  /* Only for visitors whose device asks for less motion. */
-  #motion{justify-self:end;border:0;padding:0 16px;background:none;color:inherit;cursor:pointer}
-  [data-motion=off] #motion{background:var(--signal);color:#fff;text-decoration:none;box-shadow:4px 4px 0 var(--ink)}
-  [data-motion=off] #motion:is(:hover,:focus-visible){background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--signal)}
-  [data-motion=off] #motion::after{display:none}
-  [data-motion] .ready .hud .br{display:none}   /* the button takes its place */
-  html:not([data-motion]) #motion{display:none}
+  /* Without motion there is no intro to replay. */
+  [data-motion=off] #replay{display:none}
+  .jump{grid-column:2}
   .jump svg,.top-link svg{transform-origin:center}
   .jump svg{rotate:135deg}
   .top-link svg{rotate:-45deg}
@@ -484,8 +482,6 @@
     .brand::after{margin-bottom:14px;width:6px;height:6px}
     .bar .contact{padding:0 12px;gap:8px}
     .hero-actions{bottom:56px;grid-template-columns:1fr auto}
-    #motion{grid-column:1/-1;justify-self:start}
-    [data-motion=on] #motion{padding:0}
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
     .placeholder{min-height:max(80svh,400px);flex-wrap:wrap;align-content:flex-start;gap:12px}
@@ -563,23 +559,64 @@
   @media(prefers-reduced-motion:reduce){.slogan .words span{animation:none!important}}
 </style>
 <script>
-/* Visitors whose device asks for less motion get a calm page and a button that turns the animations on.
-   Their choice is kept, and answers the motion question for every script and style on the page. */
+/* Motion is on or off for the whole page: a press of the Motion button decides, and until then the
+   device's own setting. This answers the motion question for every script and style on the page, and
+   tells them when the answer changes. The page is not refreshed: sound would need a new click then. */
 (() => {
-  const ask = matchMedia.bind(window);
-  if (!ask('(prefers-reduced-motion: reduce)').matches) return;
-  const root = document.documentElement;
-  root.dataset.motion = 'off';
-  try { if (localStorage.getItem('py-motion') === 'on') root.dataset.motion = 'on'; } catch (e) {}
-  if (root.dataset.motion === 'off') return;
-  const moving = query => query.replace(/\(prefers-reduced-motion:\s*no-preference\)/g, '(min-width: 0px)')
-    .replace(/\(prefers-reduced-motion(:\s*reduce)?\)/g, '(max-width: 0px)');
-  window.matchMedia = query => ask(moving(query));
-  const change = rules => { for (const rule of rules) {
-    if (rule.media && rule.media.mediaText.includes('reduced-motion')) rule.media.mediaText = moving(rule.media.mediaText);
-    if (rule.cssRules) change(rule.cssRules);
-  } };
-  for (const sheet of document.styleSheets) if (!sheet.href) change(sheet.cssRules);
+  const ask = matchMedia.bind(window), device = ask('(prefers-reduced-motion: reduce)');
+  let kept = null, off;
+  try { kept = localStorage.getItem('py-motion'); } catch (e) {}
+  const yes = '(min-width: 0px)', no = '(max-width: 0px)';
+  const settle = query => query.replace(/\(prefers-reduced-motion:\s*no-preference\)/g, off ? no : yes)
+    .replace(/\(prefers-reduced-motion(:\s*reduce)?\)/g, off ? yes : no);
+  const lists = {}, rules = [];
+  // Works like the browser's own list, and also changes with the button.
+  function live(media) {
+    const list = new EventTarget();
+    let real, was;
+    const tell = () => {
+      if (real.matches === was) return;
+      was = real.matches;
+      list.dispatchEvent(new Event('change'));
+    };
+    list.ask = () => {
+      real?.removeEventListener('change', tell);
+      real = ask(settle(media));
+      real.addEventListener('change', tell);
+    };
+    list.tell = tell;
+    list.ask();
+    was = real.matches;
+    return Object.defineProperties(list, {media: {value: media}, matches: {get: () => real.matches}});
+  }
+  window.matchMedia = query => query.includes('reduced-motion') ? lists[query] ||= live(query) : ask(query);
+  function find(all) { for (const rule of all) {
+    if (rule.media && rule.media.mediaText.includes('reduced-motion')) rules.push([rule.media, rule.media.mediaText]);
+    if (rule.cssRules) find(rule.cssRules);
+  } }
+  for (const sheet of document.styleSheets) if (!sheet.href) find(sheet.cssRules);
+  function apply() {
+    const now = kept === 'on' || kept === 'off' ? kept === 'off' : device.matches;
+    if (now === off) return;
+    dispatchEvent(new Event('motion:before'));
+    off = now;
+    document.documentElement.dataset.motion = off ? 'off' : 'on';
+    for (const [media, text] of rules) media.mediaText = settle(text);
+    // Every answer is right before the first part of the page hears of it.
+    for (const list of Object.values(lists)) list.ask();
+    for (const list of Object.values(lists)) list.tell();
+    // Whatever is on its way arrives now.
+    if (off) for (const move of document.getAnimations()) {
+      if (move.timeline === document.timeline) try { move.finish(); } catch (e) { move.cancel(); }
+    }
+  }
+  apply();
+  device.addEventListener('change', apply);
+  window.setMotion = on => {
+    kept = on ? 'on' : 'off';
+    try { localStorage.setItem('py-motion', kept); } catch (e) {}
+    apply();
+  };
 })();
 </script>
 </head>
@@ -629,6 +666,9 @@ pitch +00.0°</span>
   <a class="contact" href="mailto:prathameshyewale26@gmail.com">Contact <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   <div class="progress" aria-hidden="true"></div>
 </nav>
+<button id="motion" type="button" aria-label="Motion" aria-pressed="true">
+  <svg viewBox="0 0 28 24" aria-hidden="true"><path stroke-width="2" stroke-linejoin="round" d="M19 3l7.500 4.500v9L19 21l-7.500-4.500v-9zM11.500 7.500L19 12l7.500-4.500M19 12v9"/><path class="waves" d="M4 6h4M1 12h7M4 18h4"/><path class="cross" d="M1 8l7 8M8 8l-7 8"/></svg>
+</button>
 <button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">
   <svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 8h5l7-6v20l-7-6H1z"/><path class="waves" d="M17 8l3 4-3 4M21.500 4l5 8-5 8"/><path class="cross" d="M17.500 8l8 8M25.500 8l-8 8"/></svg>
 </button>
@@ -654,7 +694,6 @@ pitch +00.0°</span>
         Replay intro
       </button>
       <a href="#work" class="out jump">View work <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      <button id="motion" class="out" type="button">Turn on animations</button>
     </div>
   </section>
   <section class="panel" id="work">
@@ -890,15 +929,30 @@ pitch +00.0°</span>
   const yawEl = hud.querySelector(".tr");
   const replayBtn = document.getElementById("replay");
   const SPLASH_KEY = 'py-splash-seen';
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let calm = still.matches;
   const motionBtn = document.getElementById("motion");
-  if (!calm) motionBtn.textContent = "Turn off animations";
-  motionBtn.addEventListener("click", () => {
-    try {
-      localStorage.setItem("py-motion", calm ? "on" : "off");
-      sessionStorage.removeItem(SPLASH_KEY);   // the intro plays again
-    } catch (e) {}
-    location.reload();
+  function showMotion() {
+    motionBtn.setAttribute('aria-pressed',String(!calm));
+    motionBtn.title = calm ? 'Turn on motion' : 'Turn off motion';
+  }
+  showMotion();
+  motionBtn.addEventListener('click', () => window.setMotion(calm));
+  let kept = 0;
+  addEventListener('motion:before', () => {
+    updateNavigation();
+    kept = scrollY-sections[activeIndex].offsetTop;
+  });
+  still.addEventListener('change', () => {
+    calm = still.matches;
+    showMotion();
+    if (!doneFired) { if (calm) skip(); return; }
+    // The archive is only long with motion on. The visitor stays at the same spot of the same section,
+    // and a place past the archive's end becomes its start.
+    const section = sections[activeIndex];
+    const past = calm && kept > section.offsetHeight-innerHeight*.3;
+    scrollTo({top:section.offsetTop+(past ? 0 : kept),behavior:'instant'});
+    resize();   // draws every shape again, all built or ready to fly
   });
   const bar = document.querySelector('.bar');
   const menu = document.querySelector('#menu');

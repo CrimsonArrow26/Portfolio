@@ -96,7 +96,10 @@ async function verify(browser, width, reducedMotion) {
   assert(!(await status.innerText()).endsWith(before))
   await page.locator('.pipeline .ik-press').last().click()
   await page.waitForFunction(version => document.querySelector('.pipeline [role=status]').textContent.endsWith(version), before)
-  await page.click('#replay')
+  // Without motion there is no intro, so no button to replay it.
+  assert.equal(await page.locator('#replay').isVisible(), reducedMotion === 'no-preference')
+  if (reducedMotion === 'no-preference') await page.click('#replay')
+  else await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
   await page.keyboard.press('Escape')
   await page.waitForSelector('nav.bar')
   await page.mouse.wheel(0, 810)
@@ -375,15 +378,16 @@ async function verify(browser, width, reducedMotion) {
     assert.deepEqual(await bars(), empty)
   }
 
-  // A visitor whose device asks for less motion can turn the animations on and off again.
+  // The Motion button follows the device until it is pressed, and answers for the whole page.
   const asked = () => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-  assert.equal(await page.locator('#motion').isVisible(), reducedMotion === 'reduce')
+  assert.equal(await page.getByRole('button', {name: 'Motion', exact: true, pressed: reducedMotion !== 'reduce'}).count(), 1)
   if (reducedMotion === 'reduce') for (const calm of [false, true]) {
+    await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
     await page.click('#motion')
     await page.waitForFunction(want => document.documentElement.dataset.motion === want, calm ? 'off' : 'on')
     await page.waitForFunction(() => document.body.classList.contains('ready'))
     assert.equal(await asked(), calm)
-    assert.equal(await page.locator('#motion').textContent(), calm ? 'Turn on animations' : 'Turn off animations')
+    assert.equal(await page.locator('#motion').getAttribute('title'), calm ? 'Turn on motion' : 'Turn off motion')
     // The game's scenery drifts while it waits to be played, but not on a calm page.
     // Chrome may round a colour by one step between equal frames, so only visible changes count.
     const drifted = await page.locator('.game canvas').evaluate(async el => {
@@ -435,6 +439,120 @@ async function verify(browser, width, reducedMotion) {
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Passed', width, reducedMotion)
+}
+
+// The Motion button: both ways, remembered, whatever the device asks for, and at the same place, without a refresh or the intro.
+async function verifyMotion(browser, width, device) {
+  const context = await browser.newContext({viewport: {width, height: 810}, reducedMotion: device})
+  const errors = [], site = 'http://portfolio.test/', what = `${width}, device ${device}`
+  await context.route('**/*', route => route.request().url() === site
+    ? route.fulfill({contentType: 'text/html', body: html.replace(/data-scores="[^"]*"/, 'data-scores=""')}) : route.abort())
+  // Notes whether the intro's impact frame ever plays.
+  await context.addInitScript(() => addEventListener('DOMContentLoaded', () => new MutationObserver(() => {
+    if (document.body.classList.contains('hit')) window.intro = true
+  }).observe(document.body, {attributeFilter: ['class']})))
+  const open = async () => {
+    const page = await context.newPage()
+    page.setDefaultTimeout(12000)
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(site)
+    return page
+  }
+  const ready = page => page.waitForFunction(() => document.body.classList.contains('ready'))
+  const state = page => page.evaluate(() => ({motion: document.documentElement.dataset.motion, pressed: document.querySelector('#motion').getAttribute('aria-pressed'),
+    calm: matchMedia('(prefers-reduced-motion: reduce)').matches, style: getComputedStyle(document.documentElement).scrollBehavior, intro: !!window.intro}))
+  const is = async (page, on, step) => assert.deepEqual(await state(page),
+    {motion: on ? 'on' : 'off', pressed: String(on), calm: !on, style: on ? 'smooth' : 'auto', intro: false}, step + ' at ' + what)
+  const place = page => page.evaluate(() => Math.round(scrollY - document.getElementById('experience').offsetTop))
+  const heights = page => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.hero, .panel, #certifications, #py-footer')].map(el => [el.id, el.offsetHeight])))
+  // The page itself must stay: a new one would need another click before it may make a sound.
+  const press = async (page, how) => {
+    await page.evaluate(() => { window.before = true })
+    await how()
+    await page.waitForTimeout(300)
+    assert(await page.evaluate(() => window.before), 'the page was refreshed at ' + what)
+  }
+  const refresh = async page => {
+    await page.reload()
+    await ready(page)
+    await page.waitForTimeout(300)
+  }
+
+  let page = await open(), on = device === 'no-preference'
+  assert.equal(await page.locator('#motion').isVisible(), !on, 'the button shows during the splash')
+  await page.keyboard.press('Escape')
+  await ready(page)
+  await is(page, on, 'first visit')
+  const size = await page.evaluate(() => ['#motion', '#sound'].map(id => { const r = document.querySelector(id).getBoundingClientRect(); return [r.width, r.height, r.top] }))
+  assert.deepEqual(size[0], size[1])
+  assert(size[0][0] >= 44 && size[0][1] >= 44)
+  const covered = () => page.evaluate(() => {
+    const boxes = ['#motion', '#sound'].map(id => document.querySelector(id).getBoundingClientRect())
+    return [...document.querySelectorAll('.hero-actions > *, .hud .br, #py-footer a, #py-footer button, #sound, #motion')].filter(el => el.checkVisibility() && boxes.some((b, i) => {
+      const r = el.getBoundingClientRect()
+      return el.id !== ['motion', 'sound'][i] && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top
+    })).map(el => el.className || el.id)
+  })
+  for (const top of [0, 1e6]) {
+    await page.evaluate(top => scrollTo({top, behavior: 'instant'}), top)
+    await page.waitForTimeout(100)
+    assert.deepEqual(await covered(), [], 'the pair covers something at ' + what)
+  }
+
+  const tall = {[on]: await heights(page)}
+  await page.evaluate(() => scrollTo({top: document.getElementById('experience').offsetTop + 90, behavior: 'instant'}))
+  await page.waitForTimeout(400)
+  // By keyboard; then a refresh; then back by click.
+  await page.locator('#motion').focus()
+  await press(page, () => page.keyboard.press('Enter'))
+  await is(page, !on, 'after the first press')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'motion')
+  assert(Math.abs(await place(page) - 90) <= 2, `the page moved to ${await place(page)} at ${what}`)
+  tall[!on] = await heights(page)
+  // On a wide screen the archive scrolls through its drawers with motion on, and only there is it longer.
+  if (width >= 1024) {
+    assert(tall[true].archive > tall[false].archive)
+    delete tall[true].archive
+    delete tall[false].archive
+  }
+  assert.deepEqual(tall[true], tall[false], 'sections change height at ' + what)
+  await refresh(page)
+  await is(page, !on, 'after a refresh')
+  // The choice holds when the device changes its mind.
+  await page.emulateMedia({reducedMotion: on ? 'reduce' : 'no-preference'})
+  await page.waitForTimeout(300)
+  await is(page, !on, 'after the device changed')
+  await page.emulateMedia({reducedMotion: device})
+  await press(page, () => page.locator('#motion').evaluate(el => el.click()))
+  await is(page, on, 'after the second press')
+  await refresh(page)
+  await is(page, on, 'after another refresh')
+  await page.evaluate(() => localStorage.setItem('py-motion', 'off'))
+  await page.close()
+  // A later visit with motion off opens on the finished page.
+  page = await open()
+  await ready(page)
+  await is(page, false, 'a new visit with motion off')
+  // From deep in the long archive, motion off lands on the archive and not on what follows it.
+  if (width >= 1024) {
+    await press(page, () => page.locator('#motion').evaluate(el => el.click()))
+    await page.keyboard.press('Shift')   // a visitor's own move, so the page stops holding its place
+    await page.evaluate(() => { const el = document.getElementById('archive'); scrollTo({top: el.offsetTop + el.offsetHeight / 2, behavior: 'instant'}) })
+    await page.waitForTimeout(400)
+    await press(page, () => page.locator('#motion').evaluate(el => el.click()))
+    assert.equal(await page.locator('.links [aria-current]').getAttribute('href'), '#archive')
+  }
+  // Without a choice an open page follows the device.
+  await page.evaluate(() => localStorage.removeItem('py-motion'))
+  await refresh(page)
+  await is(page, on, 'no choice')
+  for (const now of [!on, on]) {
+    await press(page, () => page.emulateMedia({reducedMotion: now ? 'no-preference' : 'reduce'}))
+    await is(page, now, 'following the device')
+  }
+  assert.deepEqual(errors, [])
+  await context.close()
+  console.log('Passed the motion button', what)
 }
 
 // build.cjs shows the Resume button only while its file is in public/. Both bars are built here, whichever one is live.
@@ -496,6 +614,7 @@ async function run() {
   try {
     await Promise.all([verify(browser, 1280, 'no-preference'), verify(browser, 375, 'reduce')])
     await Promise.all([verifyResume(browser, true), verifyResume(browser, false)])
+    for (const device of ['no-preference', 'reduce']) await Promise.all([verifyMotion(browser, 1280, device), verifyMotion(browser, 375, device)])
   } finally {
     await browser.close()
   }

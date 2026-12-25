@@ -4,6 +4,7 @@ import {memo,useEffect,useRef,useState} from 'react'
 import {Box,Plate,Press,project} from 'react-isokit'
 import 'react-isokit/styles.css'
 import Decoded from './decoded'
+import {useStill} from './use-still'
 import './archive-cabinet.css'
 
 const COL=59, W=2*COL, D=64, H=22, ROWS=5, FLOOR=8, OPEN=42
@@ -196,7 +197,7 @@ export default function ArchiveCabinet() {
   // Real mouse movement only, so a resting cursor never overrides the scroll.
   const point=(k:number)=>{pointed.current=k;wake.current()}
   const lift=(1-view.drop**2)*view.fall
-  const still=matchMedia(REDUCED).matches
+  const still=useStill()
   const box=<g className="ac-cobalt"><Box {...parcel} r={2} top={<path className="ac-tape" d="M0 19H42"/>}
     front={<text className="ik-label ac-stamp" x={8} y={17}>PY</text>}/></g>
 

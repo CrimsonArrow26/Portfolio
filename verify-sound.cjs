@@ -64,6 +64,61 @@ const fly = async (page, id) => {
   }, id)
 }
 
+// Motion off and on again leaves the sound as it was, without another press of the sound button.
+async function motion(browser, reducedMotion) {
+  const page = await open(browser, {viewport: {width: 1280, height: 810}, reducedMotion})
+  await page.keyboard.press('Escape')
+  await ready(page)
+  await page.click('#sound')
+  await impact(page, 0)
+  const sounds = async step => {
+    // Nothing but the page's own scrolling: no click helps the sound along.
+    await jump(page, 'home')
+    await page.waitForTimeout(700)
+    let now = await heard(page)
+    await fly(page, 'recognition')
+    await page.waitForFunction(() => Journey.state().to === 'trophy' && Journey.state().mix === 1)
+    await page.waitForTimeout(100)
+    let next = await heard(page)
+    assert(next.pours > now.pours && next.bricks > now.bricks && next.impacts > now.impacts, `no flight or strike ${step}: ${JSON.stringify(next)}`)
+    await jump(page, 'home')
+    await page.waitForTimeout(700)
+    now = await heard(page)
+    await jump(page, 'archive')
+    await page.waitForFunction(n => audio.heard.filter(kind => kind === 'open').length > n, now.opens)
+    await page.waitForTimeout(500)
+    now = await heard(page)
+    await page.mouse.click(8, 400)
+    next = await heard(page)
+    assert.equal(next.impacts, now.impacts + 1, 'no click ' + step)
+    assert.deepEqual([next.made, next.state, next.unknown, await page.getAttribute('#sound', 'aria-pressed'), page.fetched], [1, 'running', 0, 'true', 1], step)
+  }
+  let on = reducedMotion === 'no-preference'
+  const press = async () => {
+    await page.click('#motion')
+    on = !on
+    assert.equal(await page.getAttribute('#motion', 'aria-pressed'), String(on))
+  }
+  if (!on) await press()
+  await sounds('with motion on')
+  for (const times of [2, 4]) {
+    for (let n = 0; n < times; n++) await press()
+    await sounds(`after ${times} presses`)
+  }
+  // Off: quiet, but still ready.
+  await press()
+  await page.waitForTimeout(500)
+  const quiet = await heard(page)
+  await fly(page, 'leadership')
+  await page.mouse.click(8, 400)
+  await page.waitForTimeout(500)
+  assert.deepEqual(await heard(page), quiet, 'sounds with motion off')
+  assert.equal(quiet.state, 'running')
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+  console.log('Passed motion off and on, device', reducedMotion)
+}
+
 async function behaviour(browser) {
   const page = await open(browser, {viewport: {width: 1280, height: 810}})
   const button = page.locator('#sound')
@@ -232,18 +287,18 @@ async function lost(browser) {
   console.log('Passed without the recordings')
 }
 
-// At the top and the bottom of the page, the button covers no text, link, button or the visitor count.
+// At the top and the bottom of the page, neither corner button covers any text, link, button or the visitor count.
 async function place(browser, width) {
   const page = await open(browser, {viewport: {width, height: width === 375 ? 667 : 810}})
   await page.keyboard.press('Escape')
   await ready(page)
   await page.locator('.seen').waitFor({state: 'visible'})
   await page.waitForTimeout(600)
-  for (const end of ['top', 'bottom']) {
+  for (const end of ['top', 'bottom']) for (const corner of ['#sound', '#motion']) {
     await page.evaluate(low => scrollTo({top: low ? document.documentElement.scrollHeight : 0, behavior: 'instant'}), end === 'bottom')
     await page.waitForTimeout(500)
-    const covered = await page.evaluate(() => {
-      const button = document.querySelector('#sound'), {left, top, right, bottom} = button.getBoundingClientRect()
+    const covered = await page.evaluate(corner => {
+      const button = document.querySelector(corner), {left, top, right, bottom} = button.getBoundingClientRect()
       const crosses = r => r.width > 1 && r.height > 1 && r.right > left && r.left < right + 3 && r.bottom > top && r.top < bottom + 3
       const found = [...document.querySelectorAll('a, button, input, canvas.rex, .seen')].filter(el => el !== button && el.checkVisibility() && crosses(el.getBoundingClientRect())).map(el => el.className || el.textContent)
       const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -254,15 +309,15 @@ async function place(browser, width) {
         if ([...range.getClientRects()].some(crosses)) found.push(node.textContent.trim().slice(0, 40))
       }
       return {found, inside: left >= 0 && bottom + 3 <= innerHeight && right + 3 <= document.documentElement.clientWidth, size: [right - left, bottom - top]}
-    })
-    assert.deepEqual(covered, {found: [], inside: true, size: [44, 44]}, `${width}px, ${end} of the page`)
+    }, corner)
+    assert.deepEqual(covered, {found: [], inside: true, size: [44, 44]}, `${corner} at ${width}px, ${end} of the page`)
   }
-  // On a phone both steps aside on the way down the page and come back on the way up.
-  const seen = () => page.locator('#sound').evaluate(el => getComputedStyle(el).visibility === 'visible')
+  // On a phone all three step aside on the way down the page and come back on the way up.
+  const seen = () => page.evaluate(() => ['#sound', '#motion', '.seen'].map(id => getComputedStyle(document.querySelector(id)).visibility === 'visible'))
   for (const [way, there] of [[-900, true], [300, width > 767], [-100, true]]) {
     await page.evaluate(by => scrollBy({top: by, behavior: 'instant'}), way)
     await page.waitForTimeout(350)
-    assert.equal(await seen(), there, `${width}px, after scrolling ${way}`)
+    assert.deepEqual(await seen(), [there, there, there], `${width}px, after scrolling ${way}`)
   }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
   assert.deepEqual(page.errors, [])
@@ -326,6 +381,7 @@ async function run() {
   try {
     await levels(browser)
     await behaviour(browser)
+    await Promise.all(['no-preference', 'reduce'].map(device => motion(browser, device)))
     await Promise.all([calm(browser), missing(browser), lost(browser)])
     for (const width of [1280, 1024, 768, 375]) await place(browser, width)
   } finally {

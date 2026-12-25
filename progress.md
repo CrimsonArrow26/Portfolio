@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 15:04 - Motion button for every visitor
+- **Asked:** A motion toggle: turned off, everything is already built instead of made from particles. Then: sound was gone after turning motion off and on again.
+- **Changed:** `splash.template.html`: a Motion button beside the sound button, in place of "Turn on animations". The page's one answer to "less motion?" can now change while it is open, by the button or the device. "Replay intro" is hidden with motion off. `components/ui/use-still.ts` (new), `deploy-pipeline.tsx`, `desk-globe.tsx`, `github-activity.tsx`, `archive-cabinet.tsx`, `click-impact.tsx`, `decrypted-text.tsx`, `count-up.tsx`, `footer-runtime.js`, `smooth-scroll.js`: follow that change at once. `verify.cjs`, `verify-journey.cjs`, `verify-sound.cjs`: new checks. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `verify-sound.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. Viewed every section with motion off at 1280 and 375.
+- **Problems:** The first version refreshed the page on each press. A new page may not make sound before a click, key or tap, and scrolling is none of these, so sound stayed silent while its button said on. It was reproduced, and the page is no longer refreshed. After an ordinary refresh the first click still only wakes the sound. From 1024 pixels wide the archive is shorter with motion off, because it then has no long scroll through the drawers; all other sections keep their height.
+
 ## 2026-12-25 14:51 - Resume published
 - **Asked:** Use the owner's new resume PDF for the Resume button.
 - **Changed:** `public/Prathamesh-Yewale-Resume.pdf` (new, one page). The Resume button now shows in the bar. Rebuilt `py-splash-v5.html`.

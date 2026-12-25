@@ -6,6 +6,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let glide=null, began=0, y=0, target=0, seen=0, smoothAt=-1e4, active=false
 
 const stop=()=>{glide=null}
+reduced.addEventListener('change',stop)
 // The scene calls this at the start of each frame, so page and particles move together.
 window.glide=now=>{
   if(!glide) return

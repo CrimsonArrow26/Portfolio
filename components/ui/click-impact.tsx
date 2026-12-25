@@ -28,8 +28,10 @@ export default function ClickImpact() {
       const timer=window.setTimeout(()=>{timers.delete(timer);setHits(old=>old.filter(h=>h.id!==hit.id))},LIFE)
       timers.add(timer)
     }
+    const clear=()=>setHits([])   // turning motion off also takes away the burst of that click
     window.addEventListener('click',strike,true)
-    return ()=>{window.removeEventListener('click',strike,true);timers.forEach(clearTimeout)}
+    calm.addEventListener('change',clear)
+    return ()=>{window.removeEventListener('click',strike,true);calm.removeEventListener('change',clear);timers.forEach(clearTimeout)}
   },[])
   return hits.map(({id,x,y,turn})=>
     <svg key={id} className="hit" viewBox="-100 -100 200 200" aria-hidden="true" style={{left:x,top:y}}>

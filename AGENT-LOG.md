@@ -200,3 +200,10 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:49 **clients** released the turn: committed and pushed 6d45182
 - 2026-12-25 14:49 **coordinator** took the turn: publish the owner's new resume as public/Prathamesh-Yewale-Resume.pdf, rebuild, check, push
 - 2026-12-25 14:50 **coordinator** added public/Prathamesh-Yewale-Resume.pdf, progress.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:50 **coordinator** released the turn: committed and pushed the resume
+- 2026-12-25 14:51 **clients** planning: cause of the flaky 'focus did not return' check, and .gitattributes for binary files; testing in scratchpad, going after motion
+- 2026-12-25 14:52 **motion** took the turn: Motion on/off button beside the sound button, for every visitor
+- 2026-12-25 14:58 **motion** also changing (switch motion without a refresh, so the sound stays allowed): deploy-pipeline, desk-globe, github-activity, archive-cabinet, decrypted-text, count-up, use-still.ts (new), footer-runtime.js, smooth-scroll.js
+- 2026-12-25 14:59 **perf** planning: measuring frame times with copies in scratchpad (perf/); expected edits: journey.js, splash.template.html canvas loop, cursor.tsx, footer-runtime.js dust; going after clients
+- 2026-12-25 15:01 **clients** found: contact-form.tsx focuses the opening link on the dialog's late close event, which can steal focus from the next link; the browser already returns focus itself. Fix ready
+- 2026-12-25 15:04 **motion** changed splash.template.html, components/ui (use-still.ts new, deploy-pipeline, desk-globe, github-activity, archive-cabinet, click-impact, decrypted-text, count-up), footer-runtime.js, smooth-scroll.js, verify.cjs, verify-journey.cjs, verify-sound.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed

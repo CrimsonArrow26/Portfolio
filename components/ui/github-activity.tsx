@@ -1,7 +1,8 @@
 // Analytics section: a year of public GitHub activity. The particles build one square
 // per day inside .gh-plot (see shapes.js); `npm run github` refreshes the data.
 import {useEffect,useMemo,useRef,useState} from 'react'
-import {motion,useReducedMotion} from 'framer-motion'
+import {motion} from 'framer-motion'
+import {useStill} from './use-still'
 import activity from '@/github-activity.json'
 import {chart,days,shade,SHADES,TILE,TOWER} from '@/activity-chart'
 import CountUp from './count-up'
@@ -107,7 +108,7 @@ function Chart({deep}:{deep:boolean}) {
 // A bar grows from its base when it comes into view, the way the titles
 // decode, and again each time it comes back. It only empties once it is out of sight.
 function Bar({axis,order,children,...rest}:{axis:'scaleX'|'scaleY',order:number,className?:string,style?:React.CSSProperties,children?:React.ReactNode}) {
-  const still=useReducedMotion()
+  const still=useStill()
   const place=useRef<HTMLDivElement>(null)
   const [full,setFull]=useState(false)
   useEffect(()=>{

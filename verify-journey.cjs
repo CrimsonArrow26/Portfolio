@@ -389,6 +389,77 @@ async function reducedMotion(page, label) {
   })
 }
 
+// Motion turned off with the button, in the middle of a flight: every shape stands finished and nothing moves.
+async function motionOff(page, label) {
+  const check = makeCheck(label)
+  // Ink of the finished shapes: pixels in the shape's box that are clearly not the page's paper colour.
+  const ink = () => page.evaluate(() => {
+    const {anchor} = Journey.state(), cv = document.querySelector('#scene'), k = cv.width / cv.clientWidth
+    const x = Math.max(0, anchor.x), y = Math.max(0, anchor.y)
+    const wide = Math.min(innerWidth, anchor.x + anchor.width) - x, tall = Math.min(innerHeight, anchor.y + anchor.height) - y
+    const {data} = cv.getContext('2d').getImageData(x * k, y * k, wide * k, tall * k)
+    let n = 0
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 200) n++
+    return n / (data.length / 4)
+  })
+  const ink0 = {}
+  let strikes
+  await page.goto(url)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => document.body.classList.contains('ready'))
+  await check('window.Journey is available', () => ready(page))
+  for (const [id, shape] of SECTIONS) if (id !== 'archive') {
+    await centre(page, id)
+    await settle(page, shape)
+    await page.waitForTimeout(450)   // the strike has gone
+    ink0[id] = await ink()
+  }
+  await check('pressing off in the middle of a flight settles at once', async () => {
+    const goal = await centreY(page, 'recognition')
+    await stepScroll(page, goal - 700, goal, 60)
+    await page.waitForFunction(() => { const s = Journey.state(); return s.mix > .15 && s.mix < .8 })
+    await page.evaluate(() => document.querySelector('#motion').click())
+    await frames(page, 2)
+    const s = await readState(page)
+    assert.ok(s.to === 'trophy' && s.mix === 1, `state ${JSON.stringify(s)}`)
+    strikes = s.impacts
+  })
+  for (const [id, shape] of SECTIONS) await check(`motion off: #${id} is finished and still`, async () => {
+    await centre(page, id)
+    await frames(page, 3)
+    const s = await readState(page)
+    assert.ok(s.to === shape && s.mix === 1 && s.impacts === strikes, `state ${JSON.stringify(s)}`)
+    if (ink0[id]) {
+      const now = await ink()
+      assert.ok(Math.abs(now - ink0[id]) < .02, `${shape} covers ${now.toFixed(3)} of its box, with motion on ${ink0[id].toFixed(3)}`)
+    }
+    await page.waitForTimeout(250)   // colour fades of the text and buttons
+    // The reading line at the top follows the scroll and not the clock, so it is left out of 'running'.
+    const moving = await page.evaluate(async id => {
+      const picture = el => { const c = Object.assign(document.createElement('canvas'), {width: el.width, height: el.height}), pen = c.getContext('2d'); if (!el.width) return []; pen.drawImage(el, 0, 0); return pen.getImageData(0, 0, c.width, c.height).data }
+      const all = [...document.querySelectorAll('canvas')], before = all.map(picture)
+      const boxes = () => [...document.querySelectorAll('#' + id + ' *')].map(el => { const r = el.getBoundingClientRect(); return [el.className.baseVal ?? el.className, r.x, r.y, r.width, r.height, getComputedStyle(el).opacity].join() })
+      const placed = boxes()
+      await new Promise(done => setTimeout(done, 400))
+      return {canvas: all.filter((el, i) => picture(el).some((v, n) => Math.abs(v - before[i][n]) > 16)).length, page: boxes().filter((box, i) => box !== placed[i]).slice(0, 3),
+        running: document.getAnimations().filter(a => a.playState === 'running' && a.timeline === document.timeline).map(a => (a.transitionProperty || a.animationName || 'script') + ' on ' + (a.effect.target.id || a.effect.target.className || a.effect.target.tagName))}
+    }, id)
+    assert.ok(!moving.canvas && !moving.page.length && !moving.running.length, 'still moving: ' + JSON.stringify(moving))
+    // Bars are full length and titles are plain words.
+    const half = await page.evaluate(id => ({bars: [...document.querySelectorAll('#' + id + ' .gh-strip, #' + id + ' .gh-columns [aria-hidden]')].filter(el => !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(el).transform)).length,
+      coded: document.querySelectorAll('.decoding').length}), id)
+    assert.deepEqual(half, {bars: 0, coded: 0})
+  })
+  await check('motion on again: the cubes fly and the shapes strike', async () => {
+    await page.evaluate(() => document.querySelector('#motion').click())
+    const goal = await centreY(page, 'recognition')
+    await stepScroll(page, goal - 700, goal, 60)
+    await page.waitForFunction(() => { const s = Journey.state(); return s.mix > .15 && s.mix < .8 })
+    await settle(page, 'trophy')
+    assert.ok((await readState(page)).impacts > strikes, 'no strike')
+  })
+}
+
 // The deploy machine (#rig) stays at the same page position in the hero.
 async function rigPlacement(page, label) {
   const check = makeCheck(label)
@@ -790,6 +861,8 @@ async function run() {
       scope(browser, 'hover-impacts', desktop, hoverImpacts),
       scope(browser, 'phone', phoneOpts, phone),
       scope(browser, 'reduced', reducedDesktop, reducedMotion),
+      scope(browser, 'motion-off', desktop, motionOff),
+      scope(browser, 'motion-off-phone', phoneOpts, motionOff),
       scope(browser, 'rig', desktop, rigPlacement),
       scope(browser, 'plot-desktop', desktop, (page, label) => plotCheck(page, label, 54)),
       scope(browser, 'plot-phone', phoneOpts, (page, label) => plotCheck(page, label, 26))

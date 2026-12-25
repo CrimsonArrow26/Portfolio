@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Box,Cursor,curve,Glow,Plate,Press,path,playSound,Ripple,Signal,useDemoTap,type Vec3} from 'react-isokit'
 import {Callout} from 'react-isokit/drafting'
+import {useStill} from './use-still'
 import 'react-isokit/styles.css'
 import './deploy-pipeline.css'
 
@@ -45,7 +46,13 @@ export default function DeployPipeline(){
   const busy=run.step<times[run.kind].length
   const rolling=run.kind==='rollback'
   const live=busy?run.from:run.to
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduced=useStill()
+  // Motion turned off in the middle of a run: it has arrived.
+  useEffect(()=>{
+    if(!reduced) return
+    clear()
+    setRun(r=>({...r,step:times[r.kind].length}))
+  },[reduced])
   function start(kind:Kind,to:number,audible=true){
     clear()
     const id=run.id+1

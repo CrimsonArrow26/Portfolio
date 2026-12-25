@@ -476,6 +476,16 @@ export default function DecryptedText({
     return () => observer.disconnect();
   }, []);
 
+  // Motion turned off: a title that is still in code, or halfway, is readable at once.
+  useEffect(() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const settle = () => {
+      if (still.matches && startsHidden) engineRef.current?.startRun(true);
+    };
+    still.addEventListener('change', settle);
+    return () => still.removeEventListener('change', settle);
+  }, [startsHidden]);
+
   useEffect(() => {
     if (!timerRef.current) return;
     clearInterval(timerRef.current);

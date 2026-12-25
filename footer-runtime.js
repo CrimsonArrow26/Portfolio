@@ -3,7 +3,7 @@
   const foot = document.getElementById("py-footer");
   if (!foot) return;
   const PAPER = "#dad8d0", INK = "#0a0a0a", SIG = "#1f3bff";
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = matchMedia("(pointer: coarse)").matches;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -12,7 +12,7 @@
   if (yrEl) yrEl.textContent = new Date().getFullYear();
   const topBtn = foot.querySelector(".top");
   if (topBtn) topBtn.addEventListener("click", () =>
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+    window.scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" }));
   const keysEl = foot.querySelector(".keys");
   if (coarse && keysEl) keysEl.textContent = "tap: jump · tap left side: flip gravity";
 
@@ -68,7 +68,8 @@
 
   // construction lines draw in as the footer arrives (immediately if reduced or already in view)
   const footRect = foot.getBoundingClientRect();
-  if (reduce || footRect.top < innerHeight * 0.94) {
+  still.addEventListener("change", () => { if (still.matches) foot.classList.add("in"); });
+  if (still.matches || footRect.top < innerHeight * 0.94) {
     foot.classList.add("in");
   } else {
     new IntersectionObserver((es, ob) => {
@@ -85,19 +86,19 @@
       const r = foot.getBoundingClientRect(), mx = px - r.left, my = py - r.top, t = ts / 1000;
       d.fillStyle = PAPER;
       for (const p of ps) {
-        if (!reduce) {
+        if (!still.matches) {
           p.y -= .2 * p.z;
           if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
         }
-        const X = p.x + (reduce ? 0 : Math.sin(t * .45 * p.z + p.ph) * 16), Y = p.y;
+        const X = p.x + (still.matches ? 0 : Math.sin(t * .45 * p.z + p.ph) * 16), Y = p.y;
         let tx = 0, ty = 0;
-        if (!reduce) {
+        if (!still.matches) {
           const dx = X - mx, dy = Y - my, dd = dx * dx + dy * dy;
           if (dd < 12100) { const dist = Math.sqrt(dd) || 1, f = 1 - dist / 110; tx = dx / dist * f * 60; ty = dy / dist * f * 60; }
         }
         p.ox += (tx - p.ox) * .12; p.oy += (ty - p.oy) * .12;
         const s = .8 + p.z * 2;
-        const shimmer = reduce ? 1 : (.88 + .12 * Math.sin(t * 1.4 + p.ph));
+        const shimmer = still.matches ? 1 : (.88 + .12 * Math.sin(t * 1.4 + p.ph));
         d.globalAlpha = (.12 + p.z * .55) * shimmer;
         d.fillRect(X + p.ox - s / 2, Y + p.oy - s / 2, s, s);
       }
@@ -110,20 +111,21 @@
       const n = Math.round(clamp(w / 9, 50, 160));
       ps = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, z: .25 + Math.random() * .75,
         ph: Math.random() * 6.28, ox: 0, oy: 0 }));
-      if (reduce) render(0);
+      if (still.matches) render(0);
     }
     function tick(ts) {
-      raf = 0; if (!vis || reduce) return;
+      raf = 0; if (!vis || still.matches) return;
       render(ts);
       raf = requestAnimationFrame(tick);
     }
     const kick = () => {
-      if (reduce) { render(0); return; }
+      if (still.matches) { render(0); return; }
       if (!raf && vis) raf = requestAnimationFrame(tick);
     };
     new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(foot);
     new ResizeObserver(size).observe(foot);
-    if (!reduce) addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; });
+    addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; });
+    still.addEventListener("change", kick);
     size();
   })();
 
@@ -286,7 +288,6 @@
     board.querySelector("button").addEventListener("click", hideBoard);
     board.addEventListener("keydown", e => { if (e.key === "Escape") hideBoard(); });
 
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
     try { hi = +localStorage.getItem("py-rex-hi") || 0; } catch (e) {}
 
     const mix = (a, b, k) => {

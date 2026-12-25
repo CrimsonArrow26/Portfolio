@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Motion is switched without refreshing the page
+- **Choice:** the script in the head answers every "less motion?" question of the scripts and styles, and tells them when the answer changes. A press is kept in `py-motion` and wins over the device setting.
+- **Alternatives:** a refresh that returns to the same place, which was built first.
+- **Reason:** browsers allow sound only after a click, tap or key on the page itself, so a refresh silenced it.
+
 ## 2026-12-25 - Endorsements show one at a time, at a fixed height
 - **Choice:** all quotes lie in one cell, so the panel is as high as the tallest. No autoplay. Longer quotes use smaller type.
 - **Alternatives:** a height that follows each quote, a slider package, or the earlier grid of cards.

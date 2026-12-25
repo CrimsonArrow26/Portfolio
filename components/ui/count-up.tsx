@@ -402,7 +402,16 @@ export default function CountUp({
       onComplete: finish
     });
 
+    // Motion turned off while counting.
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const settle = () => {
+      if (!still.matches || !runningRef.current) return;
+      controls.stop();
+      finish();
+    };
+    still.addEventListener('change', settle);
     return () => {
+      still.removeEventListener('change', settle);
       controls.stop();
       runningRef.current = false;
     };
