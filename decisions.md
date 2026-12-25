@@ -1,5 +1,20 @@
 # Decisions
 
+## 2026-12-25 - Reduced motion stays the visitor's choice
+- **Choice:** the device's setting is followed, with a button on the first screen to turn animations on. The choice is remembered.
+- **Alternatives:** forcing animations on for everyone, as a reviewer suggested.
+- **Reason:** some people turn motion off because it makes them ill. The button gives everyone else the full page in one click.
+
+## 2026-12-25 - Contact form and endorsements in the same Google Sheet
+- **Choice:** the Sheet's script stores messages and emails the owner. An endorsement shows only after the owner types yes beside it.
+- **Alternatives:** a form service, which needs another account, and showing endorsements at once.
+- **Reason:** no new account or key, and nobody can put words on the page without approval. Mail links stay as the fallback.
+
+## 2026-12-25 - What the two Analytics blocks count
+- **Choice:** the average language share per repository, and contributions per year.
+- **Alternatives:** total code size, and repositories created per year.
+- **Reason:** libraries committed in one repository would make Python 60% of the total. Contributions show the work of the year better than the number of new repositories.
+
 ## 2026-12-25 - Vercel Analytics through its general entry point
 - **Choice:** `inject()` from `@vercel/analytics`, which the owner asked to install.
 - **Alternatives:** the Next.js component from Vercel's setup page, and the React component.

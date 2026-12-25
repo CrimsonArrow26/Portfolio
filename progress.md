@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 13:47 - Analytics blocks, recognition, certifications, endorsements, contact form, animation switch
+- **Asked:** Two chart blocks in Analytics in the site's own style, replaying each time they come into view. Hackathon results from the owner's certificates, with certifications below. Changes from a friend's review: animations for visitors whose device asks for less motion, endorsements beside the GitHub numbers, and a contact form because the mail link did nothing for them. Use parallel agents.
+- **Changed:** `github-activity.*`: "Language mix" and "Contributions per year", section renamed Analytics. New `recognition.*`: results, "Also took part in" and Certifications. New `contact-form.*` and `endorsements.*`; `leaderboard/Code.gs` stores messages and endorsements in their own tabs, emails the owner and gives out only approved endorsements. `splash.template.html`: a "Turn on animations" button shown only when the device asks for less motion, and the menu now folds below 1200px.
+- **Checked:** Type check, `verify.cjs`, `verify-scores.cjs`, `verify-journey.cjs` (86), `leaderboard/test.cjs` (32) and the new `verify-contact.cjs` passed. Viewed at 1280, 1024, 768 and 375. The form was tested only against a pretend Sheet.
+- **Problems:** Contact was cut off the right edge of the menu at 768 to 900px, also before this change; fixed. The certifications first appeared empty for a moment, which made anything measured then 600px short; fixed. The fast scroll check now times from the end of the scroll, because the longer page takes longer to scroll. The SUNHACKS and Kurukshetra placings come from the owner; the certificates do not show them.
+- **Next:** Owner to update the Sheet script (steps at the top of `Code.gs`). Until then the contact links stay mail links and endorsements stay hidden. Check that a scheduled chart update appears.
+
 ## 2026-12-25 13:16 - Splash initials as the link preview image
 - **Asked:** Show the PY initials from the splash animation in the link preview instead of the first screen.
 - **Changed:** New `public/share-py.jpg` (1200x630, 120 KB), a frame of the real splash with the name and site address added. It replaces `share.jpg`; the new file name makes sites that saved the old image fetch this one. `splash.template.html`: image address and description, and the visitor count now stays hidden until the splash ends.

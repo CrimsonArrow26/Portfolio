@@ -6,6 +6,8 @@ import DeployPipeline from './components/ui/deploy-pipeline'
 import DeskGlobe from './components/ui/desk-globe'
 import ArchiveCabinet from './components/ui/archive-cabinet'
 import GithubActivity from './components/ui/github-activity'
+import Recognition from './components/ui/recognition'
+import ContactForm from './components/ui/contact-form'
 import Decoded from './components/ui/decoded'
 import Cursor from './components/ui/cursor'
 import ClickImpact from './components/ui/click-impact'
@@ -21,10 +23,11 @@ const slogan = createRoot(document.querySelector('.slogan-copy'))
 // Mounted early so the section has its full height before hash links resolve.
 createRoot(document.getElementById('archive')).render(<ArchiveCabinet/>)
 createRoot(document.getElementById('analytics')).render(<GithubActivity/>)
+createRoot(document.getElementById('recognition-list')).render(<Recognition/>)
 document.querySelectorAll('.panel>h2, .placeholder>.index').forEach(title => {
   createRoot(title).render(<Decoded text={title.textContent} speed={title.matches('h2') ? 65 : 40}/>)
 })
-createRoot(document.body.appendChild(document.createElement('div'))).render(<><Cursor/><ClickImpact/></>)
+createRoot(document.body.appendChild(document.createElement('div'))).render(<><Cursor/><ClickImpact/><ContactForm/></>)
 window.addEventListener('splash:done',()=>{
   machine.render(<DeployPipeline/>)
   slogan.render(<BlurText text="Systems which don’t break" className="words" animateBy="words"

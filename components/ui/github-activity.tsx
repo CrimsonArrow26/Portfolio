@@ -1,16 +1,18 @@
 // Analytics section: a year of public GitHub activity. The particles build one square
 // per day inside .gh-plot (see shapes.js); `npm run github` refreshes the data.
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {motion,useReducedMotion} from 'framer-motion'
 import activity from '@/github-activity.json'
 import {chart,days,shade,SHADES,TILE,TOWER} from '@/activity-chart'
 import CountUp from './count-up'
 import Decoded from './decoded'
+import Endorsements from './endorsements'
 import './github-activity.css'
 
-const {user,year,since,allTime,repositories,languages}=activity
+const {user,year,since,allTime,repositories,languageRepositories,languages}=activity
 const on=(date:string,options:Intl.DateTimeFormatOptions)=>
   new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...options})
+const years=activity.years as [year:number,count:number][]
 const day=days.reduce((a,b)=>b[1]>a[1] ? b : a)
 const last=days[days.length-1][0]
 let run=0
@@ -22,16 +24,28 @@ const facts:[value:number,name:string,note:string][]=[
   [streak,'day streak','my longest run'],
   [day[1],'in one day','on '+on(day[0],{day:'numeric',month:'long',year:'numeric'})],
 ]
-// The four most used languages, then everything else.
-const main=languages.slice(0,4) as [name:string,count:number][]
-const stack=[...main,['Other',repositories.own-main.reduce((sum,[,count])=>sum+count,0)] as [string,number]].filter(([,count])=>count>0)
-
+// The seven largest languages, then everything else, so the list adds up to 100.
+const main=(languages as [name:string,share:number][]).slice(0,7)
+const rest=Math.round((100-main.reduce((sum,[,share])=>sum+share,0))*10)/10
+const mix:typeof main=rest>0 ? [...main,['Other',rest]] : main
+const most=Math.max(...years.map(([,count])=>count),1)
 const short:Intl.DateTimeFormatOptions={day:'numeric',month:'short',year:'numeric'}
 const label=(count:number)=>count===1 ? 'contribution' : 'contributions'
 // Phones have room for half a year. Keep in step with github-activity.css.
 const NARROW='(max-width:767.98px)'
 
 const LEAN=-TOWER.y[0], NEAR=TOWER.y[1], SIDE=LEAN*TILE, FRONT=NEAR*TILE
+// The latest year beside the one before it, worded so that it is true for any two counts.
+function Grew() {
+  const [name,count]=years[years.length-1], before=years[years.length-2]
+  const soFar=last<name+'-12-31' ? ' so far' : ''
+  if(!before) return <><strong>{count}</strong> {label(count)} in {name}{soFar}.</>
+  const [was,had]=before, times=had ? count/had : 0, gap=Math.abs(count-had)
+  if(times>=1.1) return <><strong>{times.toFixed(1)}×</strong> as many contributions in {name}{soFar} as in {was}.</>
+  if(!gap) return <><strong>As many</strong> contributions in {name}{soFar} as in {was}.</>
+  return <><strong>{gap} {count>had ? 'more' : 'fewer'}</strong> {label(gap)} in {name}{soFar} than in {was}.</>
+}
+
 declare global {interface Window {Journey?:{stand:(deep:boolean)=>void}}}
 
 function Chart({deep}:{deep:boolean}) {
@@ -90,12 +104,30 @@ function Chart({deep}:{deep:boolean}) {
   </figure>
 }
 
-export default function GithubActivity() {
+// A bar grows from its base when it comes into view, the way the titles
+// decode, and again each time it comes back. It only empties once it is out of sight.
+function Bar({axis,order,children,...rest}:{axis:'scaleX'|'scaleY',order:number,className?:string,style?:React.CSSProperties,children?:React.ReactNode}) {
   const still=useReducedMotion()
+  const place=useRef<HTMLDivElement>(null)
+  const [full,setFull]=useState(false)
+  useEffect(()=>{
+    const around=place.current!.parentElement!
+    const enter=new IntersectionObserver(seen=>{if(seen[seen.length-1].isIntersecting) setFull(true)},{rootMargin:'0px 0px -6% 0px'})
+    const leave=new IntersectionObserver(seen=>{if(!seen[seen.length-1].isIntersecting) setFull(false)})
+    enter.observe(around)
+    leave.observe(around)
+    return ()=>{enter.disconnect();leave.disconnect()}
+  },[])
+  return <motion.div ref={place} aria-hidden="true" {...rest} style={{...rest.style,originX:0,originY:1}}
+    initial={still ? false : {[axis]:0}} animate={{[axis]:full || still ? 1 : 0}}
+    transition={full && !still ? {type:'spring',stiffness:110,damping:22,delay:order*.07} : {duration:0}}>{children}</motion.div>
+}
+
+export default function GithubActivity() {
   const [deep,setDeep]=useState(false)
   useEffect(()=>window.Journey?.stand(deep),[deep])
   return <>
-    <h2><Decoded text="Analytics / Proof of work"/></h2>
+    <h2><Decoded text="Analytics"/></h2>
     <div className="gh-copy">
       <p className="gh-total"><strong><CountUp to={year.count} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in {year.name}</p>
       <dl className="gh-facts">
@@ -108,16 +140,34 @@ export default function GithubActivity() {
     </div>
     <Chart deep={deep}/>
     <div className="gh-more">
-      <h3>What I build with <span>Share of my public repositories by main language, forks left out</span></h3>
-      <ul className="gh-stack">
-        {stack.map(([name,count],i)=><li key={name} style={{flexGrow:count}}>
-          <motion.i aria-hidden="true" style={{originX:0,'--share':count/stack[0][1]} as React.CSSProperties & {originX:number}}
-            initial={still ? false : {scaleX:0}} whileInView={{scaleX:1}} viewport={{once:true}}
-            transition={{type:'spring',stiffness:160,damping:24,delay:i*.09}}/>
-          <strong>{name}</strong> <span>{Math.round(count/repositories.own*100)}%</span>
-        </li>)}
-      </ul>
+      <section className="gh-block">
+        <h3>Language mix</h3>
+        <p>Average share of code across my {languageRepositories} public repositories{languageRepositories<repositories.own ? ' that have code' : ''}, forks left out.</p>
+        <div><Bar axis="scaleX" order={0} className="gh-strip">
+          {mix.map(([name,share])=><i key={name} style={{flexGrow:share}}/>)}
+        </Bar></div>
+        <ul className="gh-mix">
+          {mix.map(([name,share],i)=><li key={name}>
+            <strong>{name}</strong> <span>{share.toFixed(1)}%</span>
+            <b aria-hidden="true"><Bar axis="scaleX" order={i%4} style={{width:`${share/Math.max(...mix.map(row=>row[1]))*100}%`}}/></b>
+          </li>)}
+        </ul>
+      </section>
+      <section className="gh-block">
+        <h3>Contributions per year</h3>
+        <div className="gh-columns">
+          <div aria-hidden="true"><i/><i/><i/></div>
+          <ul>
+            {years.map(([name,count],i)=><li key={name} style={{'--high':count/most} as React.CSSProperties}>
+              <span>{name}</span>
+              <div><strong>{count}<span className="gh-sr"> {label(count)}</span></strong><Bar axis="scaleY" order={i*3}/></div>
+            </li>)}
+          </ul>
+        </div>
+        <p className="gh-grew"><Grew/></p>
+      </section>
     </div>
+    <Endorsements/>
     <p className="gh-note">Public GitHub data, last counted on {on(last,{day:'numeric',month:'long',year:'numeric'})}.</p>
   </>
 }

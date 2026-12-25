@@ -349,6 +349,46 @@ async function verify(browser, width, reducedMotion) {
   await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
   await page.waitForFunction(() => location.hash === '')
 
+  // The language bars and year columns fill on arrival, empty out of sight and fill again.
+  const bars = () => page.locator('.gh-strip, .gh-mix li:first-child b > div').evaluateAll(all => all.map(el => new DOMMatrix(getComputedStyle(el).transform).a))
+  const full = () => page.waitForFunction(() => [...document.querySelectorAll('.gh-strip, .gh-mix li:first-child b > div')]
+    .every(el => new DOMMatrix(getComputedStyle(el).transform).a > .99))
+  const empty = reducedMotion === 'reduce' ? [1, 1] : [0, 0]
+  assert.deepEqual(await bars(), empty)
+  for (let visit = 0; visit < 2; visit++) {
+    await page.evaluate(() => scrollTo({top: document.querySelector('.gh-more').getBoundingClientRect().top + scrollY - 100, behavior: 'instant'}))
+    await full()
+    await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
+    await page.waitForTimeout(400)
+    assert.deepEqual(await bars(), empty)
+  }
+
+  // A visitor whose device asks for less motion can turn the animations on and off again.
+  const asked = () => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  assert.equal(await page.locator('#motion').isVisible(), reducedMotion === 'reduce')
+  if (reducedMotion === 'reduce') for (const calm of [false, true]) {
+    await page.click('#motion')
+    await page.waitForFunction(want => document.documentElement.dataset.motion === want, calm ? 'off' : 'on')
+    await page.waitForFunction(() => document.body.classList.contains('ready'))
+    assert.equal(await asked(), calm)
+    assert.equal(await page.locator('#motion').textContent(), calm ? 'Turn on animations' : 'Turn off animations')
+  }
+
+  // The whole menu stays on the screen at every width between a phone and a desktop.
+  for (const size of [768, 1024, 1199, 1200]) {
+    await page.setViewportSize({width: size, height: 810})
+    const bar = await page.evaluate(() => {
+      const seen = el => el.getClientRects().length > 0, edge = document.querySelector('nav.bar').getBoundingClientRect().right
+      return {menu: seen(document.querySelector('#menu')), inside: [...document.querySelectorAll('.bar .contact, .links a')].filter(seen)
+        .every(el => el.getBoundingClientRect().right <= edge + 1)}
+    })
+    assert.deepEqual(bar, {menu: size < 1200, inside: true}, 'menu at ' + size)
+    if (size !== 768) continue
+    await page.click('#menu')
+    assert.equal(await page.locator('.links a:visible').count(), 8)
+    await page.keyboard.press('Escape')
+  }
+
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Passed', width, reducedMotion)

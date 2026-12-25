@@ -124,6 +124,13 @@
   .hero-actions{position:absolute;left:var(--edge);right:var(--edge);bottom:56px;display:grid;grid-template-columns:1fr auto 1fr}
   #replay{justify-self:start}
   #replay svg{width:20px;height:16px}
+  /* Only for visitors whose device asks for less motion. */
+  #motion{justify-self:end;border:0;padding:0 16px;background:none;color:inherit;cursor:pointer}
+  [data-motion=off] #motion{background:var(--signal);color:#fff;text-decoration:none;box-shadow:4px 4px 0 var(--ink)}
+  [data-motion=off] #motion:is(:hover,:focus-visible){background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--signal)}
+  [data-motion=off] #motion::after{display:none}
+  [data-motion] .ready .hud .br{display:none}   /* the button takes its place */
+  html:not([data-motion]) #motion{display:none}
   .jump svg,.top-link svg{transform-origin:center}
   .jump svg{rotate:135deg}
   .top-link svg{rotate:-45deg}
@@ -422,11 +429,9 @@
     #menu[aria-expanded="true"]+.links{animation:showUI 150ms ease-out}
     @keyframes showUI{from{opacity:0;transform:translateY(-4px)}}
   }
-  @media (max-width:767.98px){
-    .bar{top:16px;grid-template-columns:1fr auto auto;gap:16px;padding-bottom:8px}
-    .bar .brand{font-size:24px}
-    .brand::after{margin-bottom:13px;width:6px;height:6px}
-    .bar .contact{padding:0 12px;gap:8px}
+  /* Eight links and the contact button need 1200px, so below that they fold into the menu. */
+  @media (max-width:1199.98px){
+    .bar{grid-template-columns:1fr auto auto;gap:16px}
     .bar #menu{display:inline-flex;grid-column:3;grid-row:1}
     #menu::after{content:"+";font-size:20px}
     #menu[aria-expanded="true"]::after{content:"−"}
@@ -435,7 +440,15 @@
     .links a{justify-content:flex-start;height:48px}
     .links .nav-burst{width:88px;left:auto;right:0}
     .bar #menu .nav-burst{z-index:-1}
+  }
+  @media (max-width:767.98px){
+    .bar{top:16px;padding-bottom:8px}
+    .bar .brand{font-size:24px}
+    .brand::after{margin-bottom:13px;width:6px;height:6px}
+    .bar .contact{padding:0 12px;gap:8px}
     .hero-actions{bottom:56px;grid-template-columns:1fr auto}
+    #motion{grid-column:1/-1;justify-self:start}
+    [data-motion=on] #motion{padding:0}
     .project-row{grid-template-columns:24px 1fr 20px;gap:4px 8px}
     .panel p:not(.meta){font-size:16px}
     .placeholder{min-height:max(80svh,400px);flex-wrap:wrap;align-content:flex-start;gap:12px}
@@ -512,6 +525,26 @@
   .slogan .words{gap:0 .12em}
   @media(prefers-reduced-motion:reduce){.slogan .words span{animation:none!important}}
 </style>
+<script>
+/* Visitors whose device asks for less motion get a calm page and a button that turns the animations on.
+   Their choice is kept, and answers the motion question for every script and style on the page. */
+(() => {
+  const ask = matchMedia.bind(window);
+  if (!ask('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  root.dataset.motion = 'off';
+  try { if (localStorage.getItem('py-motion') === 'on') root.dataset.motion = 'on'; } catch (e) {}
+  if (root.dataset.motion === 'off') return;
+  const moving = query => query.replace(/\(prefers-reduced-motion:\s*no-preference\)/g, '(min-width: 0px)')
+    .replace(/\(prefers-reduced-motion(:\s*reduce)?\)/g, '(max-width: 0px)');
+  window.matchMedia = query => ask(moving(query));
+  const change = rules => { for (const rule of rules) {
+    if (rule.media && rule.media.mediaText.includes('reduced-motion')) rule.media.mediaText = moving(rule.media.mediaText);
+    if (rule.cssRules) change(rule.cssRules);
+  } };
+  for (const sheet of document.styleSheets) if (!sheet.href) change(sheet.cssRules);
+})();
+</script>
 </head>
 <body>
 
@@ -548,7 +581,7 @@ pitch +00.0°</span>
     <a href="#work"><span>Work</span></a>
     <a href="#archive"><span>Archive</span></a>
     <a href="#experience"><span>Experience</span></a>
-    <a href="#analytics"><span>Proof</span></a>
+    <a href="#analytics"><span>Analytics</span></a>
     <a href="#recognition"><span>Recognition</span></a>
     <a href="#leadership"><span>Leadership</span></a>
     <a href="#about"><span>About</span></a>
@@ -578,6 +611,7 @@ pitch +00.0°</span>
         Replay intro
       </button>
       <a href="#work" class="out jump">View work <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button id="motion" class="out" type="button">Turn on animations</button>
     </div>
   </section>
   <section class="panel" id="work">
@@ -624,7 +658,7 @@ pitch +00.0°</span>
     </ul>
   </section>
   <section class="panel placeholder" id="analytics"></section>
-  <section class="panel placeholder" id="recognition"><h2>Recognition</h2><span class="index">05 / TBA</span></section>
+  <section class="panel placeholder" id="recognition"><h2>Recognition</h2><span class="index">05 / 07</span><div id="recognition-list"></div></section>
   <section class="panel placeholder" id="leadership"><h2>Leadership</h2><span class="index">06 / 07</span>
     <ul class="roles">
       <li><h3>App Development Lead</h3><p><strong>Google Developer Groups On Campus</strong><span>GDGOC</span></p></li>
@@ -812,6 +846,15 @@ pitch +00.0°</span>
   const replayBtn = document.getElementById("replay");
   const SPLASH_KEY = 'py-splash-seen';
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionBtn = document.getElementById("motion");
+  if (!calm) motionBtn.textContent = "Turn off animations";
+  motionBtn.addEventListener("click", () => {
+    try {
+      localStorage.setItem("py-motion", calm ? "on" : "off");
+      sessionStorage.removeItem(SPLASH_KEY);   // the intro plays again
+    } catch (e) {}
+    location.reload();
+  });
   const bar = document.querySelector('.bar');
   const menu = document.querySelector('#menu');
   const links = [...bar.querySelectorAll('.links a')];
@@ -821,7 +864,7 @@ pitch +00.0°</span>
   const footMail = document.querySelector('#py-footer .mail');
   if (footMail) footMail.append(burst.cloneNode(true));
   const sections = links.map(link=>document.getElementById(link.hash.slice(1)));
-  const mobile = matchMedia('(max-width:767.98px)');
+  const mobile = matchMedia('(max-width:767.98px)'), folded = matchMedia('(max-width:1199.98px)');
   let activeIndex = 0, returned = false;
 
   function closeMenu() {
@@ -832,7 +875,7 @@ pitch +00.0°</span>
   });
   bar.addEventListener('click', e => {
     if (!e.target.closest('a')) return;
-    if (mobile.matches && e.target.closest('.links')) menu.focus();
+    if (folded.matches && e.target.closest('.links')) menu.focus();
     closeMenu();
   });
   document.addEventListener('pointerdown', e => { if (!bar.contains(e.target)) closeMenu(); });
@@ -843,7 +886,7 @@ pitch +00.0°</span>
       menu.focus();
     }
   });
-  mobile.addEventListener('change',closeMenu);
+  folded.addEventListener('change',closeMenu);
 
   function updateNavigation() {
     if (!doneFired) return;

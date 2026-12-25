@@ -1,0 +1,37 @@
+/* The first list matches Experience and Leadership (.roles). Nothing here is positioned
+   relative to the section: journey.js measures from the page. */
+#recognition-list{grid-column:1/-1;min-width:0}
+#site #recognition .roles li{padding:16px 0}
+#site #recognition .roles li:first-child{padding-top:0}
+#recognition .roles span{font-weight:400;font-size:15px}
+#recognition .roles p span{flex-basis:100%}
+
+#certifications{width:calc(100% - 2 * var(--edge));margin-inline:var(--edge);padding:32px 0 48px;pointer-events:auto;color:var(--ink);font-family:Arial,sans-serif}
+#certifications ul{list-style:none;margin:0;padding:0}
+#certifications h3{font:400 clamp(22px,2.4vw,34px)/1.25 var(--title);margin:0 0 20px}
+/* Only the title of this list sits on a blue block; the list itself stays plain. */
+#certifications h3.rec-also-title{width:max-content;max-width:100%;margin-bottom:20px;padding:10px 18px;font-size:20px;color:#fffdf3;background:var(--signal);box-shadow:4px 4px 0 var(--ink)}
+.rec-also{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+.rec-also li{border-top:1px solid var(--ink);padding:10px 0 14px;font-size:15px;line-height:1.45}
+.rec-also strong{display:block}
+#certifications h3.rec-certs-title{margin-top:56px;padding-top:32px;border-top:2px solid var(--ink);font-size:clamp(26px,3.4vw,48px)}
+#certifications .rec-certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:28px}
+/* A printed certificate: cream, ink edge, hard shadow and a hairline frame inside. */
+.rec-certs li{display:flex;align-items:center;gap:24px;padding:28px;background:#fffdf3;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);outline:1px solid var(--ink);outline-offset:-10px}
+.rec-certs h4{margin:0 0 8px;font:700 20px/1.35 Arial,sans-serif}
+.rec-certs p{margin:0;font-size:15px;line-height:1.5}
+.rec-certs strong{color:#102ac7}
+.rec-seal{flex:none;width:72px;height:90px;stroke:var(--ink);stroke-width:2;stroke-linejoin:miter}
+.rec-ribbon{fill:#7488ff}
+.rec-rosette{fill:var(--signal)}
+.rec-seal circle{fill:#fffdf3}
+.rec-seal .rec-tick{fill:none;stroke:var(--signal);stroke-width:5}
+
+@media (max-width:1099.98px){
+  .rec-also{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:767.98px){
+  .rec-also{grid-template-columns:minmax(0,1fr)}
+  .rec-certs li{gap:16px;padding:22px 18px}
+  .rec-seal{width:48px;height:60px}
+}

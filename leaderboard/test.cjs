@@ -18,7 +18,8 @@ function fakeSheet(maxRows) {
     getMaxRows: () => maxRows,
     insertRowAfter: () => { maxRows++; },
     getDataRange: () => ({
-      getValues: () => Array.from({ length: Math.max(lastRow(), 1) }, (_, r) => [0, 1, 2].map(c => at(r, c).v)),
+      getValues: () => Array.from({ length: Math.max(lastRow(), 1) }, (_, r) =>
+        Array.from({ length: Math.max(3, ...cells.map(line => (line || []).length)) }, (_, c) => at(r, c).v)),
     }),
     getRange(row, col, rows, cols) {
       if (row + rows - 1 > maxRows) throw new Error('out of bounds');
@@ -30,6 +31,8 @@ function fakeSheet(maxRows) {
           if (sheet.failWrite) throw new Error('secret internal detail');
           each(grid, (cell, v) => {
             assert.ok(!(typeof v === 'string' && v.startsWith('=')), 'formula written');
+            // A leading apostrophe marks text and is not part of the value.
+            if (typeof v === 'string' && v.startsWith("'")) { cell.v = v.slice(1); return; }
             // Sheets turns number-like text into a number unless the cell is plain text.
             cell.v = typeof v === 'string' && cell.f !== '@' && v.trim() !== '' && !isNaN(v) ? Number(v) : v;
           });
@@ -45,7 +48,7 @@ function fakeSheet(maxRows) {
 }
 
 function load({ maxRows = 1000 } = {}) {
-  const state = { sheets: {}, cache: new Map(), held: false, busy: false, events: [], logged: [], now: 1_000_000_000_000 };
+  const state = { sheets: {}, cache: new Map(), held: false, busy: false, events: [], logged: [], mail: [], props: new Map(), now: 1_000_000_000_000 };
   class Clock extends Date {
     constructor(...args) { super(...(args.length ? args : [state.now])); }
     static now() { return state.now; }
@@ -86,6 +89,20 @@ function load({ maxRows = 1000 } = {}) {
         },
       }),
     },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: k => state.props.get(k) ?? null,
+        setProperty: (k, v) => { assert.strictEqual(typeof v, 'string'); assert.ok(v.length < 9000, 'property too big'); state.props.set(k, v); },
+      }),
+    },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'owner@example.test' }) },
+    MailApp: {
+      sendEmail: mail => {
+        assert.ok(!state.held, 'mail sent while holding the lock');
+        if (state.failMail) throw new Error('no permission to send mail');
+        state.mail.push({ ...mail });
+      },
+    },
     ContentService: {
       MimeType: { JSON: 'application/json' },
       createTextOutput: text => ({ text, setMimeType(type) { this.type = type; return this; } }),
@@ -105,6 +122,13 @@ function load({ maxRows = 1000 } = {}) {
     post: body => api.raw({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } }),
     save: (name, score) => { state.now += 5000; return api.post({ name, score }); },
     get sheet() { return state.sheets.Scores; },
+    test: () => context.sendTestEmail(),
+    send: (fields, gap = 61_000) => {
+      state.now += gap;
+      return api.post({ message: { kind: 'message', name: 'Ana', email: 'ana@example.com', role: '', text: 'Hello there, nice page.', website: '', ...fields } });
+    },
+    endorse: (fields, gap) => api.send({ kind: 'endorsement', email: '', role: 'Teammate', text: 'Great to build with.', ...fields }, gap),
+    shown: () => api.ask({ parameter: { endorsements: '1' } }),
   };
   return api;
 }
@@ -316,23 +340,165 @@ test('the throttle keeps only times', () => {
 test('visitors are counted in their own tab', () => {
   const app = load();
   const views = () => app.ask({ parameter: { views: '1' } });
-  assert.deepStrictEqual(views(), { views: 0 });
-  assert.deepStrictEqual(app.post({ view: true }), { views: 1 });
-  assert.deepStrictEqual(app.post({ view: true }), { views: 2 });
-  assert.deepStrictEqual(views(), { views: 2 });
+  assert.deepStrictEqual(views(), { views: 0, forms: true });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 1, forms: true });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 2, forms: true });
+  assert.deepStrictEqual(views(), { views: 2, forms: true });
   app.state.sheets.Views.cell(0, 1).v = 500; // the owner changes the number
-  assert.deepStrictEqual(app.post({ view: true }), { views: 501 });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 501, forms: true });
   app.state.sheets.Views.cell(0, 1).v = 'oops';
-  assert.deepStrictEqual(views(), { views: 0 });
+  assert.deepStrictEqual(views(), { views: 0, forms: true });
   assert.ok(!app.sheet); // scores are untouched
 });
 
 test('a flood of visits is not counted', () => {
   const app = load();
   for (let i = 0; i < 70; i++) app.post({ view: true });
-  assert.deepStrictEqual(app.post({ view: true }), { views: 60 });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 60, forms: true });
   app.state.now += 61_000;
-  assert.deepStrictEqual(app.post({ view: true }), { views: 61 });
+  assert.deepStrictEqual(app.post({ view: true }), { views: 61, forms: true });
+});
+
+const sent = { sent: true };
+const rowOf = (sheet, r, n) => Array.from({ length: n }, (_, c) => sheet.cell(r, c).v);
+
+test('score answers are exactly as before', () => {
+  const app = load();
+  assert.strictEqual(app.raw({ postData: { contents: '{"name":"A","score":5}' } }).saved, true);
+  assert.deepStrictEqual(app.post({ name: 'B', score: 4, message: 'hi' }).saved, true); // not a message object
+  assert.deepStrictEqual(app.post('x'.repeat(600)), { error: 'That request is too long.' });
+  assert.deepStrictEqual(app.post('x'.repeat(7000)), { error: 'That request is too long.' });
+  assert.deepStrictEqual(app.post({ name: 'A', score: 5, extra: 'x'.repeat(600) }), { error: 'That request is too long.' });
+  assert.strictEqual(app.state.mail.length, 0);
+});
+
+test('a message is saved as text and mailed to the owner', () => {
+  const app = load();
+  assert.deepStrictEqual(app.send({ name: '  Ana \t\u0007 Maria ', text: ' Line one\r\n\r\n\r\n\r\nLine\u0000 two ' }), sent);
+  const sheet = app.state.sheets.Messages;
+  assert.deepStrictEqual(rowOf(sheet, 0, 4), ['Date', 'Name', 'Email', 'Message']);
+  assert.deepStrictEqual(rowOf(sheet, 1, 4).slice(1), ['Ana Maria', 'ana@example.com', 'Line one\n\nLine two']);
+  assert.deepStrictEqual([1, 2, 3].map(c => sheet.cell(1, c).f), ['@', '@', '@']);
+  assert.strictEqual(app.state.mail.length, 1);
+  const mail = app.state.mail[0];
+  assert.strictEqual(mail.to, 'owner@example.test');
+  assert.strictEqual(mail.replyTo, 'ana@example.com');
+  assert.match(mail.body, /Line one\n\nLine two/);
+  assert.ok(!('htmlBody' in mail));
+  assert.ok(!app.sheet);
+});
+
+test('an endorsement needs a role; its email is optional', () => {
+  const app = load();
+  assert.deepStrictEqual(app.endorse({}), sent);
+  assert.deepStrictEqual(rowOf(app.state.sheets.Endorsements, 0, 6), ['Date', 'Name', 'Role', 'Endorsement', 'Email', 'Show']);
+  assert.deepStrictEqual(rowOf(app.state.sheets.Endorsements, 1, 6).slice(1), ['Ana', 'Teammate', 'Great to build with.', '', '']);
+  assert.ok(!('replyTo' in app.state.mail[0]));
+  assert.deepStrictEqual(app.endorse({ role: '  ' }), { error: 'Please say how you know me.' });
+  assert.deepStrictEqual(app.endorse({ email: 'nope' }), { error: 'Please enter an email address like name@example.com.' });
+});
+
+test('message validation', () => {
+  const app = load();
+  const email = { error: 'Please enter an email address like name@example.com.' };
+  for (const bad of ['', 'ana', 'ana@', 'ana@host', 'a b@x.com', 'a@x.com, b@y.com', 'a'.repeat(120) + '@x.com', 5]) {
+    assert.deepStrictEqual(app.send({ email: bad }), email, String(bad));
+  }
+  for (const name of ['', '  ', null, 7]) assert.deepStrictEqual(app.send({ name }), { error: 'Please add your name.' });
+  assert.ok(app.send({ name: 'a'.repeat(61) }).error);
+  assert.ok(app.send({ text: 'too short' }).error);
+  assert.ok(app.send({ text: '          ' }).error);
+  assert.ok(app.send({ text: 'a'.repeat(2001) }).error);
+  assert.ok(app.endorse({ role: 'r'.repeat(81) }).error);
+  assert.ok(app.send({ kind: 'spam' }).error);
+  assert.deepStrictEqual(app.post({ message: { text: 'x'.repeat(6000) } }), { error: 'That request is too long.' });
+  assert.ok(!app.state.sheets.Messages && !app.state.sheets.Endorsements);
+  assert.strictEqual(app.state.mail.length, 0);
+  assert.deepStrictEqual(app.send({ name: 'a'.repeat(60), text: 'क'.repeat(2000) }), sent);
+  assert.deepStrictEqual(app.endorse({ role: 'r'.repeat(80), text: '1234567890' }), sent);
+});
+
+test('the hidden field stores and sends nothing', () => {
+  const app = load();
+  assert.deepStrictEqual(app.send({ website: 'http://spam.test' }), sent);
+  assert.ok(!app.state.sheets.Messages);
+  assert.strictEqual(app.state.mail.length, 0);
+  assert.strictEqual(app.state.props.size, 0);
+});
+
+test('formula-like words stay words', () => {
+  const app = load();
+  app.send({ name: '=HYPERLINK("x")', text: '+SUM(A1:A9) = 1234' });
+  app.endorse({ name: '@me', role: '-1+2', text: "'quoted' and then some" });
+  assert.strictEqual(app.state.sheets.Messages.cell(1, 1).v, '=HYPERLINK("x")');
+  app.state.sheets.Endorsements.cell(1, 5).v = 'yes';
+  assert.deepStrictEqual(app.shown().endorsements, [{ name: '@me', role: '-1+2', text: "'quoted' and then some" }]);
+});
+
+test('a mail failure still counts as sent', () => {
+  const app = load();
+  app.state.failMail = true;
+  assert.deepStrictEqual(app.send({}), sent);
+  assert.strictEqual(app.state.sheets.Messages.getLastRow(), 2);
+  assert.strictEqual(app.state.logged.length, 1);
+  assert.throws(() => app.test()); // the owner sees the problem when running the test
+  app.state.failMail = false;
+  app.test();
+  assert.strictEqual(app.state.mail[0].to, 'owner@example.test');
+});
+
+test('nothing is mailed when saving fails', () => {
+  const app = load();
+  app.send({});
+  app.state.sheets.Messages.failWrite = true;
+  assert.deepStrictEqual(app.send({}), { error: 'Something went wrong. Please try again.' });
+  app.state.busy = true;
+  assert.deepStrictEqual(app.send({}), { error: 'Busy right now. Please try again.' });
+  assert.strictEqual(app.state.mail.length, 1);
+});
+
+test('5 messages a minute, both kinds together', () => {
+  const app = load();
+  for (let i = 0; i < 5; i++) assert.deepStrictEqual(i % 2 ? app.endorse({}, 1000) : app.send({}, 1000), sent);
+  assert.deepStrictEqual(app.send({}, 1000), { error: 'Too many messages right now. Try again in a minute.' });
+  assert.deepStrictEqual(app.send({}, 61_000), sent);
+  assert.strictEqual(app.state.mail.length, 6);
+});
+
+test('60 messages a day', () => {
+  const app = load();
+  for (let i = 0; i < 60; i++) assert.deepStrictEqual(app.send({}), sent, String(i));
+  assert.deepStrictEqual(app.endorse({}), { error: 'No more messages can be taken today. Please send an email instead.' });
+  assert.deepStrictEqual(app.send({}, 86_400_000), sent);
+});
+
+test('only approved endorsements are shown, newest first, 12 at most', () => {
+  const app = load();
+  assert.deepStrictEqual(app.shown(), { endorsements: [] });
+  for (let i = 0; i < 20; i++) app.endorse({ name: 'E' + i, email: 'secret@example.com' });
+  const sheet = app.state.sheets.Endorsements;
+  assert.deepStrictEqual(app.shown(), { endorsements: [] });
+  const marks = [true, 'yes', 'YES', ' True ', false, 'no', '', 'y', 1, 'yesterday'];
+  marks.forEach((v, i) => { sheet.cell(i + 1, 5).v = v; });
+  assert.deepStrictEqual(app.shown().endorsements.map(x => x.name), ['E3', 'E2', 'E1', 'E0']);
+  for (let i = 1; i <= 20; i++) sheet.cell(i, 5).v = 'yes';
+  const list = app.shown().endorsements;
+  assert.strictEqual(list.length, 12);
+  assert.strictEqual(list[0].name, 'E19');
+  assert.deepStrictEqual(Object.keys(list[0]), ['name', 'role', 'text']);
+});
+
+test('no GET gives away emails, messages or unapproved words', () => {
+  const app = load();
+  app.send({ name: 'PRIVATE', email: 'private@example.com', text: 'PRIVATE message text' });
+  app.endorse({ name: 'WAITING', email: 'private@example.com', text: 'PRIVATE unapproved words' });
+  app.endorse({ name: 'OK', email: 'private@example.com' });
+  app.state.sheets.Endorsements.cell(2, 5).v = true;
+  app.post({ view: true });
+  for (const parameter of [{}, { views: '1' }, { endorsements: '1' }, { messages: '1' }, { views: '1', endorsements: '1' }]) {
+    assert.doesNotMatch(JSON.stringify(app.ask({ parameter })), /private|WAITING/i, JSON.stringify(parameter));
+  }
+  assert.deepStrictEqual(app.shown().endorsements.map(x => x.name), ['OK']);
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ', with failures' : ''}`);

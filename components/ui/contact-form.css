@@ -1,0 +1,64 @@
+/* The contact dialog: a cream printed block with a blue title strip, like the game's score form. */
+.cf{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 24px));max-width:none;height:fit-content;
+  max-height:calc(var(--cf-view,100dvh) - 24px);padding:0;border:2px solid var(--ink);border-radius:0;
+  background:#fffdf3;color:var(--ink);box-shadow:8px 8px 0 var(--ink);font:400 16px/1.45 Arial,sans-serif;overflow:hidden}
+.cf[open]{display:flex;flex-direction:column}
+.cf::backdrop{background:rgb(10 10 10/.55)}
+html:has(.cf[open]){overflow:hidden}
+.cf *{box-sizing:border-box}
+.cf-head{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex:none;padding:10px 10px 10px 16px;background:var(--signal);border-bottom:2px solid var(--ink);color:#fffdf3}
+.cf-head::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:52px;width:96px;
+  background:radial-gradient(circle,#fffdf3 1px,transparent 1.3px) 0 0/6px 6px;opacity:.5;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.cf h2{margin:0;font:400 18px/1.25 var(--title);text-shadow:2px 2px 0 var(--ink)}
+.cf button{font-family:var(--title);font-size:15px;line-height:1.2;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);cursor:pointer}
+.cf .cf-close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;box-shadow:3px 3px 0 var(--ink)}
+.cf-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3}
+.cf .cf-close:hover{background:var(--ink);color:#fffdf3}
+.cf-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 20px;scroll-padding:14px 0}
+.cf form{display:flex;flex-direction:column;gap:12px}
+.cf-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0 3px 0 0;border:0;min-width:0}
+.cf-kinds legend{margin-bottom:6px;padding:0;font-weight:700;font-size:15px}
+.cf-kinds label{position:relative;display:block;cursor:pointer}
+.cf-kinds input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.cf-kinds span{display:grid;place-items:center;min-height:44px;padding:0 4px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+  font:400 14px/1.2 var(--title);pointer-events:none}
+.cf-kinds input:checked+span{background:var(--signal);color:#fffdf3}
+.cf-kinds input:focus-visible+span{outline:3px solid var(--signal);outline-offset:3px}
+.cf-field{display:flex;flex-direction:column;gap:4px}
+.cf-field label{font-weight:700;font-size:15px}
+.cf-field :is(input,textarea){width:100%;min-width:0;margin:0;padding:10px;border:2px solid var(--ink);border-radius:0;
+  background:#fff;color:var(--ink);caret-color:var(--signal);font:400 16px/1.4 Arial,sans-serif}
+.cf-field textarea{resize:vertical;min-height:96px}
+.cf-field ::placeholder{color:#5c5a54;opacity:1}
+.cf-field [aria-invalid]{border-color:var(--signal);box-shadow:4px 4px 0 var(--signal)}
+.cf :is(input[type=text],input[type=email],textarea,button):focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.cf p{margin:0}
+.cf .cf-error{color:#102ac7;font-weight:700;font-size:15px}
+.cf .cf-web{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.cf-privacy{font-size:15px}
+.cf-failed{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:2px solid var(--ink);
+  background:#d6dbff;box-shadow:4px 4px 0 var(--ink);font-size:15px}
+.cf-address{font-weight:700;overflow-wrap:anywhere;user-select:all}
+.cf-failed button{min-height:44px;padding:0 14px;box-shadow:3px 3px 0 var(--ink)}
+.cf .cf-send{min-height:48px;margin-right:4px;padding:0 18px;background:var(--ink);color:#fffdf3;box-shadow:4px 4px 0 var(--signal)}
+.cf .cf-send:hover{background:var(--signal);box-shadow:4px 4px 0 var(--ink)}
+.cf .cf-send:active{transform:translate(2px,2px)}
+.cf .cf-send[aria-disabled=true]{cursor:progress;background:var(--signal)}
+.cf-done{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+.cf-done p{font-weight:700}
+/* The drawn cursor sits under the dialog's top layer, so the dialog uses the ordinary pointer. */
+body:has(.cf[open]) #cursor{visibility:hidden}
+.has-cursor .cf,.has-cursor .cf *,.has-cursor .cf::backdrop{cursor:auto!important}
+.has-cursor .cf :is(button,.cf-kinds input){cursor:pointer!important}
+.has-cursor .cf :is(input[type=text],input[type=email],textarea){cursor:text!important}
+/* On a phone the dialog hangs from the top of what the keyboard leaves visible. */
+@media (max-width:767.98px),(max-height:600px){
+  .cf{top:calc(var(--cf-top,0px) + 8px);bottom:auto;margin:0 auto;max-height:calc(var(--cf-view,100dvh) - 20px);box-shadow:5px 5px 0 var(--ink)}
+  .cf h2{font-size:15px}
+  .cf-body{padding:12px 14px 16px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .cf[open]{animation:cf-in .22s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes cf-in{from{opacity:0;transform:translateY(14px) scale(.98)}}
+}

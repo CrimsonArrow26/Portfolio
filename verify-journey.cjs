@@ -671,29 +671,29 @@ async function slowBuild(page, label) {
   })
 }
 
-// Fast pass: quick wheel from the top to #leadership; flag at mix 1 within 6 s.
+// Fast pass: quick wheel from the top to #leadership; flag at mix 1 within 2.4 s of the last wheel step.
+// Timed from there because the wheel itself takes longer the longer the page is.
 async function fastPass(page, label) {
   const check = makeCheck(label)
   await page.goto(url)
   await check('window.Journey is available', () => ready(page))
 
-  await check('fast pass: wheel from top to #leadership ends on flag at mix 1 within 6 s', async () => {
+  await check('fast pass: wheel from top to #leadership ends on flag at mix 1 within 2.4 s', async () => {
     await goTo(page, 0)
     await settle(page, 'name')
     const dy = await centreY(page, 'leadership')
-    const t0 = Date.now()
     await wheel(page, dy, Math.max(1, Math.ceil(dy / 120)), 16)
-    const left = Math.max(100, 6000 - (Date.now() - t0))
+    const t0 = Date.now()
     try {
       await page.waitForFunction(() => {
         const s = window.Journey.state()
         return s.to === 'flag' && s.mix >= 1
-      }, null, {timeout: left})
+      }, null, {timeout: 2400})
     } catch (error) {
-      throw new Error(`no flag at mix 1 within 6 s; got ${JSON.stringify(await readState(page))}`)
+      throw new Error(`no flag at mix 1 within 2.4 s; got ${JSON.stringify(await readState(page))}`)
     }
     const elapsed = Date.now() - t0
-    assert.ok(elapsed <= 6000, `flag at mix 1 after ${elapsed} ms`)
+    assert.ok(elapsed <= 2600, `flag at mix 1 after ${elapsed} ms`)
   })
 }
 
