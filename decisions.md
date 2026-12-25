@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Shared leaderboard through a Google Sheet
+- **Choice:** a Google Sheet with an Apps Script web app that checks and stores scores. The owner chose this.
+- **Alternatives:** Supabase (more setup), a file in a GitHub repo (visitors would need a GitHub account), and a Vercel function with storage (ties it to one host).
+- **Reason:** no key in the page, works on any host, and the owner can edit or delete rows. Replies can be slow, so the page shows its last known scores first. Fake scores remain possible.
+
 ## 2026-12-25 - Game leaderboard kept in the browser for now
 - **Choice:** the ten best runs are saved in localStorage, and the board says so ("Top 10 runs in this browser").
 - **Alternatives:** a leaderboard shared by all visitors, which needs an online database, its keys and protection against fake scores.

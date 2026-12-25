@@ -8,7 +8,7 @@ import CountUp from './count-up'
 import Decoded from './decoded'
 import './github-activity.css'
 
-const {user,total,repositories,languages}=activity
+const {user,year,since,allTime,repositories,languages}=activity
 const on=(date:string,options:Intl.DateTimeFormatOptions)=>
   new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...options})
 const day=days.reduce((a,b)=>b[1]>a[1] ? b : a)
@@ -17,7 +17,7 @@ let run=0
 const streak=Math.max(...days.map(d=>run=d[1] ? run+1 : 0))
 const active=days.filter(d=>d[1]).length
 const facts:[value:number,name:string,note:string][]=[
-  [active,'active days',Math.round(active/days.length*100)+'% of the year'],
+  [active,'active days',Math.round(active/days.length*100)+'% of the last year'],
   [streak,'day streak','my longest run'],
   [day[1],'in one day','on '+on(day[0],{day:'numeric',month:'long',year:'numeric'})],
 ]
@@ -96,7 +96,8 @@ export default function GithubActivity() {
   return <>
     <h2><Decoded text="Analytics / Proof of work"/></h2>
     <div className="gh-copy">
-      <p className="gh-total"><strong><CountUp to={total} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in the last year</p>
+      <p className="gh-total"><strong><CountUp to={year.count} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in {year.name}</p>
+      <p className="gh-all"><strong><CountUp to={allTime} easing="expo" duration={1.4} delay={.2}/></strong> total contributions since {since}</p>
       <dl className="gh-facts">
         {facts.map(([value,name,note])=><div key={name}><dt><b>{name}</b> {note}</dt><dd><CountUp to={value} easing="expo" duration={1.4} delay={.2}/></dd></div>)}
       </dl>

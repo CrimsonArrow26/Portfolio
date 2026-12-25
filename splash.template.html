@@ -291,22 +291,29 @@
   /* What the game shows after a crash: a name field for a top 10 score, and the leaderboard. */
   #py-footer .game-screen{position:relative}
   #py-footer .game-screen [hidden]{display:none}
-  #py-footer .game-over{position:absolute;inset:auto 8px 44px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;pointer-events:none}
+  #py-footer .game-over{position:absolute;inset:auto 8px 32px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;pointer-events:none;isolation:isolate}
   #py-footer .game-over>*{pointer-events:auto}
-  #py-footer .game-over form{display:flex;max-width:100%;box-sizing:border-box;align-items:center;gap:8px;padding-left:12px;background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
-  #py-footer .game-over label{font:700 12px/1 var(--small)}
-  #py-footer .game-over input{width:136px;min-width:0;height:44px;padding:0 8px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:700 16px/1 Arial,sans-serif}
+  #py-footer .game-over form{position:relative;display:flex;max-width:100%;box-sizing:border-box;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--signal);box-shadow:5px 5px 0 var(--ink)}
+  #py-footer .game-over form::before{content:"";position:absolute;inset:-9px -14px -14px -9px;z-index:-1;background:var(--halftone);background-size:4px 4px;clip-path:polygon(0 12%,70% 0,100% 9%,98% 90%,32% 100%,0 88%)}
+  #py-footer .game-over label{color:#fffdf3;font:400 18px/1 var(--title);text-shadow:2px 2px 0 var(--ink)}
+  #py-footer .game-over input{width:196px;min-width:0;box-sizing:border-box;height:46px;padding:0 10px;border:2px solid var(--ink);border-radius:0;background:var(--paper);color:var(--accent-text);caret-color:var(--signal);font:400 20px/1 var(--title)}
+  #py-footer .game-over input::placeholder{color:#5c5a54;opacity:1}
   #py-footer .game-screen button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink);
-    font:700 12px/1 var(--small);text-transform:uppercase;white-space:nowrap;cursor:pointer}
-  #py-footer .game-screen .save{border-width:0 0 0 2px;background:var(--signal);color:#fffdf3;box-shadow:none}
-  #py-footer .game-screen button:hover{background:var(--ink);color:#fffdf3}
+    font:400 15px/1 var(--title);white-space:nowrap;cursor:pointer}
+  #py-footer .game-screen .save{min-height:46px;border-color:var(--ink);background:var(--ink);color:#fffdf3;box-shadow:none}
+  #py-footer .game-screen .save:hover{background:#fffdf3;color:var(--ink)}
+  #py-footer .see-board{display:inline-flex;align-items:center;gap:10px}
+  #py-footer .see-board svg{width:18px;height:16px;fill:var(--signal)}
+  #py-footer .see-board:hover svg{fill:#fffdf3}
+  #py-footer .game-screen button:not(.save):hover{background:var(--ink);color:#fffdf3}
   #py-footer .game-screen :is(button,input):focus-visible{outline:3px solid var(--signal);outline-offset:3px}
-  #py-footer .game-over input:focus-visible{outline-offset:-3px}
+  #py-footer .game-over :is(input,.save):focus-visible{outline-color:#fffdf3;outline-offset:-5px}
   #py-footer .board{position:absolute;inset:0;z-index:1;display:grid;grid-template:auto 1fr/auto 1fr auto;align-items:center;gap:8px 16px;padding:8px 12px 12px;background:var(--paper);color:var(--ink)}
   #py-footer .board h3{margin:0;font:400 22px/1 var(--title)}
   #py-footer .board p{margin:0;font:400 14px/1.3 Arial,sans-serif;color:var(--ink)}
   #py-footer .board ol{grid-column:1/-1;align-self:stretch;display:grid;grid-template:repeat(2,1fr)/repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
   #py-footer .board li{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:4px 8px;padding:0 clamp(8px,1vw,12px);border:2px solid var(--ink);font:700 clamp(13px,1.3vw,16px)/1.2 Arial,sans-serif}
+  #py-footer .board .who{font:400 clamp(13px,1.3vw,16px)/1.2 var(--title)}
   #py-footer .board li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #py-footer .board .rank{color:var(--accent-text);font:400 16px/1.2 var(--title)}
   #py-footer .board .points{grid-column:1/-1;font:400 20px/1 var(--title)}
@@ -415,9 +422,13 @@
     .roles{grid-area:3/1/4/-1;width:100%}
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
     /* Five in a row is too narrow to read on a phone, so the board stands up as two columns of five. */
-    #py-footer .game-over{bottom:8px}
-    #py-footer .game-over input{width:104px;flex:0 1 auto}
-    #py-footer .game-screen button{padding:0 clamp(6px,2.6vw,14px)}
+    #py-footer .game-over{bottom:10px;gap:10px}
+    #py-footer .game-over form{gap:6px;padding:6px 6px 6px 8px}
+    #py-footer .game-over label{font-size:14px}
+    #py-footer .save span{display:none}
+    #py-footer .board .who{font-size:12px}
+    #py-footer .game-over input{width:160px;flex:0 1 auto;font-size:16px;padding:0 6px}
+    #py-footer .game-screen button{padding:0 clamp(6px,2.6vw,14px);font-size:clamp(12px,3.9vw,15px)}
     #py-footer .board{grid-template:auto auto 1fr/minmax(0,1fr) auto;gap:0 8px;padding:6px 8px 8px}
     #py-footer .board h3{font-size:clamp(14px,4.6vw,18px)}
     #py-footer .board p{grid-area:2/1/3/-1;font-size:12px;padding:4px 0 6px}
@@ -641,14 +652,15 @@ pitch +00.0°</span>
         <div class="game-over" hidden>
           <form>
             <label for="rex-name">Name</label>
-            <input id="rex-name" type="text" maxlength="10" autocomplete="nickname" spellcheck="false" enterkeyhint="done">
-            <button class="save">Save score</button>
+            <input id="rex-name" type="text" maxlength="10" autocomplete="nickname" spellcheck="false" enterkeyhint="done" placeholder="Max 10">
+            <button class="save">Save<span> score</span></button>
           </form>
-          <button type="button" class="see-board">Leaderboard</button>
+          <button type="button" class="see-board"><svg viewBox="0 0 18 16" aria-hidden="true"><path d="M0 7h5v9H0zM6.500 0h5v16h-5zM13 10h5v6h-5z"/></svg>Leaderboard</button>
         </div>
-        <section class="board" role="dialog" aria-labelledby="rex-board" hidden>
+        <!-- data-scores: the web app address of the shared Google Sheet (see leaderboard/Code.gs). Empty keeps scores in this browser. -->
+        <section class="board" data-scores="" role="dialog" aria-labelledby="rex-board" hidden>
           <h3 id="rex-board">Leaderboard</h3>
-          <p>Top 10 runs in this browser</p>
+          <p role="status"></p>
           <button type="button" class="hide-board">Back to game</button>
           <ol></ol>
         </section>
@@ -825,7 +837,7 @@ pitch +00.0°</span>
   // The top of the page keeps a plain address: with #home a new visitor would miss the splash.
   let addressTimer;
   function showAddress() {
-    if (!doneFired) return;
+    if (!doneFired || hold) return;
     history.replaceState(history.state,'',activeIndex ? links[activeIndex].hash : location.pathname+location.search);
   }
   const PLACE_KEY = 'py-place';
@@ -833,9 +845,14 @@ pitch +00.0°</span>
     if (!doneFired) return;
     showAddress();
     try { sessionStorage.setItem(PLACE_KEY,scrollY-sections[activeIndex].offsetTop); } catch (e) {}
+    history.scrollRestoration='manual';   // the browser would restore before the page has its full height
   });
+  // Sections can still grow just after a refresh: keep the place until they settle or the visitor moves.
+  let hold;
+  function letGo() { hold=null; history.scrollRestoration='auto'; showAddress(); }
+  for (const type of ['wheel','touchstart','pointerdown','keydown']) addEventListener(type,()=>{ if (hold) letGo(); },{passive:true});
   addEventListener('scroll', updateNavigation, {passive:true});
-  new ResizeObserver(updateNavigation).observe(document.querySelector('#site'));
+  new ResizeObserver(()=>{ if (hold) hold(); updateNavigation(); }).observe(document.querySelector('#site'));
   addEventListener('splash:done',()=>{
     document.body.classList.add('ready');
     bar.hidden=false;
@@ -846,7 +863,9 @@ pitch +00.0°</span>
     if (!returned && visit && visit.type!=='navigate') {
       let place=0;
       try { place=+sessionStorage.getItem(PLACE_KEY) || 0; } catch (e) {}
-      scrollTo({top:(target || sections[0]).offsetTop+place,behavior:'instant'});
+      hold=()=>scrollTo({top:(target || sections[0]).offsetTop+place,behavior:'instant'});
+      hold();
+      setTimeout(letGo,2000);
     }
     returned=true;
     updateNavigation();

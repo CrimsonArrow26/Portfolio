@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict')
 const {pathToFileURL} = require('node:url')
 const {resolve} = require('node:path')
+const {readFileSync} = require('node:fs')
 const {chromium} = require('playwright-core')
 const url = pathToFileURL(resolve(__dirname, 'py-splash-v5.html')).href
+const html = readFileSync(resolve(__dirname, 'py-splash-v5.html'), 'utf8')
 
 async function verify(browser, width, reducedMotion) {
   const page = await browser.newPage({viewport:{width,height:810}, reducedMotion})
@@ -12,6 +14,8 @@ async function verify(browser, width, reducedMotion) {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`)
   })
   page.setDefaultTimeout(12000)
+  // Keep test scores in the test browser, even when the page has a shared sheet.
+  await page.route(url + '*', route => route.fulfill({contentType: 'text/html', body: html.replace(/data-scores="[^"]*"/, 'data-scores=""')}))
   await page.goto(url)
   if (reducedMotion === 'no-preference') {
     await page.waitForFunction(() => document.body.classList.contains('hit'))

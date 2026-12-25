@@ -198,13 +198,20 @@
     let obs, bits, towers, fx, specks, dots, vis = false, raf = 0, last = 0;
     const pl = { x: 60, y: 0, vy: 0, gd: 1, onS: true, w: SW, h: SH };
 
-    /* ── leaderboard: the ten best runs, kept in this browser ── */
+    /* ── leaderboard: the ten best runs, shared through a Google Sheet or kept in this browser ── */
     const over = wrap.querySelector(".game-over"), form = over.querySelector("form"), nameEl = form.querySelector("input");
     const board = wrap.querySelector(".board"), PLACES = 10;
-    let runs = [], asked = false, naming = false;
+    // The browser copy of a shared board shows while the sheet answers, which can take seconds.
+    const SHEET = board.dataset.scores, KEPT = SHEET ? "py-rex-shared" : "py-rex-board", note = board.querySelector("p");
+    let runs = [], asked = false, naming = false, saving = null, rounds = 0;
+    const clean = list => list.filter(r => r && typeof r.name === "string" && r.score > 0).slice(0, PLACES);
+    const keep = () => { try { localStorage.setItem(KEPT, JSON.stringify(runs)); } catch (e) {} };
+    // A plain text body keeps the request simple: Google's script cannot answer a CORS preflight.
+    const ask = body => fetch(SHEET, body && { method: "POST", body: JSON.stringify(body) }).then(r => r.json())
+      .then(got => { if (!Array.isArray(got.scores)) throw Error(got.error); return got; });
     try {
-      const kept = JSON.parse(localStorage.getItem("py-rex-board"));
-      if (Array.isArray(kept)) runs = kept.filter(r => r && typeof r.name === "string" && r.score > 0).slice(0, PLACES);
+      const kept = JSON.parse(localStorage.getItem(KEPT));
+      if (Array.isArray(kept)) runs = clean(kept);
       nameEl.value = localStorage.getItem("py-rex-name") || "";
     } catch (e) {}
     const placed = () => score > 0 && (runs.length < PLACES || score > runs[PLACES - 1].score);
@@ -218,7 +225,16 @@
       if (!coarse && wrap.contains(document.activeElement)) nameEl.focus({ preventScroll: true });
     }
     function doneNaming() { naming = false; form.hidden = true; }
-    function showBoard(added) {
+    function refresh() {
+      if (!SHEET || saving) return;
+      note.textContent = "Loading the latest scores…";
+      ask().then(got => {
+        if (saving) return;
+        runs = clean(got.scores); keep(); fill();
+        note.textContent = "Top 10 runs by all players";
+      }).catch(() => { if (!saving) note.textContent = "Could not load new scores. These may be old."; });
+    }
+    function fill(added) {
       board.querySelector("ol").replaceChildren(...Array.from({ length: PLACES }, (_, i) => {
         const li = document.createElement("li"), run = runs[i];
         for (const [cls, text] of [["rank", i + 1], ["who", run ? run.name : "—"], ["points", run ? run.score : ""]]) {
@@ -227,23 +243,46 @@
         if (run && run === added) li.className = "new";
         return li;
       }));
+    }
+    function showBoard(added) {
+      fill(added);
+      if (!SHEET) note.textContent = "Top 10 runs in this browser";
       board.hidden = false;
       board.querySelector("button").focus({ preventScroll: true });
     }
-    function hideBoard() { board.hidden = true; wrap.focus({ preventScroll: true }); }
+    function hideBoard() { board.hidden = true; (naming ? nameEl : wrap).focus({ preventScroll: true }); }
     form.addEventListener("submit", e => {
       e.preventDefault();
       const name = nameEl.value.trim();
       if (!name) { nameEl.setCustomValidity("Enter a name to save your score."); nameEl.reportValidity(); return; }
       const run = { name, score };
+      const before = runs;
       runs = [...runs, run].sort((a, b) => b.score - a.score).slice(0, PLACES);
-      try { localStorage.setItem("py-rex-board", JSON.stringify(runs)); localStorage.setItem("py-rex-name", name); } catch (e) {}
-      doneNaming(); showBoard(run);
+      try { localStorage.setItem("py-rex-name", name); } catch (e) {}
+      if (SHEET) return share(run, before);
+      keep(); doneNaming(); showBoard(run);
       live.textContent = "Saved. You are number " + (runs.indexOf(run) + 1) + ".";
     });
+    function share(run, before) {
+      if (saving) return;
+      saving = run; const round = rounds;
+      doneNaming(); showBoard(run);
+      note.textContent = "Saving your score…";
+      ask(run).then(got => {
+        runs = clean(got.scores); keep();
+        // The sheet may tidy the name. Equal scores are listed oldest first, so the last one is the new one.
+        const mine = got.saved ? runs.findLast(r => r.score === run.score) : null;
+        fill(mine);
+        note.textContent = mine ? "Saved. You are number " + (runs.indexOf(mine) + 1) + "." : "Not saved: other players have passed this score.";
+      }).catch(() => {
+        runs = before; fill();
+        note.textContent = "Your score is not saved. Go back to the game and try again.";
+        if (round === rounds) { naming = true; form.hidden = false; }
+      }).finally(() => { saving = null; });
+    }
     nameEl.addEventListener("input", () => nameEl.setCustomValidity(""));
     nameEl.addEventListener("keydown", e => { if (e.key === "Escape") { doneNaming(); wrap.focus({ preventScroll: true }); } });
-    over.querySelector(".see-board").addEventListener("click", () => showBoard());
+    over.querySelector(".see-board").addEventListener("click", () => { showBoard(saving); refresh(); });
     board.querySelector("button").addEventListener("click", hideBoard);
     board.addEventListener("keydown", e => { if (e.key === "Escape") hideBoard(); });
 
@@ -274,7 +313,7 @@
       pl.gd = 1; pl.y = groundY - pl.h; pl.vy = 0; pl.onS = true;
       bonus = 0; charge = 0; bitsTotal = 0; shield = false; safeT = 0; cut = false;
       squash = 0; hitT = 0; shake = 0; toastT = 0; best = false;
-      asked = naming = false; over.hidden = board.hidden = true;
+      rounds++; asked = naming = false; over.hidden = board.hidden = true;
       obs = []; bits = []; fx = [];
       towers = Array.from({ length: Math.ceil(W / 90) + 2 }, (_, i) => tower(i * 90 + rand(0, 30)));
       specks = Array.from({ length: Math.ceil(W / 26) }, () => ({ x: Math.random() * W, w: rand(2, 8), d: Math.floor(rand(3, 9)), s: Math.random() < .5 ? 1 : -1 }));
@@ -313,7 +352,7 @@
     }
     function press(k) {
       if (!board.hidden) return;
-      if (st === "idle") { st = "run"; k === "jump" ? doJump() : doFlip(); return; }
+      if (st === "idle") { refresh(); st = "run"; k === "jump" ? doJump() : doFlip(); return; }
       if (st === "paused") { st = "run"; return; }
       if (st === "dead") { if (t - deadAt > .35) { reset(); st = "run"; } return; }
       k === "jump" ? doJump() : doFlip();
@@ -642,7 +681,7 @@
         g.font = '900 22px Orbitron, sans-serif'; const top = compact ? 62 : cy - 46;   // clear of the buttons
         g.fillText(best ? "new best" : naming ? "top 10" : "segfault", W / 2, top);
         g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, top + 24);
-        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : naming ? "enter to save · esc to skip" : "space to retry", W / 2, top + 45); g.globalAlpha = 1;
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; if (!naming || W > 560) g.fillText(coarse ? "tap to retry" : naming ? "enter to save · esc to skip" : "space to retry", W / 2, top + 45); g.globalAlpha = 1;
       } else if (st === "paused") {
         g.font = '900 18px Orbitron, sans-serif'; g.fillText("paused", W / 2, cy - 8);
         g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 14); g.globalAlpha = 1;
