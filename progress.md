@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 12:05 - Titles stay white while they decode
+- **Asked:** Titles turned all blue while unscrambling; fix that and slow the animation a little.
+- **Changed:** `decrypted-text.tsx` exposes each letter to CSS, and `splash.template.html` draws the cream fill per letter instead of once behind the whole title. Decoding runs at 65 ms per letter instead of 35, and 40 instead of 20 for section numbers.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Captured two titles before, during and after decoding at 1280, and the titles at 375.
+- **Problems:** The all-blue moment came from hiding the fill until the last letter settled.
+- **Next:** Phone-style menu for 768 to 1023 (offered), Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 11:55 - Titles decode later
 - **Asked:** Start the title decoding when the title is 20 to 30% into the screen, not as soon as it appears. Keep 632 as it is.
 - **Changed:** `decrypted-text.tsx`: new `viewMargin` setting. `decoded.tsx`: waits until a title or section number is a fifth of the way up the screen.

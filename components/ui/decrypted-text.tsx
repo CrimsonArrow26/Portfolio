@@ -1,4 +1,5 @@
-// DecryptedText from React Bits (reactbits.dev), (c) 2026 David Haz, MIT + Commons Clause. Unchanged.
+// DecryptedText from React Bits (reactbits.dev), (c) 2026 David Haz, MIT + Commons Clause.
+// Changed: viewMargin sets when it starts, and data-char lets CSS draw a second layer per letter.
 'use client';
 
 import {
@@ -646,13 +647,14 @@ export default function DecryptedText({
                     }}
                     className={revealed ? className : encryptedClassName}
                     style={cellStyle(index, revealed)}
+                    data-char={revealed ? char : undefined}
                   >
                     {revealed ? (
                       char
                     ) : (
                       <>
                         <span style={styles.ghost}>{char}</span>
-                        <span style={glyphStyle(index)}>{frame.shown[index] ?? char}</span>
+                        <span style={glyphStyle(index)} data-char={frame.shown[index] ?? char}>{frame.shown[index] ?? char}</span>
                       </>
                     )}
                   </span>

@@ -119,11 +119,12 @@
     background:var(--halftone);background-size:4px 4px;clip-path:polygon(0 15%,72% 0,100% 12%,98% 89%,30% 100%,0 86%)}
   .panel h2::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--signal);box-shadow:5px 5px var(--ink)}
   /* Bungee Shade has see-through letters. Solid Bungee behind it, spaced to match, fills them. */
-  .title-face{position:absolute;inset:0;z-index:-1;font-family:var(--title);letter-spacing:.1em;color:#fffdf3;
+  .title-face,.panel h2 [data-char]::before{position:absolute;inset:0;z-index:-1;font-family:var(--title);letter-spacing:.1em;color:#fffdf3;
     white-space:pre-wrap;transform:translateX(.109em);pointer-events:none}
-  .panel h2 .title-face{inset:.22em .35em}
-  .panel h2:has(.decoding) .title-face{opacity:0}
-  .panel h2 .decoding{color:#fffdf3}
+  /* Per letter in section titles, so the fill is there while they decode. */
+  .panel h2 [data-char]::before{content:attr(data-char)}
+  .panel h2 .decoded{position:relative;display:inline-block}
+  .panel h2 .decoding{color:inherit}
   #about{display:flex;flex-direction:column;min-height:92svh}
   @media (min-width:768px){#about h2{font-size:clamp(24px,3.3vw,48px)} #about>p{max-width:min(600px,48vw)}}   /* both have to clear the figure beside it */
   #about footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:auto;padding-top:64px}
