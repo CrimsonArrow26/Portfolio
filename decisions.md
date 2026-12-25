@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Game leaderboard kept in the browser for now
+- **Choice:** the ten best runs are saved in localStorage, and the board says so ("Top 10 runs in this browser").
+- **Alternatives:** a leaderboard shared by all visitors, which needs an online database, its keys and protection against fake scores.
+- **Reason:** the site is one static file with no server. The owner has to choose and set up a service before scores can be shared.
+
 ## 2026-12-25 - Section titles on a blue block with filled letters
 - **Choice:** the blue block, dots and black shadow of the View in 3D button, with solid Bungee in cream behind Bungee Shade.
 - **Alternatives:** Shade in cream or black alone on blue, and solid Bungee with a plain shadow. The first two were hard to read and the third lost the centre line.

@@ -814,6 +814,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   #py-footer .game-bar .game-title{display:inline-flex;align-items:center;gap:8px}
   #py-footer .game-bar .game-title::before{content:"";width:7px;height:7px;background:var(--signal)}
   #py-footer .game-bar .keys{color:var(--paper)}
+  /* What the game shows after a crash: a name field for a top 10 score, and the leaderboard. */
+  #py-footer .game-screen{position:relative}
+  #py-footer .game-screen [hidden]{display:none}
+  #py-footer .game-over{position:absolute;inset:auto 8px 44px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;pointer-events:none}
+  #py-footer .game-over>*{pointer-events:auto}
+  #py-footer .game-over form{display:flex;max-width:100%;box-sizing:border-box;align-items:center;gap:8px;padding-left:12px;background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+  #py-footer .game-over label{font:700 12px/1 var(--small)}
+  #py-footer .game-over input{width:136px;min-width:0;height:44px;padding:0 8px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:700 16px/1 Arial,sans-serif}
+  #py-footer .game-screen button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink);
+    font:700 12px/1 var(--small);text-transform:uppercase;white-space:nowrap;cursor:pointer}
+  #py-footer .game-screen .save{border-width:0 0 0 2px;background:var(--signal);color:#fffdf3;box-shadow:none}
+  #py-footer .game-screen button:hover{background:var(--ink);color:#fffdf3}
+  #py-footer .game-screen :is(button,input):focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+  #py-footer .game-over input:focus-visible{outline-offset:-3px}
+  #py-footer .board{position:absolute;inset:0;z-index:1;display:grid;grid-template:auto 1fr/auto 1fr auto;align-items:center;gap:8px 16px;padding:8px 12px 12px;background:var(--paper);color:var(--ink)}
+  #py-footer .board h3{margin:0;font:400 22px/1 var(--title)}
+  #py-footer .board p{margin:0;font:400 14px/1.3 Arial,sans-serif;color:var(--ink)}
+  #py-footer .board ol{grid-column:1/-1;align-self:stretch;display:grid;grid-template:repeat(2,1fr)/repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+  #py-footer .board li{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:4px 8px;padding:0 clamp(8px,1vw,12px);border:2px solid var(--ink);font:700 clamp(13px,1.3vw,16px)/1.2 Arial,sans-serif}
+  #py-footer .board li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #py-footer .board .rank{color:var(--accent-text);font:400 16px/1.2 var(--title)}
+  #py-footer .board .points{grid-column:1/-1;font:400 20px/1 var(--title)}
+  #py-footer .board .new{background:var(--signal)}
+  #py-footer .board .new>*{color:#fffdf3}
   #py-footer canvas.rex{display:block;width:100%;touch-action:none;cursor:pointer}
   #py-footer .sr{
     position:absolute;width:1px;height:1px;padding:0;margin:-1px;
@@ -916,6 +940,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .placeholder:has(.roles) h2{grid-area:2/1/3/-1}
     .roles{grid-area:3/1/4/-1;width:100%}
     #py-footer .head{grid-template-columns:minmax(0,1fr);align-items:start}
+    /* Five in a row is too narrow to read on a phone, so the board stands up as two columns of five. */
+    #py-footer .game-over{bottom:8px}
+    #py-footer .game-over input{width:104px;flex:0 1 auto}
+    #py-footer .game-screen button{padding:0 clamp(6px,2.6vw,14px)}
+    #py-footer .board{grid-template:auto auto 1fr/minmax(0,1fr) auto;gap:0 8px;padding:6px 8px 8px}
+    #py-footer .board h3{font-size:clamp(14px,4.6vw,18px)}
+    #py-footer .board p{grid-area:2/1/3/-1;font-size:12px;padding:4px 0 6px}
+    #py-footer .board ol{grid-template:repeat(5,1fr)/repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:0 8px}
+    #py-footer .board li{grid-template-columns:17px minmax(0,1fr) auto;gap:2px;padding:0 2px;border-width:1px 0 0;font-size:12px}
+    #py-footer .board .rank{font-size:12px;overflow:visible}
+    #py-footer .board .points{grid-column:auto;font-size:12px}
     #py-footer .globe-slot{justify-self:center;max-width:440px}
     #py-footer .dir-grid{grid-template-columns:minmax(0,1fr);gap:24px}
     #py-footer .base{align-items:flex-start;flex-direction:column}
@@ -1127,7 +1162,23 @@ pitch +00.0°</span>
     </div>
     <div class="game" tabindex="0" role="application" aria-label="rex.exe running game. Space or up arrow to jump, down arrow to flip gravity.">
       <div class="game-bar"><span class="game-title">rex.exe</span><span class="keys">↑ jump · ↓ flip gravity</span></div>
-      <canvas class="rex"></canvas>
+      <div class="game-screen">
+        <canvas class="rex"></canvas>
+        <div class="game-over" hidden>
+          <form>
+            <label for="rex-name">Name</label>
+            <input id="rex-name" type="text" maxlength="10" autocomplete="nickname" spellcheck="false" enterkeyhint="done">
+            <button class="save">Save score</button>
+          </form>
+          <button type="button" class="see-board">Leaderboard</button>
+        </div>
+        <section class="board" role="dialog" aria-labelledby="rex-board" hidden>
+          <h3 id="rex-board">Leaderboard</h3>
+          <p>Top 10 runs in this browser</p>
+          <button type="button" class="hide-board">Back to game</button>
+          <ol></ol>
+        </section>
+      </div>
     </div>
     <p class="sr" aria-live="polite"></p>
     <div class="dir-grid">
@@ -1439,6 +1490,55 @@ react/cjs/react-jsx-runtime.production.js:
     let obs, bits, towers, fx, specks, dots, vis = false, raf = 0, last = 0;
     const pl = { x: 60, y: 0, vy: 0, gd: 1, onS: true, w: SW, h: SH };
 
+    /* ── leaderboard: the ten best runs, kept in this browser ── */
+    const over = wrap.querySelector(".game-over"), form = over.querySelector("form"), nameEl = form.querySelector("input");
+    const board = wrap.querySelector(".board"), PLACES = 10;
+    let runs = [], asked = false, naming = false;
+    try {
+      const kept = JSON.parse(localStorage.getItem("py-rex-board"));
+      if (Array.isArray(kept)) runs = kept.filter(r => r && typeof r.name === "string" && r.score > 0).slice(0, PLACES);
+      nameEl.value = localStorage.getItem("py-rex-name") || "";
+    } catch (e) {}
+    const placed = () => score > 0 && (runs.length < PLACES || score > runs[PLACES - 1].score);
+
+    // Shown a moment after the crash, so a late jump does not land on a button.
+    function askName() {
+      asked = true; naming = placed();
+      form.hidden = !naming; over.hidden = false;
+      if (!naming) return;
+      live.textContent += " Top 10. Enter your name to save the score.";
+      if (!coarse && wrap.contains(document.activeElement)) nameEl.focus({ preventScroll: true });
+    }
+    function doneNaming() { naming = false; form.hidden = true; }
+    function showBoard(added) {
+      board.querySelector("ol").replaceChildren(...Array.from({ length: PLACES }, (_, i) => {
+        const li = document.createElement("li"), run = runs[i];
+        for (const [cls, text] of [["rank", i + 1], ["who", run ? run.name : "—"], ["points", run ? run.score : ""]]) {
+          const el = document.createElement("span"); el.className = cls; el.textContent = text; li.append(el);
+        }
+        if (run && run === added) li.className = "new";
+        return li;
+      }));
+      board.hidden = false;
+      board.querySelector("button").focus({ preventScroll: true });
+    }
+    function hideBoard() { board.hidden = true; wrap.focus({ preventScroll: true }); }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = nameEl.value.trim();
+      if (!name) { nameEl.setCustomValidity("Enter a name to save your score."); nameEl.reportValidity(); return; }
+      const run = { name, score };
+      runs = [...runs, run].sort((a, b) => b.score - a.score).slice(0, PLACES);
+      try { localStorage.setItem("py-rex-board", JSON.stringify(runs)); localStorage.setItem("py-rex-name", name); } catch (e) {}
+      doneNaming(); showBoard(run);
+      live.textContent = "Saved. You are number " + (runs.indexOf(run) + 1) + ".";
+    });
+    nameEl.addEventListener("input", () => nameEl.setCustomValidity(""));
+    nameEl.addEventListener("keydown", e => { if (e.key === "Escape") { doneNaming(); wrap.focus({ preventScroll: true }); } });
+    over.querySelector(".see-board").addEventListener("click", () => showBoard());
+    board.querySelector("button").addEventListener("click", hideBoard);
+    board.addEventListener("keydown", e => { if (e.key === "Escape") hideBoard(); });
+
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     try { hi = +localStorage.getItem("py-rex-hi") || 0; } catch (e) {}
 
@@ -1466,6 +1566,7 @@ react/cjs/react-jsx-runtime.production.js:
       pl.gd = 1; pl.y = groundY - pl.h; pl.vy = 0; pl.onS = true;
       bonus = 0; charge = 0; bitsTotal = 0; shield = false; safeT = 0; cut = false;
       squash = 0; hitT = 0; shake = 0; toastT = 0; best = false;
+      asked = naming = false; over.hidden = board.hidden = true;
       obs = []; bits = []; fx = [];
       towers = Array.from({ length: Math.ceil(W / 90) + 2 }, (_, i) => tower(i * 90 + rand(0, 30)));
       specks = Array.from({ length: Math.ceil(W / 26) }, () => ({ x: Math.random() * W, w: rand(2, 8), d: Math.floor(rand(3, 9)), s: Math.random() < .5 ? 1 : -1 }));
@@ -1503,6 +1604,7 @@ react/cjs/react-jsx-runtime.production.js:
       live.textContent = "Game over. Score " + score + ", " + bitsTotal + " cubes." + (best ? " New best." : "");
     }
     function press(k) {
+      if (!board.hidden) return;
       if (st === "idle") { st = "run"; k === "jump" ? doJump() : doFlip(); return; }
       if (st === "paused") { st = "run"; return; }
       if (st === "dead") { if (t - deadAt > .35) { reset(); st = "run"; } return; }
@@ -1557,6 +1659,7 @@ react/cjs/react-jsx-runtime.production.js:
         const p = fx[i]; p.l += dt; if (p.l > p.ml) { fx.splice(i, 1); continue; }
         p.vy += p.g * dt * (st === "dead" ? 1 : 0); p.x += p.vx * dt; p.y += p.vy * dt;
       }
+      if (st === "dead" && !asked && t - deadAt > .35) askName();
       if (st !== "run") return;
 
       speed = Math.min(MAXS, speed + ACC * dt);
@@ -1825,9 +1928,10 @@ react/cjs/react-jsx-runtime.production.js:
         g.globalAlpha = 1;
         if (coarse) { g.globalAlpha = .25; g.fillRect(W * .35, ceilY + 6, 1, groundY - ceilY - 12); g.globalAlpha = 1; }
       } else if (st === "dead" && hitT <= 0) {
-        g.font = '900 22px Orbitron, sans-serif'; g.fillText(best ? "new best" : "segfault", W / 2, cy - 20);
-        g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, cy + 5);
-        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : "space to retry", W / 2, cy + 26); g.globalAlpha = 1;
+        g.font = '900 22px Orbitron, sans-serif'; const top = compact ? 62 : cy - 46;   // clear of the buttons
+        g.fillText(best ? "new best" : naming ? "top 10" : "segfault", W / 2, top);
+        g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, top + 24);
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : naming ? "enter to save · esc to skip" : "space to retry", W / 2, top + 45); g.globalAlpha = 1;
       } else if (st === "paused") {
         g.font = '900 18px Orbitron, sans-serif'; g.fillText("paused", W / 2, cy - 8);
         g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 14); g.globalAlpha = 1;
@@ -1851,6 +1955,7 @@ react/cjs/react-jsx-runtime.production.js:
 
     /* ── input: keys only count while the game has focus, so the page still scrolls normally ── */
     wrap.addEventListener("keydown", e => {
+      if (e.target !== wrap) return;   // typing a name or pressing a button
       if (e.repeat) { if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) e.preventDefault(); return; }
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); press("jump"); }
       else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); press("flip"); }
@@ -1866,7 +1971,12 @@ react/cjs/react-jsx-runtime.production.js:
     });
 
     let rt;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); kick(); }, 150); });
+    // Only a new width restarts the game: a phone keyboard or address bar changes the height alone.
+    let seen = innerWidth;
+    addEventListener("resize", () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => { if (innerWidth === seen) return; seen = innerWidth; resize(); kick(); }, 150);
+    });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); kick(); });
     resize();
   })();

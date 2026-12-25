@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 12:12 - Leaderboard in the dino game
+- **Asked:** After a crash, a button to see a leaderboard. A top 10 score can be saved with a name. Show it as 2 rows of 5.
+- **Changed:** `splash.template.html` and `footer-runtime.js`: name field, Leaderboard button and board over the game. Phones show two columns of five. Only a new window width restarts the game now, because opening a phone keyboard used to count as a resize and would have wiped the score. `verify.cjs`: covers saving, an empty name, a phone keyboard opening, the fit and playing again.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Viewed at 1280, 800, 375 and 320 with nine saved runs.
+- **Problems:** One `verify-journey.cjs` run failed "activity clears #analytics text" while other browser jobs were running; three runs alone passed. Probably timing under load, not proven. Scores are saved per browser, so visitors do not see each other. At 320 a ten-letter name is cut short.
+- **Next:** Owner to decide on a shared leaderboard. Phone-style menu for 768 to 1023 (offered), Recognition content, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 12:05 - Titles stay white while they decode
 - **Asked:** Titles turned all blue while unscrambling; fix that and slow the animation a little.
 - **Changed:** `decrypted-text.tsx` exposes each letter to CSS, and `splash.template.html` draws the cream fill per letter instead of once behind the whole title. Decoding runs at 65 ms per letter instead of 35, and 40 instead of 20 for section numbers.

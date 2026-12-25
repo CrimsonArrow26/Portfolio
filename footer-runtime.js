@@ -198,6 +198,55 @@
     let obs, bits, towers, fx, specks, dots, vis = false, raf = 0, last = 0;
     const pl = { x: 60, y: 0, vy: 0, gd: 1, onS: true, w: SW, h: SH };
 
+    /* ── leaderboard: the ten best runs, kept in this browser ── */
+    const over = wrap.querySelector(".game-over"), form = over.querySelector("form"), nameEl = form.querySelector("input");
+    const board = wrap.querySelector(".board"), PLACES = 10;
+    let runs = [], asked = false, naming = false;
+    try {
+      const kept = JSON.parse(localStorage.getItem("py-rex-board"));
+      if (Array.isArray(kept)) runs = kept.filter(r => r && typeof r.name === "string" && r.score > 0).slice(0, PLACES);
+      nameEl.value = localStorage.getItem("py-rex-name") || "";
+    } catch (e) {}
+    const placed = () => score > 0 && (runs.length < PLACES || score > runs[PLACES - 1].score);
+
+    // Shown a moment after the crash, so a late jump does not land on a button.
+    function askName() {
+      asked = true; naming = placed();
+      form.hidden = !naming; over.hidden = false;
+      if (!naming) return;
+      live.textContent += " Top 10. Enter your name to save the score.";
+      if (!coarse && wrap.contains(document.activeElement)) nameEl.focus({ preventScroll: true });
+    }
+    function doneNaming() { naming = false; form.hidden = true; }
+    function showBoard(added) {
+      board.querySelector("ol").replaceChildren(...Array.from({ length: PLACES }, (_, i) => {
+        const li = document.createElement("li"), run = runs[i];
+        for (const [cls, text] of [["rank", i + 1], ["who", run ? run.name : "—"], ["points", run ? run.score : ""]]) {
+          const el = document.createElement("span"); el.className = cls; el.textContent = text; li.append(el);
+        }
+        if (run && run === added) li.className = "new";
+        return li;
+      }));
+      board.hidden = false;
+      board.querySelector("button").focus({ preventScroll: true });
+    }
+    function hideBoard() { board.hidden = true; wrap.focus({ preventScroll: true }); }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = nameEl.value.trim();
+      if (!name) { nameEl.setCustomValidity("Enter a name to save your score."); nameEl.reportValidity(); return; }
+      const run = { name, score };
+      runs = [...runs, run].sort((a, b) => b.score - a.score).slice(0, PLACES);
+      try { localStorage.setItem("py-rex-board", JSON.stringify(runs)); localStorage.setItem("py-rex-name", name); } catch (e) {}
+      doneNaming(); showBoard(run);
+      live.textContent = "Saved. You are number " + (runs.indexOf(run) + 1) + ".";
+    });
+    nameEl.addEventListener("input", () => nameEl.setCustomValidity(""));
+    nameEl.addEventListener("keydown", e => { if (e.key === "Escape") { doneNaming(); wrap.focus({ preventScroll: true }); } });
+    over.querySelector(".see-board").addEventListener("click", () => showBoard());
+    board.querySelector("button").addEventListener("click", hideBoard);
+    board.addEventListener("keydown", e => { if (e.key === "Escape") hideBoard(); });
+
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     try { hi = +localStorage.getItem("py-rex-hi") || 0; } catch (e) {}
 
@@ -225,6 +274,7 @@
       pl.gd = 1; pl.y = groundY - pl.h; pl.vy = 0; pl.onS = true;
       bonus = 0; charge = 0; bitsTotal = 0; shield = false; safeT = 0; cut = false;
       squash = 0; hitT = 0; shake = 0; toastT = 0; best = false;
+      asked = naming = false; over.hidden = board.hidden = true;
       obs = []; bits = []; fx = [];
       towers = Array.from({ length: Math.ceil(W / 90) + 2 }, (_, i) => tower(i * 90 + rand(0, 30)));
       specks = Array.from({ length: Math.ceil(W / 26) }, () => ({ x: Math.random() * W, w: rand(2, 8), d: Math.floor(rand(3, 9)), s: Math.random() < .5 ? 1 : -1 }));
@@ -262,6 +312,7 @@
       live.textContent = "Game over. Score " + score + ", " + bitsTotal + " cubes." + (best ? " New best." : "");
     }
     function press(k) {
+      if (!board.hidden) return;
       if (st === "idle") { st = "run"; k === "jump" ? doJump() : doFlip(); return; }
       if (st === "paused") { st = "run"; return; }
       if (st === "dead") { if (t - deadAt > .35) { reset(); st = "run"; } return; }
@@ -316,6 +367,7 @@
         const p = fx[i]; p.l += dt; if (p.l > p.ml) { fx.splice(i, 1); continue; }
         p.vy += p.g * dt * (st === "dead" ? 1 : 0); p.x += p.vx * dt; p.y += p.vy * dt;
       }
+      if (st === "dead" && !asked && t - deadAt > .35) askName();
       if (st !== "run") return;
 
       speed = Math.min(MAXS, speed + ACC * dt);
@@ -584,9 +636,10 @@
         g.globalAlpha = 1;
         if (coarse) { g.globalAlpha = .25; g.fillRect(W * .35, ceilY + 6, 1, groundY - ceilY - 12); g.globalAlpha = 1; }
       } else if (st === "dead" && hitT <= 0) {
-        g.font = '900 22px Orbitron, sans-serif'; g.fillText(best ? "new best" : "segfault", W / 2, cy - 20);
-        g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, cy + 5);
-        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : "space to retry", W / 2, cy + 26); g.globalAlpha = 1;
+        g.font = '900 22px Orbitron, sans-serif'; const top = compact ? 62 : cy - 46;   // clear of the buttons
+        g.fillText(best ? "new best" : naming ? "top 10" : "segfault", W / 2, top);
+        g.font = '14px Orbitron, sans-serif'; g.fillText("score " + score + " · " + bitsTotal + (bitsTotal === 1 ? " cube" : " cubes"), W / 2, top + 24);
+        g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to retry" : naming ? "enter to save · esc to skip" : "space to retry", W / 2, top + 45); g.globalAlpha = 1;
       } else if (st === "paused") {
         g.font = '900 18px Orbitron, sans-serif'; g.fillText("paused", W / 2, cy - 8);
         g.font = '12px Orbitron, sans-serif'; g.globalAlpha = .75; g.fillText(coarse ? "tap to resume" : "space to resume", W / 2, cy + 14); g.globalAlpha = 1;
@@ -610,6 +663,7 @@
 
     /* ── input: keys only count while the game has focus, so the page still scrolls normally ── */
     wrap.addEventListener("keydown", e => {
+      if (e.target !== wrap) return;   // typing a name or pressing a button
       if (e.repeat) { if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) e.preventDefault(); return; }
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); press("jump"); }
       else if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); press("flip"); }
@@ -625,7 +679,12 @@
     });
 
     let rt;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { resize(); kick(); }, 150); });
+    // Only a new width restarts the game: a phone keyboard or address bar changes the height alone.
+    let seen = innerWidth;
+    addEventListener("resize", () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => { if (innerWidth === seen) return; seen = innerWidth; resize(); kick(); }, 150);
+    });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { resize(); kick(); });
     resize();
   })();

@@ -224,6 +224,42 @@ async function verify(browser, width, reducedMotion) {
   await page.keyboard.press('Space')
   await page.waitForFunction(() => /^Game over\. Score \d+, \d+ cubes\./.test(document.querySelector('#py-footer .sr').textContent))
   await page.evaluate(() => {Math.random = window.random})
+  // A top 10 score can be named and saved. Typing W or a space must not restart the game.
+  const field = page.locator('#rex-name')
+  await field.waitFor({state: 'visible'})
+  await page.waitForFunction(() => document.activeElement.id === 'rex-name')
+  const fits = selector => page.locator(selector).evaluate(el => {
+    const box = el.closest('.game-screen').getBoundingClientRect()
+    return [...el.querySelectorAll('li,button,h3,input,.who')].filter(part => !part.closest('[hidden]')).every(part => {
+      const r = part.getBoundingClientRect()
+      return r.left >= box.left && r.right <= box.right && r.bottom <= box.bottom && (!part.matches('button,input') || r.height >= 43.5)
+    })
+  })
+  assert(await fits('.game-over'), 'the name field does not fit')
+  const size = page.viewportSize()
+  await page.setViewportSize({width: size.width, height: size.height - 260})   // a phone keyboard opens
+  await page.waitForTimeout(250)
+  await page.setViewportSize(size)
+  await page.keyboard.press('Enter')
+  assert(await field.isVisible(), 'an empty name should not be saved')
+  await field.fill('')
+  await page.keyboard.type('W w<b>')
+  await page.keyboard.press('Enter')
+  const places = page.locator('#py-footer .board li')
+  await places.first().waitFor({state: 'visible'})
+  assert.equal(await places.count(), 10)
+  const winner = await page.locator('#py-footer .board .new').evaluate(li => [...li.children].map(el => el.textContent))
+  assert.deepEqual(winner.slice(0, 2), ['1', 'W w<b>'])
+  assert(Number(winner[2]) > 0, 'the saved run has no score')
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('py-rex-board')).length), 1)
+  assert(await fits('.board'), 'the leaderboard does not fit')
+  await page.keyboard.press('Escape')
+  assert(await page.locator('.see-board').isVisible() && !await field.isVisible())
+  await page.locator('.see-board').click()
+  assert(await places.first().isVisible())
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Space')
+  await page.locator('.see-board').waitFor({state: 'hidden'})
 
   // Verify DeskGlobe isometric SVG rendered
   const globeSvg = page.locator('#footer-globe .fig-desk-globe svg').first()
@@ -258,7 +294,7 @@ async function verify(browser, width, reducedMotion) {
 
   // Every link & button inside #py-footer has height >= 44px (allow 0.5px subpixel rounding)
   const tapTargets = await page.locator('#py-footer a, #py-footer button').evaluateAll(els =>
-    els.map(el => {
+    els.filter(el => !el.closest('[hidden]')).map(el => {   // the game's buttons are measured when they show
       const r = el.getBoundingClientRect()
       return {tag: el.tagName, text: el.textContent.trim().slice(0, 40), h: r.height, w: r.width}
     })
