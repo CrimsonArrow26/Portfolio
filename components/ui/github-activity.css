@@ -2,7 +2,7 @@
 #site #analytics{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:5vw;align-items:center}
 #site #analytics h2{margin-bottom:16px}
 .gh-copy{width:100%}
-#site #analytics h2{grid-column:1/-1;width:max-content;max-width:calc(100vw - 48px)}
+#site #analytics h2{grid-column:1/-1;width:max-content;max-width:100%}
 #analytics .gh-total{margin:0;font:700 18px/1.4 Arial,sans-serif}
 .gh-total strong{display:block;font:400 clamp(72px,8vw,120px)/1 var(--shade);color:#102ac7}
 .gh-facts{margin:20px 0 12px}

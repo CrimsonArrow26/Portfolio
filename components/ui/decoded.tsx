@@ -2,7 +2,8 @@
 import DecryptedText from './decrypted-text'
 import './decoded.css'
 
-export default function Decoded({text,speed=35}:{text:string,speed?:number}) {
-  return <DecryptedText text={text} animateOn="view" sequential speed={speed}
+export default function Decoded({text,speed=35,face}:{text:string,speed?:number,face?:boolean}) {
+  return <><DecryptedText text={text} animateOn="view" sequential speed={speed}
     characters="/<>[]{}#+=01" encryptedClassName="decoding"/>
+    {face && <span className="title-face" aria-hidden="true">{text}</span>}</>
 }

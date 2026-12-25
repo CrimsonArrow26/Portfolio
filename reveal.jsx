@@ -18,8 +18,8 @@ const slogan = createRoot(document.querySelector('.slogan-copy'))
 // Mounted early so the section has its full height before hash links resolve.
 createRoot(document.getElementById('archive')).render(<ArchiveCabinet/>)
 createRoot(document.getElementById('analytics')).render(<GithubActivity/>)
-document.querySelectorAll('#work>h2, .placeholder>h2, .placeholder>.index').forEach(title => {
-  createRoot(title).render(<Decoded text={title.textContent} speed={title.matches('h2') ? 35 : 20}/>)
+document.querySelectorAll('.panel>h2, .placeholder>.index').forEach(title => {
+  createRoot(title).render(<Decoded text={title.textContent} speed={title.matches('h2') ? 35 : 20} face={title.matches('h2')}/>)
 })
 createRoot(document.body.appendChild(document.createElement('div'))).render(<><Cursor/><ClickImpact/></>)
 window.addEventListener('splash:done',()=>{

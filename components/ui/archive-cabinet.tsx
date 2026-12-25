@@ -195,7 +195,7 @@ export default function ArchiveCabinet() {
   return <div className="ac-stage" ref={stage}>
     {hit.id>0 && <Rays key={hit.id} x={hit.x} y={hit.y}/>}
     <div className="ac-copy">
-      <h2><Decoded text="Archive"/></h2>
+      <h2><Decoded text="Archive" face/></h2>
       <p className="ac-intro">More things I have worked on.</p>
       <ol className="ac-list">
         {items.map((item,k)=><li key={item.title} data-active={k===view.active}>

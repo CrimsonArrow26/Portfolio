@@ -1,7 +1,7 @@
 /* Archive cabinet, printed in the same inks as the deploy pipeline. */
 #site #archive{border-top:1px solid var(--ink)}
 .ac-stage{position:relative;isolation:isolate}
-#archive h2{margin:0 0 8px}
+#archive h2{margin:0 0 24px}
 #archive p{font-size:16px;line-height:1.5;margin:0}
 #archive .ac-intro{margin-bottom:24px}
 .ac-list{list-style:none}

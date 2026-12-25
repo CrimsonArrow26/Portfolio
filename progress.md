@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 11:51 - Blue blocks behind section titles
+- **Asked:** Give the titles a background like View in 3D, or a colour scheme, so they are easier to see.
+- **Changed:** `splash.template.html`: blue block and cream letter fill for section titles, cream fill for the footer title, slightly smaller About title. `decoded.tsx`, `reveal.jsx`, `archive-cabinet` and `github-activity`: the fill layer and spacing. The About title now decodes like the others.
+- **Checked:** Build and type check passed, `verify.cjs` passed, `verify-journey.cjs` passed with 86 checks. Eight sections viewed at 1280 and 375, About also at 768 and 1920.
+- **Problems:** The first version ran into the PY figure in About and overflowed on phones by 7px; both fixed. The About text ran under the figure at 768; fixed too.
+- **Next:** Recognition content from the owner, lighter scrolling on weak devices, UX audit, About portrait.
+
 ## 2026-12-25 11:45 - Bungee Shade titles and language percentages
 - **Asked:** Show What I build with in percentages, and use the Bungee with a centre line and shadow.
 - **Changed:** Added `@fontsource/bungee-shade`; `build.cjs` accepts font names with a space. Large titles and 632 use it through `--shade`. `github-activity.tsx` shows each language as a share of the public repositories. On phones the section number sits above its title and the percentages have a wider column.

@@ -94,7 +94,7 @@ export default function GithubActivity() {
   const [deep,setDeep]=useState(false)
   useEffect(()=>window.Journey?.stand(deep),[deep])
   return <>
-    <h2><Decoded text="Analytics / Proof of work"/></h2>
+    <h2><Decoded text="Analytics / Proof of work" face/></h2>
     <div className="gh-copy">
       <p className="gh-total"><strong><CountUp to={total} mode="roll" easing="expo" duration={1.8}/></strong> GitHub contributions in the last year</p>
       <dl className="gh-facts">

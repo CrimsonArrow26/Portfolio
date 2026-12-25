@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Section titles on a blue block with filled letters
+- **Choice:** the blue block, dots and black shadow of the View in 3D button, with solid Bungee in cream behind Bungee Shade.
+- **Alternatives:** Shade in cream or black alone on blue, and solid Bungee with a plain shadow. The first two were hard to read and the third lost the centre line.
+- **Reason:** Shade has see-through letters. Its spacing is exactly 0.1em wider than solid Bungee, so the two line up.
+
 ## 2026-12-25 - Bungee Shade for large type only
 - **Choice:** Bungee Shade, with its outline and 3D shadow, for section titles, the footer title and the 632 total. Solid Bungee for project and role titles and smaller numbers.
 - **Alternatives:** Bungee Shade on every Bungee text, tried at 36px and hard to read.
