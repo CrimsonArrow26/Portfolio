@@ -175,3 +175,9 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:06 **resume** took the turn: add the Resume button (hidden until its PDF is in public/), build/dev/cursor/nudge support and checks
 - 2026-12-25 14:06 **sound** planning: sound.js (Web Audio), #sound button beside .seen, small hooks in journey.js, splash.template.html, click-impact.tsx, archive-cabinet.tsx, footer-runtime.js, new verify-sound.cjs; synthesising and measuring in scratchpad
 - 2026-12-25 14:11 **resume** changed splash.template.html (Resume links and bar CSS), build.cjs (button only while public/Prathamesh-Yewale-Resume.pdf exists; RESUME and OUT for the checks), dev.cjs (.pdf type), cursor.tsx, reveal.jsx (treat it as a button), verify.cjs (both bars, 320 to 1920), progress.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:11 **resume** released the turn: committed and pushed 185f8ee
+- 2026-12-25 14:11 **sound** took the turn: add sound effects and the sound button (sound.js, hooks, verify-sound.cjs)
+- 2026-12-25 14:13 **coordinator** paused for a computer restart. sound was mid-turn: its changes are unfinished and uncommitted in the folder (copy in .git/agent-kit). motion was waiting to edit: calm page only leaves the unplayed dino game drifting (footer-runtime.js idle speed 60), needs a one-line fix and a check
+- 2026-12-25 14:20 **sound** took the turn: resume the sound effects work after the restart: finish, check, commit
+- 2026-12-25 14:21 **docs** planning: CLAUDE.md and HANDOFF.md drafted in scratchpad; waiting for sound and motion
+- 2026-12-25 14:23 **sound** added sound.js and verify-sound.cjs; hooks in journey.js, click-impact.tsx, archive-cabinet.tsx, footer-runtime.js, splash.template.html (#sound button, .seen moved left of it, splash landing), reveal.jsx import; progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed. HANDOFF.md not touched: it could list sound.js and verify-sound.cjs

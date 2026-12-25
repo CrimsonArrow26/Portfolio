@@ -434,7 +434,11 @@ function wanted(s) {
 function lockIn(t,quietly) {
   if(!armed[to]) return
   armed[to]=false
-  if(!quietly && stops[to].cells && STOPS[to][1]!=='city') {impacts++;hit={k:to,t}}
+  if(quietly || !stops[to].cells || STOPS[to][1]==='city') return
+  impacts++
+  hit={k:to,t}
+  const {box}=stops[to], {DPR,H}=env
+  if(inView(stops[to],seen*DPR,H*DPR)) window.Sound?.impact(clamp(Math.sqrt(box.width*box.height)/700,.4,.8))
 }
 // Returns true while something on the canvas moves.
 function update(frame) {
@@ -463,6 +467,8 @@ function update(frame) {
     clock=clamp(clock+speed*dt)
     if(abs(broken-clock)<.004) {clock=broken;speed=0}
   } else clock=Math.min(1,clock+dt/span())
+  // As many cubes are in the air as have left and not landed. A slow scroll moves the name's cubes slowly.
+  if(clock!==was) window.Sound?.cubes(Math.min(1,clock/(1-TRAVEL),(1-clock)/(1-TRAVEL))*Math.min(1,abs(clock-was)*BUILD/dt),dt)
   // A shape strikes when it locks in, and again only once it has come apart.
   armed=armed.map((on,i)=>on || (i!==to ? tied || clock>.4 : tied && clock<.6))
   if(clock===1 && was<1) {

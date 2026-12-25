@@ -124,6 +124,7 @@ export default function ArchiveCabinet() {
       const s=stage.current!.getBoundingClientRect(), f=figure.current!.getBoundingClientRect()
       if(f.bottom<0 || f.top>innerHeight) return
       setHit(h=>({id:h.id+1,x:(f.left+f.width/2)/s.right*1000,y:(f.top-s.top+f.height*.3)/s.height*600}))
+      window.Sound?.impact(.8)
       cabinet.current!.animate([{transform:'none'},{transform:'scale(1.035,.93)',offset:.25},
         {transform:'scale(.99,1.015)',offset:.6},{transform:'none'}],{duration:300,easing:'ease-out'})
     }

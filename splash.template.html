@@ -58,9 +58,17 @@
   .hud .br{bottom:20px;right:22px;text-align:right}
   @keyframes blink{50%{opacity:0}}
   /* How many people have visited, counted in the same Google Sheet as the game scores. */
-  .seen{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
+  .seen{position:fixed;right:68px;bottom:15px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal);font:400 14px/1 var(--title);pointer-events:none}
   .seen[hidden],body:not(.ready) .seen{display:none}
   .seen svg{width:20px;height:14px;fill:none;stroke:var(--signal);stroke-width:2}
+  /* Sound effects on and off, in the corner beside the count. sound.js runs it. */
+  #sound{position:fixed;right:12px;bottom:8px;z-index:30;display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--ink);background:#fffdf3;color:var(--ink);box-shadow:3px 3px 0 var(--signal)}
+  body:not(.ready) #sound{display:none}
+  #sound:hover{background:var(--signal);color:#fffdf3;box-shadow:3px 3px 0 var(--ink)}
+  #sound svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:3}
+  #sound .waves{stroke:var(--signal)}
+  #sound:hover .waves{stroke:currentColor}
+  #sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .cross{display:none}
   @media (max-width:767.98px){.hud{font-size:12px}.hud .br{display:none}.hud .bl{font-size:16px}}
 
   [hidden]{display:none!important}
@@ -618,6 +626,9 @@ pitch +00.0°</span>
   <a class="contact" href="mailto:prathameshyewale26@gmail.com">Contact <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   <div class="progress" aria-hidden="true"></div>
 </nav>
+<button id="sound" type="button" aria-label="Sound effects" aria-pressed="false">
+  <svg viewBox="0 0 28 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 8h5l7-6v20l-7-6H1z"/><path class="waves" d="M17 8l3 4-3 4M21.500 4l5 8-5 8"/><path class="cross" d="M17.500 8l8 8M25.500 8l-8 8"/></svg>
+</button>
 <main id="site">
   <section class="hero" id="home">
     <div role="heading" aria-level="1" aria-label="Prathamesh Yewale">
@@ -847,7 +858,9 @@ pitch +00.0°</span>
     const impact = u-2080;
     const recoil=Math.max(0,impact-90);
     const kick = impact<0 || calm || skipped ? 0 : Math.exp(-recoil/96)*Math.cos(recoil/38);
-    document.body.classList.toggle('hit',!calm && !skipped && impact>=0 && impact<690);
+    const landed = !calm && !skipped && impact>=0 && impact<690;
+    if (landed && !document.body.classList.contains('hit')) window.Sound?.impact(1);
+    document.body.classList.toggle('hit',landed);
     document.body.classList.toggle('home',u>=1650);
     rows.forEach((row,i)=>{
       const x = targets[i].x;

@@ -341,11 +341,13 @@
     function crash(o) {
       if (!shield) { die(); return; }
       shield = false; safeT = .9; hitT = .14; shake = 1; say("caught");
+      if (!still.matches) window.Sound?.impact(.4);
       obs.splice(obs.indexOf(o), 1);
       burst(o.x + o.w / 2, pl.y + pl.h / 2, 40, speed * .3, 0, 320);
     }
     function die() {
       st = "dead"; deadAt = t; hitT = .2; shake = 1; best = score > hi;
+      if (!still.matches) window.Sound?.impact(.55);
       burst(pl.x + pl.w / 2, pl.y + pl.h / 2, 70, 0, 0, 420);
       if (score > hi) { hi = score; try { localStorage.setItem("py-rex-hi", hi); } catch (e) {} }
       live.textContent = "Game over. Score " + score + ", " + bitsTotal + " cubes." + (best ? " New best." : "");

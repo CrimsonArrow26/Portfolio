@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:23 - Sound effects with an on/off button
+- **Asked:** Sound effects for the impact frames and the particles, with a button to turn sound on and off.
+- **Changed:** New `sound.js` makes every sound with Web Audio: a thump and ink crack for impacts, wooden ticks while cubes fly. `splash.template.html`: the `#sound` button in the bottom right corner with the visitor count now to its left, and the splash landing's sound. Small calls added in `journey.js`, `click-impact.tsx`, `archive-cabinet.tsx` and `footer-runtime.js` (game crash and shield). `reveal.jsx` loads it. New `verify-sound.cjs`. Rebuilt `py-splash-v5.html`. Sound starts off and the choice is remembered.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32), `verify-journey.cjs` and `verify-sound.cjs` passed. Measured without speakers: a click peaks near -19 dBFS, the splash near -11, and 70 impacts over two flights near -10. Viewed at 1280, 1024, 768 and 375.
+- **Problems:** Nobody has listened to it yet; only levels and lengths were measured. On phones the button passes over the right edge of the page while scrolling, as the visitor count does.
+- **Next:** Owner to listen and say if anything should be louder, softer or gone. `START_ON` at the top of `sound.js` makes On the default.
+
 ## 2026-12-25 14:11 - Resume button, waiting for its file
 - **Asked:** A Resume button in the navbar that downloads the resume. The owner will send a newer PDF and does not want an older one published.
 - **Changed:** `splash.template.html`: a cream Resume button beside Contact, and inside the opened menu below 520px. With it in the bar the links sit closer together, so the full menu still fits from 1200px. `build.cjs`: leaves the button out until `public/Prathamesh-Yewale-Resume.pdf` exists. `dev.cjs` serves PDFs. `cursor.tsx` and `reveal.jsx`: the cursor outline and the moving arrow work on it. `verify.cjs`: builds the bar with and without the file, checks both at 12 widths from 320 to 1920, and downloads a stand-in file.

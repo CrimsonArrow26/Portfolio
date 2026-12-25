@@ -14,6 +14,7 @@ import ClickImpact from './components/ui/click-impact'
 import './Impact'
 import './journey'
 import './smooth-scroll'
+import './sound'
 // Visits and page views for the owner's Vercel dashboard. Vercel serves the script, so only on the live site.
 if (location.protocol === 'https:') inject({mode: 'production'})
 const rows = [...document.querySelectorAll('.name')]

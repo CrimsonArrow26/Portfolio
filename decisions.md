@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Sound is made in the browser and starts off
+- **Choice:** Web Audio builds each sound when it is needed, and nothing plays until the visitor presses the sound button.
+- **Alternatives:** audio files or a sound library, and sound on from the start.
+- **Reason:** no files or packages to load, and each hit can differ a little. Many people open a portfolio at work, and browsers block sound before a click anyway.
+
 ## 2026-12-25 - Mail links always open the contact dialog
 - **Choice:** the dialog opens at every click and offers copying the address, Gmail or the mail app when the Sheet takes no messages.
 - **Alternatives:** leaving plain mail links until the Sheet script is updated, or sending everyone to Gmail.
