@@ -384,6 +384,23 @@ async function verify(browser, width, reducedMotion) {
     await page.waitForFunction(() => document.body.classList.contains('ready'))
     assert.equal(await asked(), calm)
     assert.equal(await page.locator('#motion').textContent(), calm ? 'Turn on animations' : 'Turn off animations')
+    // The game's scenery drifts while it waits to be played, but not on a calm page.
+    // Chrome may round a colour by one step between equal frames, so only visible changes count.
+    const drifted = await page.locator('.game canvas').evaluate(async el => {
+      const wait = ms => new Promise(done => setTimeout(done, ms))
+      const picture = () => {
+        const copy = Object.assign(document.createElement('canvas'), {width: el.width, height: el.height}), pen = copy.getContext('2d')
+        pen.drawImage(el, 0, 0)
+        return pen.getImageData(0, 0, copy.width, copy.height).data
+      }
+      el.scrollIntoView({block: 'center', behavior: 'instant'})
+      await wait(500)
+      const before = picture()
+      await wait(400)
+      return picture().some((value, i) => Math.abs(value - before[i]) > 16)
+    })
+    assert.equal(drifted, !calm, 'waiting game, calm ' + calm)
+    await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}))
   }
 
   // The navbar initials are set in Bungee, with the blue square resting on their baseline.

@@ -181,3 +181,9 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:20 **sound** took the turn: resume the sound effects work after the restart: finish, check, commit
 - 2026-12-25 14:21 **docs** planning: CLAUDE.md and HANDOFF.md drafted in scratchpad; waiting for sound and motion
 - 2026-12-25 14:23 **sound** added sound.js and verify-sound.cjs; hooks in journey.js, click-impact.tsx, archive-cabinet.tsx, footer-runtime.js, splash.template.html (#sound button, .seen moved left of it, splash landing), reveal.jsx import; progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed. HANDOFF.md not touched: it could list sound.js and verify-sound.cjs
+- 2026-12-25 14:24 **sound** released the turn: committed and pushed 096faee
+- 2026-12-25 14:24 **motion** took the turn: calm page: the unplayed dino game stands still (footer-runtime.js, one check in verify.cjs)
+- 2026-12-25 14:28 **docs** new owner requests reached docs, not docs work: sound feels too AI-like, use public-domain/free real SFX for particles and impact frames; add sounds for archive drawers opening and closing (for sound / coordinator)
+- 2026-12-25 14:28 **sound** planning v2: recorded CC0 effects in public/sfx, drawer sounds, phone button; preparing in scratchpad
+- 2026-12-25 14:29 **clients** planning: Clients block (always shown) and a one-line endorsement invitation in endorsements.tsx/.css, checks in verify-contact.cjs
+- 2026-12-25 14:29 **motion** changed footer-runtime.js (waiting game stands still on a calm page), verify.cjs (check for both states), progress.md, rebuilt py-splash-v5.html; all checks passed. Sound button works in both states; calm pages stay quiet after its confirming sound

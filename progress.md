@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:29 - Reduced motion reviewed, waiting game stands still on a calm page
+- **Asked:** Look into "force reduced motion": what it is, why it exists and what the site should do.
+- **Changed:** `footer-runtime.js`: the dino game's scenery no longer drifts before anyone plays, when the visitor's device asks for less motion. `verify.cjs`: checks that it stands still on a calm page and drifts once animations are turned on. Rebuilt `py-splash-v5.html`.
+- **Checked:** Compared three states in Chrome at 1280: less motion asked for, animations turned on with the button, and normal. With the button on, every animation matched the normal page. On the calm page only the waiting game moved. Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32), `verify-sound.cjs` and `verify-journey.cjs` passed. The game was viewed at 1280, 1024, 768 and 375.
+- **Problems:** If the device setting changes while the page is open, the scene follows only after a refresh. On a calm page the sound button plays its one confirming sound and then stays quiet, because the sounds belong to the animations.
+
 ## 2026-12-25 14:23 - Sound effects with an on/off button
 - **Asked:** Sound effects for the impact frames and the particles, with a button to turn sound on and off.
 - **Changed:** New `sound.js` makes every sound with Web Audio: a thump and ink crack for impacts, wooden ticks while cubes fly. `splash.template.html`: the `#sound` button in the bottom right corner with the visitor count now to its left, and the splash landing's sound. Small calls added in `journey.js`, `click-impact.tsx`, `archive-cabinet.tsx` and `footer-runtime.js` (game crash and shield). `reveal.jsx` loads it. New `verify-sound.cjs`. Rebuilt `py-splash-v5.html`. Sound starts off and the choice is remembered.

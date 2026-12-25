@@ -394,7 +394,7 @@
 
     function update(dt) {
       t += dt;
-      const sp = st === "run" ? speed : st === "idle" ? 60 : 0;
+      const sp = st === "run" ? speed : st === "idle" && !still.matches ? 60 : 0;
       for (const s of specks) { s.x -= sp * dt; if (s.x < -10) { s.x = W + rand(0, 40); s.w = rand(2, 8); s.d = Math.floor(rand(3, 9)); } }
       for (const q of dots) { q.x -= sp * q.z * dt; if (q.x < -4) { q.x = W + 4; q.y = rand(ceilY + 10, groundY - 10); } }
       for (const w of towers) { w.x -= sp * w.z * dt; if (w.x < -60) Object.assign(w, tower(W + rand(10, 60))); }
