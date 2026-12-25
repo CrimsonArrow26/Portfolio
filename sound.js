@@ -1,28 +1,33 @@
-// Sound effects, made on the spot with Web Audio: a thump and an ink crack for impact frames,
-// and wooden ticks while cubes fly. The button at the bottom right turns them on and off.
-// Nothing is created while sound is off.
+// Sound effects: real recordings, all in the public domain (public/sfx/SOURCES.txt), in one small file.
+// Slams and thuds for impact frames, pouring Lego bricks while cubes fly, and a metal drawer for
+// the archive. The button at the bottom right turns them on and off. Nothing is downloaded or
+// created while sound is off.
 const START_ON=false     // for visitors who have not used the button yet
 const KEY='py-sound'
+const FILE='/sfx/sfx.mp3'
 const LOUD=.7            // volume of everything
 const CEILING=.5         // nothing gets louder than this, times LOUD
-const TICKS=38           // ticks a second while every cube is in the air
+const PIECES=26          // bricks a second that click into place while a shape settles
 const GAP=.07, VOICES=4  // impacts: seconds between two, and how many may ring at once
+const PULL=.16           // drawers: seconds between two that open, or two that close
+// Where each recording starts in the file, counted from its first loud moment, and its length.
+export const CUTS={
+  slam:[[-.006,.488],[.542,.545]],
+  thud:[[1.147,.328],[1.535,.33],[1.925,.33]],
+  tap:[[2.315,.2],[2.575,.2],[2.835,.2]],
+  open:[[3.095,.705],[3.86,.745]],
+  shut:[[4.665,.7],[5.425,.7]],
+  pour:[[6.185,1.3]],
+  piece:[[7.545,.067],[7.672,.067],[7.799,.056],[7.915,.068],[8.043,.067],[8.17,.06]],
+}
 
 const between=(a,b)=>a+Math.random()*(b-a)
 
-// The sounds themselves. verify-sound.cjs also runs this without speakers, to measure it.
-export function studio(ctx) {
-  const rate=ctx.sampleRate
-  const buffer=(seconds,wave)=>{
-    const made=ctx.createBuffer(1,Math.ceil(seconds*rate),rate), data=made.getChannelData(0)
-    for(let i=0;i<data.length;i++) data[i]=wave(i/rate)
-    return made
-  }
-  const noise=buffer(.6,()=>between(-1,1))
-  // Five small blocks of wood. Each starts and ends at zero, so none of them clicks.
-  const blocks=[820,1040,1290,1560,1900].map(tone=>buffer(.05,t=>
-    Math.min(1,t/.0006)*Math.min(1,(.05-t)/.01)*(Math.sin(2*Math.PI*tone*t)*Math.exp(-t/.007)
-      +.45*Math.sin(2*Math.PI*tone*2.71*t)*Math.exp(-t/.0035)+.25*between(-1,1)*Math.exp(-t/.0015))))
+// Plays the recordings. verify-sound.cjs also runs this without speakers, to measure it.
+export function studio(ctx,file) {
+  const sound=file.getChannelData(0), rate=file.sampleRate
+  // Browsers add a little silence in front of a compressed file, and not all the same.
+  const zero=sound.findIndex(v=>Math.abs(v)>.05)/rate
 
   // Everything meets in a compressor, and a curve that bends flat at the ceiling.
   const bus=ctx.createDynamicsCompressor(), limit=ctx.createWaveShaper(), out=ctx.createGain()
@@ -34,74 +39,93 @@ export function studio(ctx) {
   out.gain.value=LOUD
   bus.connect(limit).connect(out).connect(ctx.destination)
 
-  function voice(source,at,length,volume,rise,filter) {
-    const gain=ctx.createGain()
-    gain.gain.setValueAtTime(0,at)
-    gain.gain.linearRampToValueAtTime(volume,at+rise)
-    gain.gain.exponentialRampToValueAtTime(volume/1000,at+length)
-    gain.gain.linearRampToValueAtTime(0,at+length+.01)
-    ;(filter ? source.connect(filter) : source).connect(gain).connect(bus)
-    source.start(at,source.buffer ? between(0,.3) : undefined)
-    source.stop(at+length+.015)
-  }
-  function tick(volume,at) {
+  const last={}
+  function play(kind,at,volume,speed) {
+    // Never the same recording twice in a row.
+    const all=CUTS[kind], n=((last[kind] ?? -1)+1+Math.floor(Math.random()*(all.length-1)))%all.length
+    last[kind]=n
     const source=ctx.createBufferSource(), gain=ctx.createGain()
-    source.buffer=blocks[Math.floor(Math.random()*blocks.length)]
-    source.playbackRate.value=between(.8,1.25)
+    source.buffer=file
+    source.playbackRate.value=speed
     gain.gain.value=volume
     source.connect(gain).connect(bus)
-    source.start(at)
+    source.start(at,Math.max(0,zero+all[n][0]-.004),all[n][1]+.02)
+    return at+all[n][1]/speed
   }
 
-  let ringing=[], due=0
+  // The pour goes round without a seam: its end fades into its start.
+  const [[from,length]]=CUTS.pour, blend=Math.floor(.2*rate), first=Math.floor((zero+from+.02)*rate)
+  const round=Math.floor((length-.04)*rate)-blend, pour=ctx.createBuffer(1,round,rate), grain=pour.getChannelData(0)
+  for(let i=0;i<round;i++) {
+    const mix=Math.min(1,i/blend)
+    grain[i]=sound[first+i]*Math.sqrt(mix)+(mix<1 ? sound[first+round+i]*Math.sqrt(1-mix) : 0)
+  }
+  let flow=null, due=0, before=0
+  function stream(level,at) {
+    if(!flow) {
+      const source=ctx.createBufferSource(), gain=ctx.createGain()
+      source.buffer=pour
+      source.loop=true
+      source.playbackRate.value=between(.8,.95)
+      gain.gain.value=0
+      source.connect(gain).connect(bus)
+      source.start(at,between(0,round/rate))
+      source.onended=()=>{if(flow?.source===source) flow=null}
+      flow={source,gain:gain.gain}
+    }
+    // Every call puts off the end a little. Without the next one, the pour runs dry by itself.
+    flow.gain.cancelScheduledValues(at)
+    flow.gain.setTargetAtTime(level,at,.04)
+    flow.gain.setTargetAtTime(0,at+.12,.05)
+    flow.source.stop(at+.6)
+  }
+
+  let ringing=[]
+  const drawers={open:[],shut:[]}
   return {
     out,
     // size: 0 to 1, from a click to the splash landing
     impact(size,at=ctx.currentTime) {
       ringing=ringing.filter(hit=>hit.end>at)
       if(ringing.length>=VOICES || ringing.some(hit=>Math.abs(at-hit.at)<GAP)) return
-      const pitch=between(.9,1.12), long=.09+.2*size, loud=.03+.2*size
-      ringing.push({at,end:at+long})
-      const thump=ctx.createOscillator()
-      thump.type='triangle'
-      thump.frequency.setValueAtTime((250-80*size)*pitch,at)
-      thump.frequency.exponentialRampToValueAtTime((82-32*size)*pitch,at+.08)
-      voice(thump,at,long,loud,.002)
-      const crack=ctx.createBufferSource(), band=ctx.createBiquadFilter()
-      crack.buffer=noise
-      band.type='bandpass'
-      band.frequency.value=(2300-1100*size)*pitch
-      band.Q.value=.7
-      voice(crack,at,.04+.1*size,loud,.001,band)
-      // Bigger impacts throw a few chips.
-      for(let n=0;n<Math.round(size*5);n++) tick(loud*between(.2,.45),at+between(.04,.12+.12*size))
+      const kind=size<.35 ? 'tap' : size<.9 ? 'thud' : 'slam'
+      ringing.push({at,end:play(kind,at,.06+.38*size,between(.92,1.06)*(1.05-.15*size))})
+      if(kind==='slam') play('thud',at,.25,between(.8,.9))
     },
     // amount: 0 to 1, how many cubes are in the air; dt: milliseconds since the last call
     cubes(amount,dt,at=ctx.currentTime) {
-      due+=amount*TICKS*Math.min(dt,100)/1000
-      for(;due>=1;due--) tick(between(.015,.055)*(.5+.5*amount),at+between(0,.05))
+      stream(.34*amount**1.4,at)
+      if(amount<before) due+=(.3+.7*amount)*PIECES*Math.min(dt,100)/1000
+      before=amount
+      for(;due>=1;due--) play('piece',at+between(0,.05),between(.04,.15),between(.7,1.05))
+    },
+    drawer(opens,at=ctx.currentTime) {
+      const kind=opens ? 'open' : 'shut', moving=drawers[kind]=drawers[kind].filter(one=>one.end>at)
+      if(moving.length>1 || moving.some(one=>at-one.at<PULL)) return
+      moving.push({at,end:play(kind,at,opens ? .24 : .28,between(.96,1.08))})
     },
   }
 }
 
 const Audio=window.AudioContext || window.webkitAudioContext
 const button=document.getElementById('sound')
-let on=START_ON, ctx, kit, rest
+let on=START_ON, ctx, kit, rest, loading
 try { on=(localStorage.getItem(KEY) ?? (START_ON ? 'on' : 'off'))==='on' } catch {}
 
 async function start() {
   clearTimeout(rest)
-  if(!ctx) {
-    ctx=new Audio()
-    kit=studio(ctx)
-  }
+  ctx ||= new Audio()
   if(ctx.state!=='running') await ctx.resume()
-  if(on) kit.out.gain.setTargetAtTime(LOUD,ctx.currentTime,.005)
+  // Fetched once. Without the file the page stays silent, and the next press tries again.
+  loading ||= fetch(FILE).then(got=>got.ok ? got.arrayBuffer() : Promise.reject(got.status))
+    .then(data=>ctx.decodeAudioData(data)).then(file=>{kit=studio(ctx,file)}).catch(()=>{loading=null})
+  await loading
+  if(on && kit) kit.out.gain.setTargetAtTime(LOUD,ctx.currentTime,.005)
 }
 // Fades out within a few hundredths of a second. The context rests once every tail has ended.
 function stop() {
   if(!ctx) return
-  kit.out.gain.setTargetAtTime(0,ctx.currentTime,.01)
+  kit?.out.gain.setTargetAtTime(0,ctx.currentTime,.01)
   clearTimeout(rest)
   rest=setTimeout(()=>ctx.suspend(),500)
 }
@@ -130,9 +154,22 @@ if(button && Audio) {
     else if(on && ctx) start().catch(()=>{})
   })
   // Calls made before sound is allowed are dropped, never saved for later.
-  const ready=()=>on && ctx?.state==='running' && !document.hidden
+  const ready=()=>on && kit && ctx.state==='running' && !document.hidden
   window.Sound={
     impact:size=>{if(ready()) kit.impact(size)},
     cubes:(amount,dt)=>{if(ready()) kit.cubes(amount,dt)},
+    drawer:opens=>{if(ready()) kit.drawer(opens)},
   }
 }
+
+// On a phone the button and the visitor count would lie over the page's right edge, so they step
+// aside while the visitor scrolls down and return on the way up and at both ends.
+let turn=0, away=false
+addEventListener('scroll',()=>{
+  const y=scrollY, end=document.documentElement.scrollHeight-innerHeight
+  if(y<60 || y>end-60) away=false
+  else if(Math.abs(y-turn)<12) return
+  else away=y>turn
+  turn=y
+  document.body.classList.toggle('reading',away)
+},{passive:true})

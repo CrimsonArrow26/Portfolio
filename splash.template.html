@@ -68,6 +68,9 @@
   #sound svg{width:28px;height:24px;fill:none;stroke:currentColor;stroke-width:3}
   #sound .waves{stroke:var(--signal)}
   #sound:hover .waves{stroke:currentColor}
+  /* sound.js: aside while a phone scrolls down, so they never lie over what is being read */
+  .seen,#sound{transition:opacity .15s,visibility .15s}
+  @media(max-width:767px){.reading .seen,.reading #sound:not(:focus-visible){opacity:0;visibility:hidden}}
   #sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .cross{display:none}
   @media (max-width:767.98px){.hud{font-size:12px}.hud .br{display:none}.hud .bl{font-size:16px}}
 

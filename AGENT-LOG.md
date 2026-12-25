@@ -190,3 +190,7 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 14:29 **motion** released the turn: committed and pushed e1e712a
 - 2026-12-25 14:29 **clients** took the turn: Clients block and a quiet endorsement invitation (endorsements.tsx/.css, verify-contact.cjs)
 - 2026-12-25 14:33 **clients** changed components/ui/endorsements.tsx and .css (Clients cards, one-line invitation), verify-contact.cjs (checks), progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-25 14:33 **clients** released the turn: committed and pushed 8e34f1d
+- 2026-12-25 14:36 **clients** planning: Endorsements slider (replaces the Clients cards once a real quote exists; none written for anyone), preparing in scratchpad, going after sound
+- 2026-12-25 14:37 **sound** took the turn: replace the made sounds with public domain recordings, add archive drawer sounds, button steps aside on phones
+- 2026-12-25 14:41 **sound** changed sound.js (recordings), public/sfx/ (new), archive-cabinet.tsx (drawer sounds), click-impact.tsx (type), splash.template.html (button aside on phones), dev.cjs, vercel.json (folders in public), verify-sound.cjs, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed

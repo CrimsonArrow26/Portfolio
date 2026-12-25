@@ -11,7 +11,7 @@ const BACK=star(1), FRONT=star(.72)
 const RAYS=Array.from({length:14},(_,i)=>({angle:i*25.7,from:44+i%3*5,to:70+i*7%5*6,wide:1.4+i%4}))
 const LIFE=360
 
-declare global {interface Window {Sound?:{impact:(size:number)=>void}}}
+declare global {interface Window {Sound?:{impact:(size:number)=>void;drawer:(opens:boolean)=>void}}}
 type Hit={id:number,x:number,y:number,turn:number}
 let next=0
 

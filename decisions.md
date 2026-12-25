@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-25 - Sound effects are public domain recordings in one file
+- **Choice:** CC0 recordings from BigSoundBank, cut into one MP3 that is downloaded when sound is turned on. Replaces the sounds made with Web Audio.
+- **Alternatives:** keeping the made sounds, a sound library, one file per sound, or free sounds that ask for credit.
+- **Reason:** the owner found the made sounds artificial. CC0 needs no credit or account, one MP3 plays in every browser, and visitors who keep sound off download nothing.
+
 ## 2026-12-25 - Clients are shown as facts until they write something
 - **Choice:** a Clients block with name, company and the work done. Only words sent through the form and approved in the Sheet appear as endorsements.
 - **Alternatives:** writing endorsement text for them.

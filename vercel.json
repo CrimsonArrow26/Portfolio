@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build && mkdir -p dist && cp py-splash-v5.html dist/index.html && cp public/* dist/",
+  "buildCommand": "npm run build && mkdir -p dist && cp py-splash-v5.html dist/index.html && cp -r public/. dist/",
   "outputDirectory": "dist"
 }

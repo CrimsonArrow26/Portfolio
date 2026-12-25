@@ -1,5 +1,12 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-25 14:41 - Real recordings instead of made sounds, and archive drawers
+- **Asked:** The sounds feel too artificial: use public sound effects, make the particles sound like particles and impacts like impacts, and add sounds for the archive drawers opening and closing.
+- **Changed:** New `public/sfx/sfx.mp3` (118 KB, 19 cuts from 12 recordings) and `public/sfx/SOURCES.txt` with each title, author, page and licence, all CC0. `sound.js` plays them: door slams for the splash, closing books for landings, dry punches for clicks, Lego bricks pouring and clicking into place for the cubes, a metal drawer for the archive. The file is downloaded only once sound is on. `archive-cabinet.tsx`: a drawer that opens or shuts makes its sound, with a limit for fast scrolling. On phones the sound button and visitor count step aside while scrolling down (`splash.template.html`, `sound.js`). `dev.cjs` and `vercel.json` now serve folders inside `public`. `verify-sound.cjs` checks all of this. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify-sound.cjs`, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32) and `verify-journey.cjs` passed. Measured without speakers: a click peaks near -16 dBFS, drawers -17, a flight -14, landings -11, the splash -10, and everything at once -10. Viewed at 1280, 1024, 768 and 375.
+- **Problems:** Nobody has listened to it yet. Safari was not tested. A preview server started before this change must be restarted to serve the sound file.
+- **Next:** Owner to listen and say what should be louder, softer or swapped.
+
 ## 2026-12-25 14:34 - Clients block and a smaller endorsement invitation
 - **Asked:** Make "Worked with me?" just small enough to notice, and add endorsements from Ronit Gadiya (renewsolar.co.in) and Chirag Gadiya, owner of CoZeo. Nice and minimal.
 - **Changed:** `components/ui/endorsements.tsx` and `.css`: two client cards in Analytics, always shown, each with a name, company, one line and a link. The invitation is one line of text with a link instead of a blue box, still shown only when the Sheet script takes endorsements. The Endorsements heading shows only when there are approved quotes. `verify-contact.cjs`: checks the clients with a new, old and unreachable script, that no quotes appear by themselves, that the page does not move when an answer without quotes arrives, and the size of the invitation. Rebuilt `py-splash-v5.html`.

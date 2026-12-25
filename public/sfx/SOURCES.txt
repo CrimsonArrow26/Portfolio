@@ -1,0 +1,69 @@
+Sound effects in sfx.mp3
+
+Every recording comes from BigSoundBank (https://bigsoundbank.com) by Joseph Sardin. On 2026-12-25 each page
+below said "License CC0 (public domain): Free and royalty-free". Credit is not required.
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Door Slamming #3
+  Used for: big slam
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/door-slamming-3-s1339.html
+  Licence: CC0 1.0
+Door Slamming #4
+  Used for: big slam
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/door-slamming-4-s1501.html
+  Licence: CC0 1.0
+Closed book #1
+  Used for: thud
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/closed-book-1-s1410.html
+  Licence: CC0 1.0
+Closed book #2
+  Used for: thud
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/closed-book-2-s1411.html
+  Licence: CC0 1.0
+Closed book #3
+  Used for: thud
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/closed-book-3-s1412.html
+  Licence: CC0 1.0
+Punch #9
+  Used for: click
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/punch-9-s2464.html
+  Licence: CC0 1.0
+Punch #11
+  Used for: click
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/punch-11-s2466.html
+  Licence: CC0 1.0
+Punch #13
+  Used for: click
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/punch-13-s2468.html
+  Licence: CC0 1.0
+Metal drawer #1
+  Used for: drawer opening and closing
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/metal-drawers-1-s0792.html
+  Licence: CC0 1.0
+Lego, brick search
+  Used for: bricks pouring, single bricks
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/lego-brick-search-s1273.html
+  Licence: CC0 1.0
+Lego, crushed bricks
+  Used for: single bricks
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/lego-crushed-bricks-s1274.html
+  Licence: CC0 1.0
+Lego, empty box
+  Used for: single brick
+  Author: Joseph Sardin
+  Source: https://bigsoundbank.com/lego-empty-box-s1272.html
+  Licence: CC0 1.0
+
+The pieces were cut, turned into one channel, filtered below 45 Hz and above 7 to 9 kHz, levelled, faded at both
+ends and joined with short silences. sound.js lists where each one starts.

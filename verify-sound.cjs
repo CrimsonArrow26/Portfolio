@@ -5,36 +5,52 @@ const {resolve} = require('node:path')
 const {chromium} = require('playwright-core')
 const site = 'http://portfolio.test/'
 const html = readFileSync(resolve(__dirname, 'py-splash-v5.html'), 'utf8')
+const recordings = readFileSync(resolve(__dirname, 'public/sfx/sfx.mp3'))
 const code = require('esbuild').buildSync({entryPoints: [resolve(__dirname, 'sound.js')], bundle: true, write: false, format: 'iife', globalName: 'Sounds'}).outputFiles[0].text
 
-// Counts every audio context and every sound that starts. A thump is an oscillator, so thumps count impacts.
-const listen = () => {
-  window.audio = {made: 0, impacts: 0, others: 0, state: () => audio.last?.state}
+// Counts every audio context and names every recording that starts, by its place in the file.
+const listen = cuts => {
+  window.audio = {made: 0, heard: [], state: () => audio.last?.state}
   const Real = window.AudioContext
   window.AudioContext = class extends Real { constructor(...args) { super(...args); audio.made++; audio.last = this } }
-  for (const [type, name] of [[OscillatorNode, 'impacts'], [AudioBufferSourceNode, 'others']]) {
-    const start = type.prototype.start
-    type.prototype.start = function(...args) { audio[name]++; return start.apply(this, args) }
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function(when, from, length) {
+    const zero = this.loop ? 0 : audio.zero ??= this.buffer.getChannelData(0).findIndex(v => Math.abs(v) > .05) / this.buffer.sampleRate
+    audio.heard.push(this.loop ? 'pour' : Object.keys(cuts).find(kind => cuts[kind].some(([at]) => Math.abs(from - zero - at) < .02)) || 'unknown')
+    return start.call(this, when, from, length)
   }
 }
+let cuts
 
-async function open(browser, options, setup = listen) {
+async function open(browser, options, setup = listen, file = recordings) {
   const context = await browser.newContext(options), page = await context.newPage()
   page.setDefaultTimeout(12000)
   page.errors = []
+  page.fetched = 0
   page.on('pageerror', error => page.errors.push(error.message))
-  await page.addInitScript(setup)
+  await page.addInitScript(setup, cuts)
   // Nothing outside this page is reached: the visitor count and scores live in the owner's real Sheet.
   await context.route('**/*', route => {
     const url = route.request().url()
     if (url === site) return route.fulfill({contentType: 'text/html', body: html})
+    if (url.endsWith('.mp3')) {
+      page.fetched++
+      return file ? route.fulfill({contentType: 'audio/mpeg', body: file}) : route.fulfill({status: 404})
+    }
     return url.includes('views=1') ? route.fulfill({headers: {'access-control-allow-origin': '*'}, json: {views: 1234}}) : route.abort()
   })
   await page.goto(site)
   return page
 }
 const ready = page => page.waitForFunction(() => document.body.classList.contains('ready'))
-const heard = page => page.evaluate(() => ({made: audio.made, impacts: audio.impacts, others: audio.others, state: audio.state()}))
+const heard = page => page.evaluate(() => {
+  const count = (...kinds) => audio.heard.filter(kind => kinds.includes(kind)).length
+  // A slam always brings a thud with it, so slams are not counted among the impacts.
+  return {made: audio.made, impacts: count('tap', 'thud'), slams: count('slam'), pours: count('pour'), bricks: count('piece'),
+    opens: count('open'), shuts: count('shut'), unknown: count('unknown'), state: audio.state()}
+})
+const impact = (page, more) => page.waitForFunction(n => audio.heard.filter(kind => kind === 'tap' || kind === 'thud').length > n, more)
+const silent = {made: 0, impacts: 0, slams: 0, pours: 0, bricks: 0, opens: 0, shuts: 0, unknown: 0, state: undefined}
 const jump = (page, id) => page.evaluate(name => scrollTo({top: document.getElementById(name).offsetTop, behavior: 'instant'}), id)
 // Two short steps, so the cubes fly instead of appearing in place.
 const fly = async (page, id) => {
@@ -56,16 +72,16 @@ async function behaviour(browser) {
   await ready(page)
   assert.equal(await page.getByRole('button', {name: 'Sound effects', exact: true, pressed: false}).count(), 1)
 
-  // Off to begin with: clicks and flights make no audio context at all.
+  // Off to begin with: clicks and flights make no audio context and download nothing.
   await page.mouse.click(8, 400)
   await fly(page, 'experience')
   await page.waitForFunction(() => Journey.state().to === 'stairs' && Journey.state().mix === 1)
-  assert.deepEqual(await heard(page), {made: 0, impacts: 0, others: 0, state: undefined})
+  assert.deepEqual([await heard(page), page.fetched], [silent, 0])
 
   // On, from the keyboard: one short sound says so.
   await button.focus()
   await page.keyboard.press('Enter')
-  await page.waitForFunction(() => audio.impacts === 1)
+  await impact(page, 0)
   let now = await heard(page)
   assert.deepEqual([now.made, now.state, await button.getAttribute('aria-pressed'), await button.getAttribute('title')], [1, 'running', 'true', 'Turn off sound effects'])
   await page.waitForTimeout(400)
@@ -80,13 +96,12 @@ async function behaviour(browser) {
   const landed = (await page.evaluate(() => Journey.state())).impacts
   await fly(page, 'recognition')
   await page.waitForFunction(() => Journey.state().to === 'trophy' && Journey.state().mix > .4)
-  const ticks = (await heard(page)).others - now.others
-  assert(ticks > 3, `only ${ticks} ticks in the first half of a flight`)
+  assert.equal((await heard(page)).pours, now.pours + 1, 'the bricks do not pour while the cubes fly')
   await page.waitForFunction(() => Journey.state().to === 'trophy' && Journey.state().mix === 1)
   await page.waitForTimeout(100)
   const after = await heard(page), strikes = (await page.evaluate(() => Journey.state())).impacts - landed
   assert(strikes >= 1 && after.impacts - now.impacts >= 1 && after.impacts - now.impacts <= strikes, `${after.impacts - now.impacts} impacts heard, ${strikes} drawn`)
-  assert(after.others - now.others < 260, `${after.others - now.others} ticks in one flight`)
+  assert(after.bricks > now.bricks && after.bricks - now.bricks < 40, `${after.bricks - now.bricks} bricks settled`)
   await page.waitForTimeout(500)
   assert.deepEqual(await heard(page), after, 'the page still makes sound at rest')
 
@@ -94,7 +109,25 @@ async function behaviour(browser) {
   await jump(page, 'home')
   await page.waitForTimeout(700)
   await jump(page, 'archive')
-  await page.waitForFunction(n => audio.impacts > n, after.impacts)
+  await impact(page, after.impacts)
+
+  // Drawers: the first opens, the next one opens while it shuts, and racing past them does not pile up.
+  const drawer = n => page.evaluate(k => {
+    const s = document.querySelector('#archive')
+    scrollTo({top: s.offsetTop + (s.offsetHeight - innerHeight) * (k + .5) / 10, behavior: 'instant'})
+  }, n)
+  await page.waitForFunction(() => audio.heard.includes('open'))
+  await page.waitForTimeout(1200)
+  let {opens, shuts} = await heard(page)
+  for (const n of [3, 2]) {   // down the list and back up
+    await drawer(n)
+    await page.waitForTimeout(1200)
+    const moved = await heard(page)
+    assert.deepEqual([moved.opens, moved.shuts], [++opens, ++shuts], 'one drawer should open and one shut')
+  }
+  for (let n = 0; n < 10; n++) { await drawer(n); await page.waitForTimeout(60) }
+  const raced = await heard(page)
+  assert(raced.opens > opens && raced.opens - opens <= 6 && raced.shuts - shuts <= 6, `${raced.opens - opens} drawers opened at once`)
 
   // Many clicks at once stay within the limit.
   await page.waitForTimeout(500)
@@ -118,12 +151,12 @@ async function behaviour(browser) {
   assert.equal(await button.getAttribute('aria-pressed'), 'true')
   await fly(page, 'leadership')
   await page.waitForFunction(() => Journey.state().to === 'flag' && Journey.state().mix === 1)
-  assert.deepEqual(await heard(page), {made: 0, impacts: 0, others: 0, state: undefined})
+  assert.deepEqual([await heard(page), page.fetched], [silent, 1])
   await page.mouse.click(8, 400)
   await page.waitForFunction(() => audio.state() === 'running')
   await page.waitForTimeout(300)
   now = await heard(page)
-  assert(now.made === 1 && now.impacts <= 1, `sounds were saved up: ${JSON.stringify(now)}`)
+  assert(now.made === 1 && now.impacts <= 1 && page.fetched === 2 && !now.unknown, `sounds were saved up: ${JSON.stringify(now)}`)
 
   // The splash landing, on a replay.
   await jump(page, 'home')
@@ -132,7 +165,7 @@ async function behaviour(browser) {
   now = await heard(page)
   await page.waitForFunction(() => document.body.classList.contains('hit'))
   await page.waitForTimeout(300)
-  assert.equal((await heard(page)).impacts - now.impacts, 1, 'the splash landing should strike once')
+  assert.equal((await heard(page)).slams - now.slams, 1, 'the splash landing should strike once')
   await ready(page)
 
   // Off is silent at once, rests the audio and is kept as well.
@@ -158,12 +191,11 @@ async function calm(browser) {
   const page = await open(browser, {viewport: {width: 1280, height: 810}, reducedMotion: 'reduce'})
   await ready(page)
   await page.locator('#sound').click()
-  await page.waitForFunction(() => audio.impacts === 1)
-  const {others} = await heard(page)
+  await impact(page, 0)
+  const before = await heard(page)
   await page.mouse.click(8, 400)
   for (const id of ['work', 'archive', 'experience']) { await fly(page, id); await page.waitForTimeout(300) }
-  const now = await heard(page)
-  assert.deepEqual([now.impacts, now.others], [1, others])
+  assert.deepEqual(await heard(page), before)
   assert.deepEqual(page.errors, [])
   await page.context().close()
   console.log('Passed calm page')
@@ -181,6 +213,23 @@ async function missing(browser) {
   assert.deepEqual(page.errors, [])
   await page.context().close()
   console.log('Passed without Web Audio')
+}
+
+// If the recordings cannot be fetched, the page stays silent and works as before.
+async function lost(browser) {
+  const page = await open(browser, {viewport: {width: 1280, height: 810}}, listen, null)
+  await page.keyboard.press('Escape')
+  await ready(page)
+  await page.locator('#sound').click()
+  await page.waitForTimeout(500)
+  await page.mouse.click(8, 400)
+  await fly(page, 'experience')
+  await page.waitForFunction(() => Journey.state().to === 'stairs' && Journey.state().mix === 1)
+  assert.deepEqual([await heard(page), page.fetched], [{...silent, made: 1, state: 'running'}, 1])
+  await page.locator('#sound').click()
+  assert.deepEqual(page.errors, [])
+  await page.context().close()
+  console.log('Passed without the recordings')
 }
 
 // At the top and the bottom of the page, the button covers no text, link, button or the visitor count.
@@ -208,6 +257,13 @@ async function place(browser, width) {
     })
     assert.deepEqual(covered, {found: [], inside: true, size: [44, 44]}, `${width}px, ${end} of the page`)
   }
+  // On a phone both steps aside on the way down the page and come back on the way up.
+  const seen = () => page.locator('#sound').evaluate(el => getComputedStyle(el).visibility === 'visible')
+  for (const [way, there] of [[-900, true], [300, width > 767], [-100, true]]) {
+    await page.evaluate(by => scrollBy({top: by, behavior: 'instant'}), way)
+    await page.waitForTimeout(350)
+    assert.equal(await seen(), there, `${width}px, after scrolling ${way}`)
+  }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
   assert.deepEqual(page.errors, [])
   await page.context().close()
@@ -218,11 +274,15 @@ async function place(browser, width) {
 async function levels(browser) {
   const page = await browser.newPage()
   await page.addScriptTag({content: code})
-  const results = await page.evaluate(async () => {
+  cuts = await page.evaluate(() => Sounds.CUTS)
+  const results = await page.evaluate(async base64 => {
+    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
     const flight = (kit, from, ms) => {
       for (let t = 0; t < ms; t += 16) kit.cubes(Math.min(1, t / ms / .45, (1 - t / ms) / .45), 16, from + t / 1000)
     }
     const plays = {
+      opens: [1, kit => kit.drawer(true, .05)],
+      shuts: [1, kit => kit.drawer(false, .05)],
       click: [1, kit => kit.impact(.25, .05)],
       shape: [1, kit => kit.impact(.7, .05)],
       splash: [1, kit => kit.impact(1, .05)],
@@ -230,13 +290,17 @@ async function levels(browser) {
       worst: [4.5, kit => {
         flight(kit, .05, 1850)
         flight(kit, 1.9, 1850)
-        for (let n = 0; n < 70; n++) kit.impact([.25, .7, 1, .8][n % 4], .05 + n * .05)
+        for (let n = 0; n < 70; n++) {
+          kit.impact([.25, .7, 1, .8][n % 4], .05 + n * .05)
+          kit.drawer(true, .05 + n * .05)
+          kit.drawer(false, .05 + n * .05)
+        }
       }],
     }
     const out = {}
     for (const [name, [seconds, play]] of Object.entries(plays)) {
       const rate = 48000, ctx = new OfflineAudioContext(1, seconds * rate, rate)
-      play(Sounds.studio(ctx))
+      play(Sounds.studio(ctx, await ctx.decodeAudioData(bytes.slice().buffer)))
       const data = (await ctx.startRendering()).getChannelData(0)
       const first = data.findIndex(v => Math.abs(v) > .001), last = data.findLastIndex(v => Math.abs(v) > .001)
       const most = (from, to) => data.subarray(Math.max(0, from), to).reduce((top, v) => Math.max(top, Math.abs(v)), 0)
@@ -245,9 +309,9 @@ async function levels(browser) {
         edge: Math.max(most(first - 5, first + 5), most(last - 5)) / most(0), end: Math.abs(data.at(-1))}
     }
     return out
-  })
+  }, recordings.toString('base64'))
   for (const [name, {peak, ms, edge, end}] of Object.entries(results)) {
-    const [short, long] = {click: [40, 200], shape: [100, 350], splash: [150, 400], flight: [1000, 2000], worst: [3000, 4300]}[name]
+    const [short, long] = {click: [30, 260], shape: [40, 420], splash: [250, 700], flight: [1200, 2100], worst: [3000, 4500], opens: [400, 850], shuts: [400, 850]}[name]
     assert(peak < -6 && peak > -30, `${name} peaks at ${peak.toFixed(1)} dBFS`)
     assert(ms > short && ms < long, `${name} lasts ${ms.toFixed(0)} ms`)
     assert(edge < .15 && end < .0001, `${name} starts or ends with a jump: ${edge.toFixed(3)}, ${end}`)
@@ -262,7 +326,7 @@ async function run() {
   try {
     await levels(browser)
     await behaviour(browser)
-    await Promise.all([calm(browser), missing(browser)])
+    await Promise.all([calm(browser), missing(browser), lost(browser)])
     for (const width of [1280, 1024, 768, 375]) await place(browser, width)
   } finally {
     await browser.close()

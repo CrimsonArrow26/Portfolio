@@ -117,7 +117,7 @@ export default function ArchiveCabinet() {
     const section=stage.current!.parentElement!
     const work=document.getElementById('work')!
     const pinned=matchMedia(PINNED), reduced=matchMedia(REDUCED)
-    let raf=0, last=0, landed=false, drop=0, shown=''
+    let raf=0, last=0, landed=false, drop=0, shown='', pulled=-1
     let open=items.map(()=>0)
 
     function strike() {
@@ -144,7 +144,14 @@ export default function ArchiveCabinet() {
         drop=1; landed=true
         if(!still) strike()
       } else if(landed && drop<.6) landed=false
-      const target=open.map((_,k)=>Number(landed && k===active))
+      const target=open.map((_,k)=>Number(landed && k===active)), pull=landed ? active : -1
+      if(pull!==pulled) {
+        if(!still && fig.bottom>0 && fig.top<innerHeight) {
+          if(open[pulled]>.3) window.Sound?.drawer(false)
+          if(pull>=0) window.Sound?.drawer(true)
+        }
+        pulled=pull
+      }
       open=open.map((v,k)=>Math.abs(target[k]-v)<.002 ? target[k] : v+(target[k]-v)*ease)
 
       const scale=figure.current!.querySelector('svg')!.getScreenCTM()?.a || 1
