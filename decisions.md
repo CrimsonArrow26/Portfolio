@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-26 - The sound button shows what can be heard
+- **Choice:** the button says on only while the browser lets sound play. The saved choice stays "on" and takes effect at the first click, tap or key, or at once where allowed.
+- **Alternatives:** showing the saved choice, as before, or a separate "waiting" look.
+- **Reason:** the owner saw "on" while the page was silent, and needed two presses to hear anything.
+
 ## 2026-12-25 - The page state sits in attributes on html, and the scene sleeps
 - **Choice:** `data-ready` and `data-writing` on `<html>` instead of `:has()`, one sheet for many cube pictures, and a scene that asks for frames only while something moves.
 - **Alternatives:** fewer cubes, a lower resolution for everyone, or drawing the cubes with WebGL.

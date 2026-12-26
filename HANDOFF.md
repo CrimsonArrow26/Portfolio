@@ -60,7 +60,7 @@ These are design references, not instructions to copy entire sites. Check the cu
 - **Contact:** every mail link opens a dialog. It shows a form when the Sheet script can take messages, otherwise the address with copy, Gmail and mail app buttons.
 - **Footer:** Desk Globe, `rex.exe` with leaderboard, links, local time, back to top. Visitor count at the bottom right.
 - **Motion button** (bottom right, for everyone): off shows every shape already built, without particles or animation. It starts from the device setting and the choice is remembered. It works without a refresh.
-- **Sound button:** sound effects for impacts, cube flights and archive drawers, from public domain (CC0) recordings in `public/sfx/` (sources in `SOURCES.txt`). Off until a visitor turns it on; nothing is downloaded before that.
+- **Sound button:** sound effects for impacts, cube flights and archive drawers, from public domain (CC0) recordings in `public/sfx/` (sources in `SOURCES.txt`). Off until a visitor turns it on; nothing is downloaded before that. The choice is remembered, but browsers hold sound back until the first click, tap or key after a refresh, so the button says on only while sound can play.
 - **Resume:** `public/Prathamesh-Yewale-Resume.pdf`. The build leaves the button out if the file is missing.
 
 ## The Google Sheet

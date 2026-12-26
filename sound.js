@@ -114,7 +114,10 @@ try { on=(localStorage.getItem(KEY) ?? (START_ON ? 'on' : 'off'))==='on' } catch
 
 async function start() {
   clearTimeout(rest)
-  ctx ||= new Audio()
+  if(!ctx) {
+    ctx=new Audio()
+    ctx.addEventListener('statechange',show)
+  }
   if(ctx.state!=='running') await ctx.resume()
   // Fetched once. Without the file the page stays silent, and the next press tries again.
   loading ||= fetch(FILE).then(got=>got.ok ? got.arrayBuffer() : Promise.reject(got.status))
@@ -129,29 +132,34 @@ function stop() {
   clearTimeout(rest)
   rest=setTimeout(()=>ctx.suspend(),500)
 }
+// The browser may hold a remembered On back until a click. The button says on only once sound can play.
+const audible=()=>on && ctx?.state==='running'
 function show() {
-  button.setAttribute('aria-pressed',String(on))
-  button.title=on ? 'Turn off sound effects' : 'Turn on sound effects'
+  button.setAttribute('aria-pressed',String(audible()))
+  button.title=audible() ? 'Turn off sound effects' : 'Turn on sound effects'
 }
 
 if(button && !Audio) button.hidden=true
 if(button && Audio) {
   show()
   button.addEventListener('click',()=>{
-    on=!on
+    on=!audible()
     try { localStorage.setItem(KEY,on ? 'on' : 'off') } catch {}
     show()
     if(on) start().then(()=>window.Sound.impact(.45)).catch(()=>{})
     else stop()
   })
-  // Browsers allow sound only after a click, tap or key, so a remembered On waits for the first one.
-  const wake=()=>{
-    if(on && ctx?.state!=='running' && navigator.userActivation?.isActive!==false) start().catch(()=>{})
+  // A remembered On starts by itself where the browser allows it. Most allow sound only after a click, tap
+  // or key, so there it waits for the first one. The button's own press is left to the button, or it would
+  // mute at once.
+  if(on && !document.hidden) start().catch(()=>{})
+  const wake=event=>{
+    if(!button.contains(event.target) && on && ctx?.state!=='running' && navigator.userActivation?.isActive!==false) start().catch(()=>{})
   }
   for(const type of ['pointerdown','pointerup','keydown','click']) addEventListener(type,wake,{capture:true,passive:true})
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden) stop()
-    else if(on && ctx) start().catch(()=>{})
+    else if(on) start().catch(()=>{})
   })
   // Calls made before sound is allowed are dropped, never saved for later.
   const ready=()=>on && kit && ctx.state==='running' && !document.hidden

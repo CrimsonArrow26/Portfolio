@@ -200,18 +200,38 @@ async function behaviour(browser) {
   await hide(false)
   await page.waitForFunction(() => audio.state() === 'running')
 
-  // The choice is kept. After a refresh nothing is made or saved up before the first click.
+  // The choice is kept. After a refresh the browser holds sound back, so nothing is heard, downloaded or
+  // saved up before the first click, and the button does not claim otherwise.
+  const pressed = () => button.getAttribute('aria-pressed'), saved = () => page.evaluate(() => localStorage.getItem('py-sound'))
+  const held = {...silent, made: 1, state: 'suspended'}
   await page.reload()
   await ready(page)
-  assert.equal(await button.getAttribute('aria-pressed'), 'true')
+  assert.deepEqual([await pressed(), await saved()], ['false', 'on'])
   await fly(page, 'leadership')
   await page.waitForFunction(() => Journey.state().to === 'flag' && Journey.state().mix === 1)
-  assert.deepEqual([await heard(page), page.fetched], [silent, 1])
+  assert.deepEqual([await heard(page), page.fetched], [held, 1])
   await page.mouse.click(8, 400)
   await page.waitForFunction(() => audio.state() === 'running')
   await page.waitForTimeout(300)
+  assert.equal(await pressed(), 'true')
   now = await heard(page)
   assert(now.made === 1 && now.impacts <= 1 && page.fetched === 2 && !now.unknown, `sounds were saved up: ${JSON.stringify(now)}`)
+
+  // If that first click, tap or key is on the button itself, one press is enough to hear sound, and the next mutes it.
+  for (const press of [() => button.click(), async () => { await button.focus(); await page.keyboard.press('Enter') }]) {
+    await page.reload()
+    await ready(page)
+    assert.deepEqual([await pressed(), await heard(page)], ['false', held])
+    await press()
+    await impact(page, 0)
+    assert.deepEqual([await pressed(), await saved(), (await heard(page)).state], ['true', 'on', 'running'])
+    await press()
+    await page.waitForFunction(() => audio.state() === 'suspended')
+    assert.deepEqual([await pressed(), await saved()], ['false', 'off'])
+    await press()
+    await page.waitForFunction(() => audio.state() === 'running')
+    assert.deepEqual([await pressed(), await saved()], ['true', 'on'])
+  }
 
   // The splash landing, on a replay.
   await jump(page, 'home')
@@ -239,6 +259,25 @@ async function behaviour(browser) {
   assert.deepEqual(page.errors, [])
   await page.context().close()
   console.log('Passed behaviour')
+}
+
+// Where the browser allows sound without a click, a remembered On is heard from the start.
+async function allowed() {
+  const browser = await chromium.launch({channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required']})
+  try {
+    const page = await open(browser, {viewport: {width: 1280, height: 810}})
+    await page.evaluate(() => localStorage.setItem('py-sound', 'on'))
+    await page.reload()
+    await page.waitForFunction(() => audio.heard.includes('slam'))
+    await ready(page)
+    assert.deepEqual([await page.getAttribute('#sound', 'aria-pressed'), await page.evaluate(() => audio.state())], ['true', 'running'])
+    await page.click('#sound')
+    assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+    assert.deepEqual(page.errors, [])
+    console.log('Passed sound without a click')
+  } finally {
+    await browser.close()
+  }
 }
 
 // A calm page draws no impacts and no flights, so it makes no sound for them.
@@ -381,6 +420,7 @@ async function run() {
   try {
     await levels(browser)
     await behaviour(browser)
+    await allowed()
     await Promise.all(['no-preference', 'reduce'].map(device => motion(browser, device)))
     await Promise.all([calm(browser), missing(browser), lost(browser)])
     for (const width of [1280, 1024, 768, 375]) await place(browser, width)
