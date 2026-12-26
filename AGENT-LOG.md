@@ -220,3 +220,4 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-25 16:17 **perf** released the turn: committed and pushed 5f5fc23
 - 2026-12-26 20:21 **sound** took the turn at 20:16: one press on the sound button is enough after a refresh
 - 2026-12-26 20:21 **sound** changed sound.js (button shows what can be heard, first press never mutes), verify-sound.cjs, progress.md, decisions.md, HANDOFF.md, rebuilt py-splash-v5.html; all checks passed
+- 2026-12-26 20:21 **sound** released the turn: committed and pushed 6577315
