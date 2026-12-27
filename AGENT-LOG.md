@@ -224,3 +224,5 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-27 07:57 **works** took the turn: newest works in Selected work, Archive and Recognition, weak archive projects out
 - 2026-12-27 08:07 **works** changed splash.template.html, archive-cabinet.tsx and .css, cursor.tsx, recognition.tsx and .css, verify.cjs, HANDOFF.md, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed
 - 2026-12-27 08:07 **works** released the turn: committed and pushed 35aaf4f
+- 2026-12-27 08:12 **works** took the turn: Bharat Donation instead of NMIET Appraisal in the Archive
+- 2026-12-27 08:16 **works** changed archive-cabinet.tsx, progress.md, rebuilt py-splash-v5.html; all checks passed; releases the turn with the push of this commit

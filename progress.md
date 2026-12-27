@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-27 08:16 - Bharat Donation instead of NMIET Appraisal
+- **Asked:** Remove NMIET Appraisal for now and add something else.
+- **Changed:** `components/ui/archive-cabinet.tsx`: Bharat Donation takes its place in the Archive, with a gift made of cubes. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32), `verify-sound.cjs` and `verify-journey.cjs` passed. Looked at 1280 and 768; no sideways scroll at 1280, 1024, 768 and 375.
+- **Problems:** Course Compass was considered, but the address in its repository shows a different, degree-planning app.
+
 ## 2026-12-27 08:07 - Newest works in, weak archive projects out
 - **Asked:** Add the newest works to the site and replace the useless projects with them.
 - **Changed:** `splash.template.html`: Agent Hub leads Selected work; CarexAi moved to the Archive. `components/ui/archive-cabinet.tsx`: NeuroScope 3D, Peak Lyrics, NMIET Appraisal and CarexAi replace Avasar, CustomCovers, TechRental and Polaroider; a project with private code is marked Private and is no link. `archive-cabinet.css`: below 1024 the text sits under the name, because long names ran into it. `cursor.tsx`: no brackets on rows that are not links. `recognition.tsx` and `.css`: four more events, and a list of three open source pull requests in review. `verify.cjs`: new counts, and a check that no project name runs into its text, also at 768. `HANDOFF.md`, `decisions.md`. Rebuilt `py-splash-v5.html`.
