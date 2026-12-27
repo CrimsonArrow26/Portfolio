@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-27 - New projects replace old ones, the cabinet keeps ten drawers
+- **Choice:** four weak projects left the Archive for newer ones. Private projects are shown without a link. NeuroScope 3D is described without its accuracy figures.
+- **Alternatives:** more drawers, or making the private code public.
+- **Reason:** the owner asked to replace the weak projects. The project's own notes say its accuracy test may overlap with the data the model was trained on.
+
 ## 2026-12-26 - The sound button shows what can be heard
 - **Choice:** the button says on only while the browser lets sound play. The saved choice stays "on" and takes effect at the first click, tap or key, or at once where allowed.
 - **Alternatives:** showing the saved choice, as before, or a separate "waiting" look.

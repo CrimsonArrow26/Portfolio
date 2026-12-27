@@ -13,14 +13,25 @@ const HACKATHONS=[
 
 const ALSO=[
   ['Smart India Hackathon 2026','NMIET internal round, Team Omen'],
+  ['Frontend Design Competition','NMIET, 2026'],
+  ['Google Gemini QuizOff 2026','CampusCrew'],
   ['BackForge 2026','NMIET'],
   ['Samsung Solve for Tomorrow 2026',''],
   ['InnoHack 2.0','VIT Pune, 2025'],
   ['Neurathon 2025','PCCOE'],
+  ['Ideathon 2025','Nutan Incubation Centre, NMIET'],
   ['ComSoc HackX 2025','Chandigarh University'],
   ['TENET Hack 25','AISSMS IOIT Pune'],
   ['Ctrl+Space','Newton School of Technology, ADYPU Pune'],
-  ['Bharatiya Antariksh Hackathon 2025','ISRO, idea submitted']
+  ['Bharatiya Antariksh Hackathon 2025','ISRO, idea submitted'],
+  ['Thrizll: Build to Bond','']
+]
+
+// Open pull requests. Change the title above the list when one is merged.
+const PULLS=[
+  ['Hoppscotch','Importing HAR files with HTTP/2 requests','https://github.com/hoppscotch/hoppscotch/pull/6960'],
+  ['NPCI IndicBankBench','Reading and writing test files as UTF-8','https://github.com/npci/IndicBankBench/pull/9'],
+  ['100 Days 100 Web Projects','Search bar, clear button and filters','https://github.com/dhairyagothi/100_days_100_web_project/pull/2873']
 ]
 
 // One line each: name, who gave it, dates.
@@ -68,6 +79,10 @@ export default function Recognition() {
       <h3 className="rec-also-title">Also took part in</h3>
       <ul className="rec-also">
         {ALSO.map(([name,detail])=><li key={name}><strong>{name}</strong>{detail}</li>)}
+      </ul>
+      <h3 className="rec-also-title rec-pulls-title">Open source fixes in review</h3>
+      <ul className="rec-also">
+        {PULLS.map(([name,fix,href])=><li key={name}><strong>{name}</strong><a href={href}>{fix}</a></li>)}
       </ul>
       <h3 className="rec-certs-title">Certifications</h3>
       <ul className="rec-certs">

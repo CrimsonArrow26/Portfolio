@@ -1,5 +1,11 @@
 # PY Portfolio — Progress Log
 
+## 2026-12-27 08:07 - Newest works in, weak archive projects out
+- **Asked:** Add the newest works to the site and replace the useless projects with them.
+- **Changed:** `splash.template.html`: Agent Hub leads Selected work; CarexAi moved to the Archive. `components/ui/archive-cabinet.tsx`: NeuroScope 3D, Peak Lyrics, NMIET Appraisal and CarexAi replace Avasar, CustomCovers, TechRental and Polaroider; a project with private code is marked Private and is no link. `archive-cabinet.css`: below 1024 the text sits under the name, because long names ran into it. `cursor.tsx`: no brackets on rows that are not links. `recognition.tsx` and `.css`: four more events, and a list of three open source pull requests in review. `verify.cjs`: new counts, and a check that no project name runs into its text, also at 768. `HANDOFF.md`, `decisions.md`. Rebuilt `py-splash-v5.html`.
+- **Checked:** Type check, build, `verify.cjs`, `verify-scores.cjs`, `verify-contact.cjs`, `leaderboard/test.cjs` (32), `verify-sound.cjs` and `verify-journey.cjs` passed. Looked at 1280, 1024, 768 and 375; no sideways scroll.
+- **Next:** Update the pull request list when one is merged or closed. The resume does not list these works yet.
+
 ## 2026-12-26 20:21 - One press on the sound button is enough
 - **Asked:** The sound button shows sound on, but nothing is heard until it is pressed twice. Fix it and push.
 - **Changed:** `sound.js`: after a refresh a remembered "on" was shown while the browser still held sound back, and the first press on the button woke the sound and muted it at once. The button now says on only while sound can play, and a press while it is silent always turns sound on. Remembered sound also starts by itself where the browser allows it. `verify-sound.cjs`: new checks for the first press by mouse and by keyboard after a refresh, and for a browser that allows sound without a click; the check after a refresh now expects the button to say off until sound can play. `HANDOFF.md`, `decisions.md`. Rebuilt `py-splash-v5.html`.

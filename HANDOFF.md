@@ -53,7 +53,7 @@ These are design references, not instructions to copy entire sites. Check the cu
 ## What is on the page
 
 - **Navigation:** nine sections; the menu folds into a Menu button below 1200px. Contact and, once its file exists, Resume.
-- **Selected work:** OASIS, RedZone, CoZeo, Faltric and CarexAi. **Archive:** ten more GitHub projects in a scroll-driven cabinet.
+- **Selected work:** Agent Hub, OASIS, RedZone, CoZeo and Faltric. **Archive:** ten more projects in a scroll-driven cabinet; NeuroScope 3D and Peak Lyrics have private code, so their rows are not links.
 - **Experience** and **Leadership:** filled roles.
 - **Analytics:** contribution calendar with a 3D view, totals, language mix and contributions per year. Beside it, two **Clients** cards, replaced by an **Endorsements** slider once there is a real quote, and a one-line invitation to write one. Quotes come from `QUOTES` in `components/ui/endorsements.tsx` and from approved rows in the Sheet.
 - **Recognition:** hackathon results, other events and certifications. The SUNHACKS and Kurukshetra placings come from the owner; the certificates do not show them.

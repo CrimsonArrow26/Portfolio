@@ -149,8 +149,22 @@ async function verify(browser, width, reducedMotion) {
   await page.locator('.ac-list a').nth(3).focus()
   await drawer(3)
   await page.locator('.ac-drawer[aria-label*="CET"]').press('Enter')
-  await drawer(2)
-  assert.equal(await page.locator('.ac-list a[href^="https://"]').count(), 10)
+  await drawer(4)
+  // Ten projects. The two with private code are no links and say so.
+  assert.equal(await page.locator('.ac-list li').count(), 10)
+  assert.equal(await page.locator('.ac-list a[href^="https://"]').count(), 8)
+  assert.deepEqual(await page.locator('.ac-list a:not([href]) .ac-kind').allTextContents(), ['Private', 'Private'])
+  assert.equal(await page.locator('.rec-also a[href^="https://github.com/"][href*="/pull/"]').count(), 3)
+  // No project name runs into the text beside it, also on a tablet.
+  for (const wide of [768, width]) {
+    await page.setViewportSize({width: wide, height: 810})
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ac-list a')].filter(row => {
+      const range = document.createRange()
+      range.selectNodeContents(row.querySelector('strong'))
+      const name = range.getBoundingClientRect(), text = row.querySelector('.ac-text').getBoundingClientRect()
+      return name.right > text.left && name.bottom > text.top + 1 && name.top < text.bottom
+    }).map(row => row.textContent)), [], `names run into their text at ${wide}`)
+  }
   const shortTargets = await page.locator('#archive a:visible, #archive button:visible').evaluateAll(els =>
     els.filter(el => el.getBoundingClientRect().height < 43.5).map(el => el.textContent))
   assert.deepEqual(shortTargets, [])

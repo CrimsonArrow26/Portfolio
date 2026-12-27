@@ -221,3 +221,5 @@ All agents share this folder. Only the agent holding the turn edits, builds, com
 - 2026-12-26 20:21 **sound** took the turn at 20:16: one press on the sound button is enough after a refresh
 - 2026-12-26 20:21 **sound** changed sound.js (button shows what can be heard, first press never mutes), verify-sound.cjs, progress.md, decisions.md, HANDOFF.md, rebuilt py-splash-v5.html; all checks passed
 - 2026-12-26 20:21 **sound** released the turn: committed and pushed 6577315
+- 2026-12-27 07:57 **works** took the turn: newest works in Selected work, Archive and Recognition, weak archive projects out
+- 2026-12-27 08:07 **works** changed splash.template.html, archive-cabinet.tsx and .css, cursor.tsx, recognition.tsx and .css, verify.cjs, HANDOFF.md, progress.md, decisions.md, rebuilt py-splash-v5.html; all checks passed

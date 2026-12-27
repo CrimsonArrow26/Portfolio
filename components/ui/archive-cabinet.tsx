@@ -15,29 +15,29 @@ const parcel={x:38,y:13,z:TOP,w:42,d:38,h:26}
 const PINNED='(min-width:1024px) and (min-height:680px) and (prefers-reduced-motion:no-preference)'
 const REDUCED='(prefers-reduced-motion:reduce)'
 
-// icon: one cube per '#'
+// icon: one cube per '#'. A project without href has private code, so its row is not a link.
 const GH='https://github.com/CrimsonArrow26/'
-const items=[
+const items:{title:string;text:string;href?:string;icon:string[]}[]=[
+  {title:'NeuroScope 3D',text:'Tumour regions in 3D brain MRI scans',
+    icon:['.##.##.','###.###','#.#.#.#','###.###','#.#.#.#','###.###','.##.##.']},
+  {title:'Peak Lyrics',text:'Windows lyrics that react to the music',
+    icon:['..#####','..#...#','..#...#','..#...#','###.###','###.###']},
+  {title:'NMIET Appraisal',text:'Staff appraisals for my college, with a team',href:'https://github.com/Ganeshbeldar015/Benchmark',
+    icon:['...#...','..###..','#######','.#####.','..###..','.##.##.','##...##']},
+  {title:'CarexAi',text:'Voice interface for AI consultations',href:GH+'Carex.Ai',
+    icon:['..###..','..###..','#.###.#','#.###.#','.#####.','...#...','..###..']},
+  {title:'CET Explorer',text:'College cutoffs by CET percentile',href:'https://cet2026.vercel.app',
+    icon:['.....##','.....##','..##.##','..##.##','#.##.##','#.##.##']},
   {title:'Secure Health',text:'Encrypted, patient-controlled records',href:'https://v0-secure-health-blockchain.vercel.app',
     icon:['..###..','..###..','#######','#######','#######','..###..','..###..']},
   {title:'Block Vote',text:'Voting on Ethereum smart contracts',href:GH+'Block-Vote',
     icon:['......#','.....##','#...##.','##.##..','.###...','..#....']},
-  {title:'CET Explorer',text:'College cutoffs by CET percentile',href:'https://cet2026.vercel.app',
-    icon:['.....##','.....##','..##.##','..##.##','#.##.##','#.##.##']},
   {title:'StudySync',text:'Video courses with an admin view',href:GH+'studysync-kdm',
     icon:['##.....','####...','######.','#######','######.','####...','##.....']},
   {title:'Moon Portal',text:'A moon viewer made with Three.js',href:GH+'Moon-Portal',
     icon:['..####.','.###...','###....','###....','###....','.###...','..####.']},
   {title:'SoulSignal',text:'Mobile chat app on Expo and Supabase',href:GH+'SoulApp',
     icon:['.##.##.','#######','#######','.#####.','..###..','...#...']},
-  {title:'Avasar',text:'Booking for local home services',href:GH+'AVASAR',
-    icon:['...#...','..###..','.#####.','#######','.##.##.','.##.##.']},
-  {title:'CustomCovers',text:'Store for covers, posters and stickers',href:GH+'CustomCovers',
-    icon:['#####','#..##','#..##','#####','#####','#####','#####']},
-  {title:'TechRental',text:'Electronics rental for students',href:'https://techrental1.netlify.app/',
-    icon:['.#.#.#.','#######','.#...#.','##...##','.#...#.','#######','.#.#.#.']},
-  {title:'Polaroider',text:'Turns photos into Polaroids',href:'https://polaroider.netlify.app/',
-    icon:['######','#....#','#....#','#....#','######','######']},
 ]
 const LAST=items.length-1
 const number=(k:number)=>String(k+1).padStart(2,'0')
@@ -213,8 +213,8 @@ export default function ArchiveCabinet() {
             <span className="meta">{number(k)}</span>
             <strong>{item.title}</strong>
             <span className="ac-text">{item.text}</span>
-            <span className="ac-kind">{item.href.startsWith(GH) ? 'Code' : 'Site'}</span>
-            <svg aria-hidden="true"><use href="#arrow"/></svg>
+            <span className="ac-kind">{!item.href ? 'Private' : item.href.startsWith('https://github.com/') ? 'Code' : 'Site'}</span>
+            {item.href && <svg aria-hidden="true"><use href="#arrow"/></svg>}
           </a>
         </li>)}
       </ol>
